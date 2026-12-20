@@ -1,0 +1,51 @@
+name: Synthetic market-data database benchmark
+
+on:
+  pull_request:
+    paths:
+      - "apps/api/app/application/market_data/**"
+      - "apps/api/tests/test_synthetic_market_data*"
+      - "supabase/migrations/*market_data*"
+      - "scripts/market-data-migration-smoke.sql"
+      - ".github/workflows/synthetic-market-data-benchmark.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-benchmark:
+    name: Import 10k synthetic rows into ephemeral PostgreSQL
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install API requirements and PostgreSQL client
+        run: |
+          python -m pip install -r apps/api/requirements.txt
+          sudo apt-get update
+          sudo apt-get install --yes postgresql-client
+      - name: Apply market-data schema and verify rights gate
+        env:
+          PGPASSWORD: postgres
+        run: psql --host localhost --username postgres --dbname postgres --set ON_ERROR_STOP=1 --file scripts/market-data-migration-smoke.sql
+      - name: Benchmark real PostgreSQL import and indexed reads
+        working-directory: apps/api
+        env:
+          TEI_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: python -m pytest tests/test_synthetic_market_data_postgres_benchmark.py -q -s
