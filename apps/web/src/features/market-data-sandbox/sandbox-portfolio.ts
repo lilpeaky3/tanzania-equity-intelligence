@@ -12,7 +12,7 @@
 import type { BuyHoldSellRecommendationRequest } from "@/lib/calculation-api";
 import type { PortfolioPrice, PortfolioTransaction } from "@/features/portfolio-studio/portfolio-studio-model";
 import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_SOURCE_CODE, SANDBOX_TICKERS } from "./synthetic-market-constants";
-import { dailyReturns, seriesFor, type SandboxRow } from "./synthetic-market-data";
+import { dailyReturns, seriesFor, syntheticFundamentals, type SandboxRow } from "./synthetic-market-data";
 
 export const SANDBOX_SAMPLE_NOTE = "Sandbox sample portfolio";
 
@@ -106,18 +106,19 @@ export function sandboxSamplePortfolio(portfolio: string, newId: () => string): 
 export interface SandboxFundamentals { roePct: number; debtToEquity: number; dividendYieldPct: number; fairValueFactor: number }
 
 /**
- * Deterministic synthetic company fundamentals. The sandbox has prices only, so
- * these values are invented (varied across tickers) to exercise every pillar of
- * the recommendation engine. They describe no real company.
+ * Fundamentals for a sandbox instrument. They come from the same
+ * `syntheticFundamentals` the Recommendation Center uses, so one instrument gets
+ * one set of invented values (and one signal) everywhere. They describe no real company.
  */
 export function sandboxFundamentals(ticker: string): SandboxFundamentals | null {
-  const index = SANDBOX_TICKERS.indexOf(ticker) + 1;
-  if (index === 0) return null;
+  const base = syntheticFundamentals(ticker);
+  const latest = seriesFor(ticker).at(-1);
+  if (!base || !latest) return null;
   return {
-    roePct: 2 + ((index * 7) % 24),
-    debtToEquity: (((index * 5) % 17) + 2) / 8,
-    dividendYieldPct: (index * 3) % 9,
-    fairValueFactor: 0.55 + ((index * 11) % 21) / 28,
+    roePct: base.roePct,
+    debtToEquity: base.debtToEquity,
+    dividendYieldPct: base.dividendYieldPct,
+    fairValueFactor: base.fairValue / latest.close,
   };
 }
 

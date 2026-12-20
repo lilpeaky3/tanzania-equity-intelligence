@@ -8,6 +8,7 @@ import {
   liquidityRecommendationHandoff,
   marketTrendRecommendationHandoff,
   saveRecommendationHandoff,
+  SAMPLE_DATA_NOTE,
 } from "./recommendation-handoff";
 
 describe("recommendation handoffs from completed calculations", () => {
@@ -30,7 +31,7 @@ describe("recommendation handoffs from completed calculations", () => {
 
     const parsed = dcfRecommendationHandoff(result, "TBL", "TBL");
     expect(parsed.fairValue).toBe("42.50");
-    expect(parsed.currencyCode).toBe("TZS");
+    expect(parsed.valuationCurrencyCode).toBe("TZS");
     expect(parsed.valuationObservedAt).toBe("2026-12-15T10:15:30.000Z");
     expect(parsed.valuationMethod).toBe("DCF");
     expect(parsed.valuationIssuerCode).toBe("TBL");
@@ -59,7 +60,7 @@ describe("recommendation handoffs from completed calculations", () => {
     const handoff = ddmRecommendationHandoff(result, "TBL", "TBL");
     expect(handoff).toMatchObject({
       fairValue: "42.50",
-      currencyCode: "TZS",
+      valuationCurrencyCode: "TZS",
       valuationMethod: "DDM",
       valuationIssuerCode: "TBL",
       valuationSecurityCode: "TBL",
@@ -122,7 +123,7 @@ describe("recommendation handoffs from completed calculations", () => {
       "tei-recommendation-handoff-v1",
       JSON.stringify({
         fairValue: "NaN",
-        currencyCode: "TZS",
+        valuationCurrencyCode: "TZS",
         valuationSource: "DCF",
         liquidityZeroTradingRatio: "0.1",
       }),
@@ -157,7 +158,7 @@ describe("recommendation handoffs from completed calculations", () => {
     });
     const handoff = {
       fairValue: "42.50",
-      currencyCode: "TZS",
+      valuationCurrencyCode: "TZS",
       valuationMethod: "DCF" as const,
       valuationIssuerCode: "TBL",
       valuationSource: "DCF fingerprint",
@@ -186,7 +187,7 @@ describe("recommendation handoffs from completed calculations", () => {
     });
     saveRecommendationHandoff({
       fairValue: "42.5",
-      currencyCode: "TZS",
+      valuationCurrencyCode: "TZS",
       valuationMethod: "DCF",
       valuationIssuerCode: "TBL",
       valuationSource: "DCF",
@@ -198,7 +199,7 @@ describe("recommendation handoffs from completed calculations", () => {
       priceTrendPct: "8.5",
       trendObservedAt: "2026-12-15T14:00:00.000Z",
       trendSource: "TEI market bars",
-      currencyCode: "TZS",
+      priceCurrencyCode: "TZS",
     });
 
     expect(consumeRecommendationHandoff()).toMatchObject({
@@ -218,7 +219,113 @@ describe("recommendation handoffs from completed calculations", () => {
     const handoff = marketTrendRecommendationHandoff("TBL", bars);
     expect(handoff).not.toBeNull();
     expect(Number(handoff?.priceTrendPct)).toBeCloseTo(10);
-    expect(handoff).toMatchObject({ currentSharePrice: "110", currencyCode: "TZS" });
+    expect(handoff).toMatchObject({
+      currentSharePrice: "110",
+      priceCurrencyCode: "TZS",
+      priceInstrumentCode: "TBL",
+      trendInstrumentCode: "TBL",
+    });
+    expect(handoff).not.toHaveProperty("currencyCode");
     expect(marketTrendRecommendationHandoff("TBL", bars.slice(2))).toBeNull();
+  });
+});
+
+describe("evidence subject and currency are never silently merged", () => {
+  const install = () => {
+    const storage = new Map<string, string>();
+    Object.defineProperty(globalThis, "window", {
+      configurable: true,
+      value: {
+        sessionStorage: {
+          getItem: (key: string) => storage.get(key) ?? null,
+          removeItem: (key: string) => storage.delete(key),
+          setItem: (key: string, value: string) => storage.set(key, value),
+        },
+      },
+    });
+  };
+
+  it("keeps valuation and price currencies as separate fields when handoffs merge", () => {
+    install();
+    saveRecommendationHandoff({
+      fairValue: "42.5",
+      valuationCurrencyCode: "USD",
+      valuationMethod: "DCF",
+      valuationIssuerCode: "TBL",
+      valuationSource: "DCF",
+    });
+    saveRecommendationHandoff({
+      currentSharePrice: "40",
+      priceCurrencyCode: "TZS",
+      priceInstrumentCode: "TBL",
+      priceObservedAt: "2026-12-15T14:00:00.000Z",
+      priceSourceReference: "DSE close",
+    });
+    const merged = consumeRecommendationHandoff();
+    expect(merged.valuationCurrencyCode).toBe("USD");
+    expect(merged.priceCurrencyCode).toBe("TZS");
+  });
+
+  it("carries the liquidity instrument only when it is a valid code", () => {
+    const result = {
+      average_amihud_illiquidity_per_tzs_million: "0.5",
+      zero_trading_day_ratio: "0.1",
+      observation_count: 2,
+      method_version: "1.0.0",
+    } as EquityLiquidityResult;
+    const withCode = liquidityRecommendationHandoff(result, [{ session_date: "2026-12-01" }], "2026-12-16T07:00:00.000Z", " tbl ");
+    expect(withCode?.liquidityInstrumentCode).toBe("TBL");
+    const without = liquidityRecommendationHandoff(result, [{ session_date: "2026-12-01" }], "2026-12-16T07:00:00.000Z");
+    expect(without).not.toHaveProperty("liquidityInstrumentCode");
+    const invalid = liquidityRecommendationHandoff(result, [{ session_date: "2026-12-01" }], "2026-12-16T07:00:00.000Z", "not a code!");
+    expect(invalid).not.toHaveProperty("liquidityInstrumentCode");
+  });
+
+  it("marks liquidity derived from the sample sessions so it can be refused downstream", () => {
+    const result = {
+      average_amihud_illiquidity_per_tzs_million: "0.5",
+      zero_trading_day_ratio: "0.1",
+      observation_count: 2,
+      method_version: "1.0.0",
+    } as EquityLiquidityResult;
+    const sample = liquidityRecommendationHandoff(result, [{ session_date: "2026-01-02" }], "2026-12-16T07:00:00.000Z", "", true);
+    expect(sample?.liquiditySource).toContain(SAMPLE_DATA_NOTE);
+    const real = liquidityRecommendationHandoff(result, [{ session_date: "2026-01-02" }], "2026-12-16T07:00:00.000Z", "TBL", false);
+    expect(real?.liquiditySource).not.toContain("Illustrative");
+  });
+
+  it("drops a malformed instrument code instead of trusting it", () => {
+    install();
+    saveRecommendationHandoff({
+      priceTrendPct: "5",
+      trendObservedAt: "2026-12-15T14:00:00.000Z",
+      trendSource: "TEI market bars",
+      trendInstrumentCode: "bad code with spaces",
+    });
+    const consumed = consumeRecommendationHandoff();
+    expect(consumed.priceTrendPct).toBe("5");
+    expect(consumed).not.toHaveProperty("trendInstrumentCode");
+  });
+
+  it("accepts a simulated valuation, and quality and dividend evidence with their subject", () => {
+    install();
+    const handoff = {
+      fairValue: "1200",
+      valuationCurrencyCode: "TZS",
+      valuationMethod: "SIMULATED" as const,
+      valuationIssuerCode: "SYNTH01",
+      valuationSource: "TEI_SYNTHETIC_DEMO simulated",
+      qualityRoePct: "12.5",
+      qualityDebtToEquity: "0.8",
+      qualityIssuerCode: "SYNTH01",
+      qualityObservedAt: "2026-12-18T23:59:59.000Z",
+      qualitySource: "TEI_SYNTHETIC_DEMO simulated fundamentals",
+      dividendYieldPct: "3.2",
+      dividendsIssuerCode: "SYNTH01",
+      dividendsObservedAt: "2026-12-18T23:59:59.000Z",
+      dividendsSource: "TEI_SYNTHETIC_DEMO simulated fundamentals",
+    };
+    saveRecommendationHandoff(handoff);
+    expect(consumeRecommendationHandoff()).toEqual(handoff);
   });
 });

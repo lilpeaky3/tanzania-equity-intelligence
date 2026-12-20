@@ -65,3 +65,10 @@ Portfolio Studio has a **Sandbox test data** panel that needs no import or API a
 - **Remove sandbox data** deletes only records tagged `TEI_SYNTHETIC_DEMO`.
 
 Sandbox records carry `sourceCode: TEI_SYNTHETIC_DEMO`, shown as **TEST DATA** and written to the transaction CSV source column. They are synthetic test records, not official DSE prices or issuer financial statements.
+
+## Using it in the Recommendation center
+
+Simulated fundamentals (fair value, ROE, debt-to-equity, dividend yield) are generated per
+instrument by `syntheticFundamentals` and are not issuer figures. Through the real engine
+all 40 instruments score at 100% evidence coverage, with a spread of outcomes (BUY, HOLD and
+SELL). See `docs/workflows/recommendation-data-controls.md`.

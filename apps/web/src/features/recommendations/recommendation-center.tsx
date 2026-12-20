@@ -4,96 +4,36 @@ import Link from "next/link";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import {
   postBuyHoldSellRecommendation,
-  type BuyHoldSellRecommendationRequest,
   type BuyHoldSellRecommendationResult,
 } from "@/lib/calculation-api";
 import {
   issuerReportApi,
   type IssuerReportRecord,
 } from "@/features/issuer-reports/issuer-report-api";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE } from "@/features/market-data-sandbox/synthetic-market-constants";
 import { consumeRecommendationHandoff } from "./recommendation-handoff";
-import { SANDBOX_SOURCE_CODE } from "@/features/market-data-sandbox/synthetic-market-constants";
-import { seriesFor } from "@/features/market-data-sandbox/synthetic-market-data";
+import {
+  clearEvidence,
+  draftFromHandoff,
+  draftIssuerCode,
+  emptyDraft,
+  hasEvidence,
+  toRequest,
+  type Draft,
+} from "./recommendation-draft";
+import { assessRecommendationIntegrity, type LineageRow } from "./recommendation-integrity";
+import { isSyntheticInstrumentCode, syntheticSubjectReport } from "./synthetic-subject";
 
 type User = { id: string; email: string | null };
-type Draft = {
-  asOf: string;
-  valuationMethod: "DCF" | "DDM" | "";
-  valuationIssuerCode: string;
-  valuationSecurityCode: string;
-  valuationUpside: string;
-  valuationDate: string;
-  valuationSource: string;
-  fairValue: string;
-  currencyCode: string;
-  currentSharePrice: string;
-  priceObservedAt: string;
-  priceSourceReference: string;
-  roe: string;
-  debtToEquity: string;
-  qualityDate: string;
-  qualitySource: string;
-  dividendYield: string;
-  dividendsDate: string;
-  dividendsSource: string;
-  trend: string;
-  trendDate: string;
-  trendSource: string;
-  zeroTradingRatio: string;
-  amihud: string;
-  liquidityDate: string;
-  liquiditySource: string;
-};
 type SavedRecommendation = {
   report: IssuerReportRecord;
   result: BuyHoldSellRecommendationResult;
-};
-
-const emptyDraft: Draft = {
-  asOf: "",
-  valuationMethod: "",
-  valuationIssuerCode: "",
-  valuationSecurityCode: "",
-  valuationUpside: "",
-  valuationDate: "",
-  valuationSource: "",
-  fairValue: "",
-  currencyCode: "",
-  currentSharePrice: "",
-  priceObservedAt: "",
-  priceSourceReference: "",
-  roe: "",
-  debtToEquity: "",
-  qualityDate: "",
-  qualitySource: "",
-  dividendYield: "",
-  dividendsDate: "",
-  dividendsSource: "",
-  trend: "",
-  trendDate: "",
-  trendSource: "",
-  zeroTradingRatio: "",
-  amihud: "",
-  liquidityDate: "",
-  liquiditySource: "",
+  simulated: boolean;
+  lineage: LineageRow[];
+  warnings: string[];
 };
 
 const DRAFT_STORAGE_KEY = "tei-recommendation-draft-v1";
-
-function timestamp(value: string, label: string) {
-  const parsed = new Date(value);
-  if (!Number.isFinite(parsed.getTime())) throw new Error(`${label} must be a valid date and time.`);
-  return parsed.toISOString();
-}
-
-function localDateTime(value: string) {
-  const date = /^\d{4}-\d{2}-\d{2}$/.test(value)
-    ? new Date(`${value}T12:00:00`)
-    : new Date(value);
-  if (!Number.isFinite(date.getTime())) return "";
-  const pad = (part: number) => String(part).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
-}
 
 function currentLocalDateTime() {
   const now = new Date();
@@ -108,92 +48,12 @@ function storedDraft(): Partial<Draft> {
   for (const key of Object.keys(emptyDraft) as Array<keyof Draft>) {
     const value = (parsed as Record<string, unknown>)[key];
     if (key === "valuationMethod") {
-      if (value === "DCF" || value === "DDM") restored.valuationMethod = value;
+      if (value === "DCF" || value === "DDM" || value === "SIMULATED") restored.valuationMethod = value;
     } else if (typeof value === "string") {
       restored[key] = value;
     }
   }
   return restored;
-}
-
-function sourceFields(
-  draft: Draft,
-  metricFields: Array<[string, keyof Draft]>,
-  date: string,
-  source: string,
-  observedAtField: string,
-  sourceReferenceField: string,
-  label: string,
-): Record<string, string> {
-  const entries = metricFields.map(([, field]) => draft[field]);
-  const hasMetrics = entries.some(Boolean);
-  if (!hasMetrics) return {};
-  if (entries.some(value => !value)) {
-    throw new Error(`Complete every ${label} metric or leave the category blank.`);
-  }
-  if (!date || !source.trim()) {
-    throw new Error(`Add an observation timestamp and source reference for ${label}.`);
-  }
-  const result: Record<string, string> = {
-    [observedAtField]: timestamp(date, `${label} timestamp`),
-    [sourceReferenceField]: source.trim(),
-  };
-  for (const [inputField, draftField] of metricFields) {
-    const value = draft[draftField];
-    if (typeof value !== "string") {
-      throw new Error(`${label} metric ${inputField} must be a text value.`);
-    }
-    result[inputField] = value;
-  }
-  return result;
-}
-
-function toRequest(report: IssuerReportRecord, draft: Draft): BuyHoldSellRecommendationRequest {
-  if (!draft.asOf) throw new Error("Choose the recommendation as-of timestamp.");
-  let valuationInputs: Partial<BuyHoldSellRecommendationRequest>;
-  if (draft.fairValue) {
-    if (draft.valuationIssuerCode !== report.issuer_code) {
-      throw new Error("The valuation issuer does not match the selected issuer report.");
-    }
-    if (!draft.currentSharePrice || !Number.isFinite(Number(draft.currentSharePrice)) || Number(draft.currentSharePrice) <= 0) {
-      throw new Error("Enter a positive current share price in the DCF output currency.");
-    }
-    if (!draft.valuationDate || !draft.valuationSource) {
-      throw new Error("Add the DCF output timestamp and provenance reference.");
-    }
-    if (!draft.priceObservedAt || !draft.priceSourceReference.trim()) {
-      throw new Error("Add the current share-price timestamp and source reference.");
-    }
-    valuationInputs = {
-      valuation_fair_value_per_share: draft.fairValue,
-      valuation_current_share_price: draft.currentSharePrice,
-      valuation_currency_code: draft.currencyCode,
-      valuation_observed_at: timestamp(draft.valuationDate, "DCF output timestamp"),
-      valuation_source_reference: draft.valuationSource,
-      valuation_price_observed_at: timestamp(draft.priceObservedAt, "Current share-price timestamp"),
-      valuation_price_source_reference: draft.priceSourceReference.trim(),
-    };
-  } else {
-    valuationInputs = sourceFields(
-      draft,
-      [["valuation_upside_pct", "valuationUpside"]],
-      draft.valuationDate,
-      draft.valuationSource,
-      "valuation_observed_at",
-      "valuation_source_reference",
-      "valuation",
-    );
-  }
-  return {
-    issuer_code: report.issuer_code,
-    company_name: report.issuer_code,
-    as_of: timestamp(draft.asOf, "As-of timestamp"),
-    ...valuationInputs,
-    ...sourceFields(draft, [["return_on_equity_pct", "roe"], ["debt_to_equity", "debtToEquity"]], draft.qualityDate, draft.qualitySource, "financial_quality_observed_at", "financial_quality_source_reference", "financial quality"),
-    ...sourceFields(draft, [["dividend_yield_pct", "dividendYield"]], draft.dividendsDate, draft.dividendsSource, "dividends_observed_at", "dividends_source_reference", "dividends"),
-    ...sourceFields(draft, [["price_trend_pct", "trend"]], draft.trendDate, draft.trendSource, "market_trend_observed_at", "market_trend_source_reference", "market trend"),
-    ...sourceFields(draft, [["zero_trading_day_ratio", "zeroTradingRatio"], ["amihud_illiquidity_per_tzs_million", "amihud"]], draft.liquidityDate, draft.liquiditySource, "liquidity_observed_at", "liquidity_source_reference", "liquidity / risk"),
-  };
 }
 
 function readableName(value: string) {
@@ -211,47 +71,8 @@ function utc(value: string) {
   return Number.isFinite(parsed.getTime()) ? `${parsed.toISOString().replace("T", " ").replace(".000Z", " UTC")}` : value;
 }
 
-function syntheticRecommendationDraft(instrumentCode: string): Partial<Draft> {
-  const observations = seriesFor(instrumentCode);
-  const latest = observations.at(-1);
-  if (!latest) throw new Error("No synthetic observations are available for " + instrumentCode + ".");
-  const targetDate = Date.parse(latest.tradeDate + "T00:00:00Z") - 90 * 86_400_000;
-  const baseline = observations.find(row => Date.parse(row.tradeDate + "T00:00:00Z") >= targetDate) ?? observations[0];
-  const trendPct = (latest.close / baseline.close - 1) * 100;
-  const amihudValues = observations.slice(1).map((row, index) => {
-    const prior = observations[index];
-    return row.turnover > 0 ? Math.abs(row.close / prior.close - 1) / (row.turnover / 1_000_000) : 0;
-  });
-  const amihud = amihudValues.reduce((sum, value) => sum + value, 0) / Math.max(1, amihudValues.length);
-  const n = Number(instrumentCode.replace(/^SYNTH/, "")) || 1;
-  const asOf = currentLocalDateTime();
-  const reference = SANDBOX_SOURCE_CODE + "; generated assumptions for " + instrumentCode + "; not DSE or issuer-reported data";
-  return {
-    asOf, valuationUpside: (5 + ((n * 17) % 300) / 10).toFixed(1), valuationDate: asOf,
-    valuationSource: "Synthetic valuation scenario; " + reference,
-    roe: (9 + ((n * 7) % 100) / 10).toFixed(1), debtToEquity: (0.45 + ((n * 13) % 80) / 100).toFixed(2),
-    qualityDate: asOf, qualitySource: "Synthetic financial-quality assumptions; " + reference,
-    dividendYield: (1.5 + ((n * 11) % 50) / 10).toFixed(1), dividendsDate: asOf,
-    dividendsSource: "Synthetic dividend-yield assumption; " + reference,
-    trend: trendPct.toFixed(4), trendDate: asOf,
-    trendSource: "Generated 90-calendar-day close-to-close return; " + instrumentCode + "; " + baseline.tradeDate + " to " + latest.tradeDate + "; " + reference,
-    zeroTradingRatio: "0", amihud: amihud.toFixed(8), liquidityDate: asOf,
-    liquiditySource: "Calculated from generated daily returns and turnover; " + reference,
-  };
-}
-
-function syntheticDemoReport(instrumentCode: string): IssuerReportRecord {
-  const observations = seriesFor(instrumentCode);
-  const first = observations[0]; const latest = observations.at(-1);
-  if (!first || !latest) throw new Error("No synthetic observations are available for " + instrumentCode + ".");
-  return { id: "synthetic-demo-" + instrumentCode, issuer_code: instrumentCode,
-    title: "Synthetic demonstration instrument — not a DSE-listed issuer", period_type: "annual",
-    period_start: first.tradeDate, period_end: latest.tradeDate, consolidation_scope: "unknown",
-    reporting_currency: "TZS", registered_by: "TEI synthetic demonstration", registered_at: new Date().toISOString() };
-}
 export function RecommendationCenter() {
   const [user, setUser] = useState<User | null>(null);
-  const [syntheticDemo, setSyntheticDemo] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [reports, setReports] = useState<IssuerReportRecord[]>([]);
   const [selectedReportId, setSelectedReportId] = useState("");
@@ -259,13 +80,12 @@ export function RecommendationCenter() {
   const [recommendations, setRecommendations] = useState<SavedRecommendation[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
 
   useEffect(() => {
     let active = true;
     async function load() {
       let handoffIssuerCode = "";
-      const demoInstrument = new URLSearchParams(window.location.search).get("demo") === "synthetic" ? "SYNTH01" : "";
-      if (demoInstrument) setSyntheticDemo(true);
       try {
         const sessionResponse = await fetch("/api/research-auth/session", { cache: "no-store" });
         if (!sessionResponse.ok) return;
@@ -277,44 +97,35 @@ export function RecommendationCenter() {
           const restored = storedDraft();
           const handoff = consumeRecommendationHandoff();
           handoffIssuerCode = handoff.valuationIssuerCode ?? "";
-          const restoredDraft: Draft = {
+          const restoredBase: Draft = {
             ...emptyDraft,
             ...restored,
             asOf: restored.asOf || currentLocalDateTime(),
-            ...(handoff.fairValue ? {
-                valuationMethod: handoff.valuationMethod ?? "",
-                valuationIssuerCode: handoff.valuationIssuerCode ?? "",
-                valuationSecurityCode: handoff.valuationSecurityCode ?? "",
-                fairValue: handoff.fairValue,
-                currencyCode: handoff.currencyCode ?? "",
-                valuationSource: handoff.valuationSource ?? "",
-                valuationDate: localDateTime(handoff.valuationObservedAt ?? ""),
-              } : {}),
-            ...(handoff.currentSharePrice ? {
-              currentSharePrice: handoff.currentSharePrice,
-              currencyCode: handoff.currencyCode ?? "",
-              priceObservedAt: localDateTime(handoff.priceObservedAt ?? ""),
-              priceSourceReference: handoff.priceSourceReference ?? "",
-            } : {}),
-            ...(handoff.priceTrendPct ? {
-              trend: handoff.priceTrendPct,
-              trendDate: localDateTime(handoff.trendObservedAt ?? ""),
-              trendSource: handoff.trendSource ?? "",
-            } : {}),
-            ...(handoff.liquidityZeroTradingRatio ? {
-                zeroTradingRatio: handoff.liquidityZeroTradingRatio,
-                amihud: handoff.liquidityAmihud ?? "",
-                liquidityDate: localDateTime(handoff.liquidityObservedAt ?? ""),
-                liquiditySource: handoff.liquiditySource ?? "",
-              } : {}),
-            ...(demoInstrument ? syntheticRecommendationDraft(demoInstrument) : {}),
           };
+          // Evidence restored from an earlier session belongs to the issuer it was prepared
+          // for. If a new valuation arrives for a different issuer, start clean instead of
+          // scoring the new issuer with the old issuer's inputs.
+          const previousIssuer = draftIssuerCode(restoredBase);
+          const incomingIssuer = handoff.valuationIssuerCode ?? "";
+          const startsClean = Boolean(incomingIssuer && previousIssuer && previousIssuer !== incomingIssuer && hasEvidence(restoredBase));
+          if (startsClean && active) {
+            setNotice(`Inputs saved earlier for ${previousIssuer} were cleared because a new valuation for ${incomingIssuer} arrived.`);
+          }
+          const restoredDraft: Draft = draftFromHandoff(startsClean ? clearEvidence(restoredBase) : restoredBase, handoff);
+          if (!handoffIssuerCode) handoffIssuerCode = draftIssuerCode(restoredDraft);
           setDraft(restoredDraft);
           window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(restoredDraft));
         } catch {
           if (active) setError("Could not restore recommendation data from this browser session.");
         }
-        const availableReports = await issuerReportApi.listReports();
+        const simulationCode = isSyntheticInstrumentCode(handoffIssuerCode) ? handoffIssuerCode : "";
+        let availableReports: IssuerReportRecord[] = [];
+        try {
+          availableReports = await issuerReportApi.listReports();
+        } catch (cause) {
+          // A simulation does not need a filed issuer report, so it can still proceed.
+          if (!simulationCode) throw cause;
+        }
         const latestByIssuer = new Map<string, IssuerReportRecord>();
         for (const report of availableReports) {
           const current = latestByIssuer.get(report.issuer_code);
@@ -324,11 +135,14 @@ export function RecommendationCenter() {
         }
         if (active) {
           const choices = [...latestByIssuer.values()].sort((a, b) => a.issuer_code.localeCompare(b.issuer_code));
-          if (demoInstrument) choices.unshift(syntheticDemoReport(demoInstrument));
+          if (simulationCode && !choices.some(report => report.issuer_code === simulationCode)) {
+            choices.push(syntheticSubjectReport(simulationCode, SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE));
+          }
           setReports(choices);
           setSelectedReportId(
-            demoInstrument ? "synthetic-demo-" + demoInstrument :
-              choices.find(report => report.issuer_code === handoffIssuerCode)?.id ?? choices[0]?.id ?? "",
+            choices.find(report => report.issuer_code === handoffIssuerCode)?.id ??
+              choices[0]?.id ??
+              "",
           );
         }
       } catch (cause) {
@@ -347,7 +161,8 @@ export function RecommendationCenter() {
   );
 
   function update<K extends keyof Draft>(key: K, value: Draft[K]) {
-    const next = { ...draft, [key]: value };
+    const binds = key !== "asOf" && key !== "confirmUnlabelled" && !draft.evidenceIssuerCode && selectedReport;
+    const next = { ...draft, [key]: value, ...(binds ? { evidenceIssuerCode: selectedReport.issuer_code } : {}) };
     setDraft(next);
     try {
       window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(next));
@@ -355,6 +170,28 @@ export function RecommendationCenter() {
       setError("Could not preserve recommendation inputs in this browser session.");
     }
   }
+
+  function changeIssuer(reportId: string) {
+    const target = reports.find(report => report.id === reportId);
+    setSelectedReportId(reportId);
+    if (!target) return;
+    const boundTo = draftIssuerCode(draft);
+    if (boundTo && boundTo !== target.issuer_code && hasEvidence(draft)) {
+      const cleared = clearEvidence(draft);
+      setDraft(cleared);
+      setNotice(`Inputs prepared for ${boundTo} were cleared so they cannot be used for ${target.issuer_code}.`);
+      try {
+        window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(cleared));
+      } catch {
+        setError("Could not preserve recommendation inputs in this browser session.");
+      }
+    }
+  }
+
+  const integrity = useMemo(
+    () => (selectedReport ? assessRecommendationIntegrity(draft, selectedReport.issuer_code) : null),
+    [draft, selectedReport],
+  );
 
   const readiness = useMemo(() => {
     const valuationComplete = Boolean(
@@ -378,9 +215,7 @@ export function RecommendationCenter() {
       (trendComplete ? 10 : 0) +
       (liquidityComplete ? 15 : 0);
     const missing = [
-      ...(draft.fairValue && selectedReport && draft.valuationIssuerCode !== selectedReport.issuer_code
-        ? ["Valuation: DCF/DDM issuer does not match the selected issuer report."]
-        : []),
+      ...(integrity?.blocking.map(issue => `Data control: ${issue.message}`) ?? []),
       ...(!valuationComplete ? ["Valuation: sourced DCF/DDM fair value and market price, or sourced upside."] : []),
       ...(!qualityComplete ? ["Financial quality: ROE and debt-to-equity with timestamp and source."] : []),
       ...(!dividendComplete ? ["Dividends: sourced yield (enter 0 only when verified)."] : []),
@@ -393,10 +228,10 @@ export function RecommendationCenter() {
       coverage,
       missing,
       canScore: valuationComplete && qualityComplete && coverage >= 70 &&
-        (!draft.fairValue || draft.valuationIssuerCode === selectedReport?.issuer_code) &&
+        Boolean(integrity?.canScore) &&
         Boolean(draft.asOf && selectedReport),
     };
-  }, [draft, selectedReport]);
+  }, [draft, integrity, selectedReport]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -404,9 +239,18 @@ export function RecommendationCenter() {
     setBusy(true);
     setError("");
     try {
+      // Defence in depth: never post evidence that fails the data controls, whatever the button state.
+      const checked = assessRecommendationIntegrity(draft, selectedReport.issuer_code);
+      if (!checked.canScore) throw new Error(checked.blocking[0]?.message ?? "The inputs failed the data-consistency checks.");
       const { result } = await postBuyHoldSellRecommendation(toRequest(selectedReport, draft));
       setRecommendations(current => [
-        { report: selectedReport, result },
+        {
+          report: selectedReport,
+          result,
+          simulated: checked.synthetic === "all",
+          lineage: checked.lineage.filter(row => row.present),
+          warnings: checked.warnings.map(issue => issue.message),
+        },
         ...current.filter(item => item.report.issuer_code !== selectedReport.issuer_code),
       ]);
     } catch (cause) {
@@ -428,8 +272,8 @@ export function RecommendationCenter() {
       </header>
 
       <section className="recommendation-integrity">
-        <strong>{syntheticDemo ? "SYNTHETIC DEMONSTRATION MODE — generated inputs, not real issuer evidence." : "Evidence first; no market data is inferred."}</strong>
-        <span>{syntheticDemo ? "SYNTH01 is scored by the same Recommendation Engine using Sandbox price history and generated financial assumptions. This demonstrates the workflow; it is not a DSE recommendation." : "Use source-backed outputs from TEI valuation, financial quality, dividend, market-trend and equity-liquidity calculations. DCF/DDM and liquidity handoffs can prefill completed outputs in this tab. The engine is stateless: recommendations are not saved or published."}</span>
+        <strong>Evidence first; no market data is inferred.</strong>
+        <span>Use source-backed outputs from TEI valuation, financial quality, dividend, market-trend and equity-liquidity calculations. DCF/DDM and liquidity handoffs can prefill completed outputs in this tab. The engine is stateless: recommendations are not saved or published.</span>
       </section>
 
       {error ? <p className="recommendation-error" role="alert">{error}</p> : null}
@@ -438,7 +282,7 @@ export function RecommendationCenter() {
           <div className="recommendation-kicker">SECURE ACCESS</div>
           <h2>Sign in to issuer research</h2>
           <p>Company selection is limited to issuer reports available to your TEI account.</p>
-          <Link href={syntheticDemo ? "/login?next=%2Frecommendations%3Fdemo%3Dsynthetic" : "/login?next=%2Frecommendations"}>Continue to TEI sign in</Link>
+          <Link href="/login?next=%2Frecommendations">Continue to TEI sign in</Link>
         </section>
       ) : (
         <>
@@ -474,7 +318,7 @@ export function RecommendationCenter() {
               <div className="recommendation-form-grid">
                 <label className="recommendation-field recommendation-field-wide">
                   <span>Authorized issuer report</span>
-                  <select value={selectedReportId} onChange={event => setSelectedReportId(event.target.value)} required>
+                  <select value={selectedReportId} onChange={event => changeIssuer(event.target.value)} required>
                     {reports.map(report => (
                       <option key={report.id} value={report.id}>
                         {report.issuer_code} · {report.title} · period ending {report.period_end}
@@ -500,6 +344,46 @@ export function RecommendationCenter() {
                 {readiness.missing.length ? <ul>{readiness.missing.map(item => <li key={item}>{item}</li>)}</ul> : null}
               </section>
               <p className="recommendation-local-time-note">Timestamp inputs use your browser&apos;s local time and are returned in UTC.</p>
+              {notice ? <p className="recommendation-notice" role="status">{notice}</p> : null}
+              {integrity?.synthetic === "all" ? (
+                <p className="recommendation-simulation-banner" role="status"><strong>SIMULATION</strong> Every input here is synthetic TEI_SYNTHETIC_DEMO data. The result is a demonstration of the method, not a view on a real company.</p>
+              ) : null}
+              {integrity ? (
+                <section className="recommendation-lineage" aria-label="Data lineage and consistency">
+                  <div className="recommendation-lineage-heading"><strong>Data lineage</strong><span>Where each input comes from, and whether it belongs to {selectedReport?.issuer_code}</span></div>
+                  <div className="recommendation-lineage-scroll">
+                    <table>
+                      <thead><tr><th>Evidence</th><th>Measured for</th><th>Check</th><th>Observed</th><th>Source</th></tr></thead>
+                      <tbody>
+                        {integrity.lineage.map(row => (
+                          <tr key={row.category} className={row.present ? "" : "recommendation-lineage-absent"}>
+                            <td>{row.label}{row.synthetic ? <em> · synthetic</em> : null}</td>
+                            <td>{row.present ? (row.subject || "not recorded") : "—"}</td>
+                            <td>{row.present ? (
+                              <span className={`recommendation-lineage-status recommendation-lineage-${row.status}`}>
+                                {{ match: "Matches", mismatch: "Different company", unlabelled: "Not recorded", entered: "Entered by you" }[row.status]}
+                              </span>
+                            ) : "Not supplied"}</td>
+                            <td>{row.present && row.observedAt ? row.observedAt.replace("T", " ") : "—"}</td>
+                            <td title={row.source}>{row.present ? (row.source.length > 70 ? `${row.source.slice(0, 70)}…` : row.source) : "—"}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {integrity.needsConfirmation ? (
+                    <label className="recommendation-confirm">
+                      <input
+                        type="checkbox"
+                        checked={draft.confirmUnlabelled === "yes"}
+                        onChange={event => update("confirmUnlabelled", event.target.checked ? "yes" : "")}
+                      />
+                      <span>I confirm the market inputs marked “Not recorded” were measured for {selectedReport?.issuer_code}.</span>
+                    </label>
+                  ) : null}
+                  {integrity.warnings.length ? <ul className="recommendation-lineage-warnings">{integrity.warnings.map(issue => <li key={`${issue.code}-${issue.category ?? ""}`}>{issue.message}</li>)}</ul> : null}
+                </section>
+              ) : null}
 
               <div className="recommendation-input-sections">
                 <section className="recommendation-input-group">
@@ -520,6 +404,7 @@ export function RecommendationCenter() {
                       <label className="recommendation-field-wide"><span>Source reference</span><input value={draft.valuationSource} onChange={event => update("valuationSource", event.target.value)} placeholder="TEI DCF / trading-comparables run or source locator" /></label>
                       {draft.currentSharePrice ? (
                         <>
+                          <p className="recommendation-field-wide recommendation-inline-note">A current price is only used together with a calculated fair value. It is not sent with a direct upside, because the engine accepts one or the other.</p>
                           <label><span>Current share price ({draft.currencyCode})</span><input type="number" min="0" step="any" value={draft.currentSharePrice} onChange={event => update("currentSharePrice", event.target.value)} /></label>
                           <label><span>Market price timestamp</span><input type="datetime-local" value={draft.priceObservedAt} onChange={event => update("priceObservedAt", event.target.value)} /></label>
                           <label className="recommendation-field-wide"><span>Current price source</span><input value={draft.priceSourceReference} onChange={event => update("priceSourceReference", event.target.value)} placeholder="Market source and observation reference" /></label>
@@ -573,7 +458,7 @@ export function RecommendationCenter() {
             </div>
             {!recommendations.length ? (
               <p className="recommendation-empty">No recommendations calculated in this session. Results are not saved to a database or shared with other users.</p>
-            ) : recommendations.map(({ report, result }) => (
+            ) : recommendations.map(({ report, result, simulated, lineage, warnings }) => (
               <article className="recommendation-result-card" key={report.issuer_code}>
                 <header>
                   <div><div className="recommendation-kicker">{result.issuer_code} · PERIOD {report.period_start} — {report.period_end}</div><h3>{result.company_name || result.issuer_code}</h3></div>
@@ -586,6 +471,7 @@ export function RecommendationCenter() {
                     <strong>{result.score ?? "—"}<small>{result.score === null ? "" : " / 100"}</small></strong>
                   </div>
                 </header>
+                {simulated ? <p className="recommendation-simulation-banner" role="status"><strong>SIMULATION</strong> Built entirely from synthetic TEI_SYNTHETIC_DEMO data; not exchange-reported and not a view on a real company.</p> : null}
                 <div className="recommendation-result-meta">
                   <span>As of <strong>{utc(result.as_of)}</strong></span>
                   <span>Evidence coverage <strong>{result.data_coverage_pct}%</strong></span>
@@ -645,6 +531,11 @@ export function RecommendationCenter() {
                     </li>
                   ))}</ul>
                   <p>{result.thresholds.score_formula} {result.thresholds.confidence_formula}</p>
+                </details>
+                <details className="recommendation-thresholds">
+                  <summary>Data lineage used for this result ({lineage.length} evidence categories)</summary>
+                  <ul>{lineage.map(row => <li key={row.category}><strong>{row.label}:</strong> measured for {row.subject || "the selected issuer (entered by you)"}; observed {row.observedAt.replace("T", " ")}; {row.source}</li>)}</ul>
+                  {warnings.length ? <ul className="recommendation-lineage-warnings">{warnings.map(message => <li key={message}>{message}</li>)}</ul> : null}
                 </details>
                 <p className="recommendation-disclaimer">Rule-based research output, not personal investment advice. Verify every source and timestamp before relying on or distributing this result.</p>
               </article>

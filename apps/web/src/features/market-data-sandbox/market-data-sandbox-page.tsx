@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { TEILineChart } from "@/components/tei-line-chart";
 
 import "./market-data-sandbox.css";
+import { prepareSyntheticRecommendation } from "./synthetic-recommendation";
 import {
   SANDBOX_FIRST_DATE,
   SANDBOX_LAST_DATE,
@@ -46,6 +47,8 @@ export default function MarketDataSandboxPage() {
   const [ticker, setTicker] = useState("SYNTH01");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
+  const [recommendationStatus, setRecommendationStatus] = useState<"idle" | "busy" | "error">("idle");
+  const [recommendationError, setRecommendationError] = useState("");
   const [basketSize, setBasketSize] = useState<(typeof BASKET_SIZES)[number]>(10);
   const pageSize = 50;
 
@@ -71,6 +74,18 @@ export default function MarketDataSandboxPage() {
     router.push("/portfolio-studio?source=synthetic");
   }
 
+  async function sendToRecommendationCenter() {
+    setRecommendationStatus("busy");
+    setRecommendationError("");
+    try {
+      await prepareSyntheticRecommendation(chartTicker);
+      router.push("/recommendations");
+    } catch (cause) {
+      setRecommendationStatus("error");
+      setRecommendationError(cause instanceof Error ? cause.message : "Could not prepare the simulation package.");
+    }
+  }
+
   function downloadMarketCsv() {
     downloadText("tei-synthetic-demo-market-data.csv", marketCsv(filtered));
   }
@@ -88,7 +103,7 @@ export default function MarketDataSandboxPage() {
           <h1>DSE Data Sandbox</h1>
           <p>Explore a 10,000-row synthetic market dataset before connecting a licensed DSE feed.</p>
         </div>
-        <div className="tei-sandbox-heading-actions"><Link href="/recommendations?demo=synthetic" className="tei-sandbox-back">Run synthetic recommendation</Link><Link href="/portfolio-analytics" className="tei-sandbox-back">Portfolio analytics</Link><Link href="/market-intelligence" className="tei-sandbox-back">Back to Market Intelligence</Link></div>
+        <div className="tei-sandbox-heading-actions"><Link href="/portfolio-analytics" className="tei-sandbox-back">Portfolio analytics</Link><Link href="/market-intelligence" className="tei-sandbox-back">Back to Market Intelligence</Link></div>
       </div>
 
       <section className="tei-sandbox-warning">
@@ -132,6 +147,14 @@ export default function MarketDataSandboxPage() {
         <div className="tei-sandbox-actions">
           <div><strong>Use this simulation in a portfolio</strong><span>Applies {chartTicker}’s latest sample close and date to your local portfolio valuation. No trade is created.</span></div>
           <button type="button" onClick={applyToPortfolio} disabled={!latestSample}>Apply sample price to portfolio <span aria-hidden="true">→</span></button>
+        </div>
+        <div className="tei-sandbox-actions">
+          <div>
+            <strong>Use this simulation in the Recommendation center</strong>
+            <span>Sends a complete, internally consistent package for {chartTicker}: current price and 90-day trend from its history, liquidity from the TEI liquidity calculation on its sessions, and simulated fair value, ROE, debt-to-equity and dividend yield. Everything is labelled as simulation and is never mixed with real evidence.</span>
+            {recommendationStatus === "error" ? <span role="alert" className="tei-sandbox-inline-error">{recommendationError}</span> : null}
+          </div>
+          <button type="button" onClick={sendToRecommendationCenter} disabled={recommendationStatus === "busy"}>{recommendationStatus === "busy" ? "Preparing…" : "Open in Recommendation center"} <span aria-hidden="true">→</span></button>
         </div>
         <div className="tei-sandbox-actions">
           <div><strong>Use this simulation in risk analysis</strong><span>Exports aligned daily returns for the first {basketSize} instruments, equally weighted, in the format of the Portfolio risk validation import (asset_id, weight, return_1 …). Open <Link href="/portfolio-risk">Portfolio risk</Link> and choose “Import aligned portfolio return series”, or inspect all instruments in <Link href="/portfolio-analytics">Portfolio analytics</Link>.</span></div>

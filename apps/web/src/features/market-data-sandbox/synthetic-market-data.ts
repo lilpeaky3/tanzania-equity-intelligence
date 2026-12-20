@@ -18,6 +18,7 @@
 import {
   SANDBOX_DATES,
   SANDBOX_INSTRUMENT_COUNT,
+  SANDBOX_TICKERS,
   SANDBOX_TRADING_DAYS,
   tickerFor,
 } from "./synthetic-market-constants";
@@ -231,4 +232,40 @@ export function returnsCsv(tickers: readonly string[], customWeights?: readonly 
   const columns = SANDBOX_TRADING_DAYS - 1;
   const header = ["asset_id", "weight", ...Array.from({ length: columns }, (_, i) => `return_${i + 1}`)];
   return [header.join(","), ...rows].join("\n");
+}
+
+export interface SyntheticFundamentals {
+  ticker: string;
+  /** Simulated fair value per share, in TZS. */
+  fairValue: number;
+  roePct: number;
+  debtToEquity: number;
+  dividendYieldPct: number;
+}
+
+const round = (value: number, places: number) => {
+  const factor = 10 ** places;
+  return Math.round(value * factor) / factor;
+};
+
+/**
+ * Deterministic simulated fundamentals so a synthetic instrument can complete
+ * every Recommendation Center category. They are NOT issuer-reported figures.
+ * Fair value is set a seeded distance from the latest simulated close
+ * (-30% to +45%) so the simulation produces a spread of recommendations.
+ */
+export function syntheticFundamentals(ticker: string): SyntheticFundamentals | null {
+  const series = SERIES.get(ticker);
+  const index = SANDBOX_TICKERS.indexOf(ticker);
+  if (!series || index < 0) return null;
+  const random = mulberry32(5000 + index * 104729);
+  const gap = -0.3 + 0.75 * random();
+  const latest = series[series.length - 1].close;
+  return {
+    ticker,
+    fairValue: round(latest * (1 + gap), 2),
+    roePct: round(3 + 22 * random(), 1),
+    debtToEquity: round(0.1 + 2.5 * random(), 2),
+    dividendYieldPct: random() < 0.2 ? 0 : round(0.5 + 7.5 * random(), 1),
+  };
 }
