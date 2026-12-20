@@ -12,6 +12,8 @@ import {
   type IssuerReportRecord,
 } from "@/features/issuer-reports/issuer-report-api";
 import { consumeRecommendationHandoff } from "./recommendation-handoff";
+import { SANDBOX_SOURCE_CODE } from "@/features/market-data-sandbox/synthetic-market-constants";
+import { seriesFor } from "@/features/market-data-sandbox/synthetic-market-data";
 
 type User = { id: string; email: string | null };
 type Draft = {
@@ -209,8 +211,47 @@ function utc(value: string) {
   return Number.isFinite(parsed.getTime()) ? `${parsed.toISOString().replace("T", " ").replace(".000Z", " UTC")}` : value;
 }
 
+function syntheticRecommendationDraft(instrumentCode: string): Partial<Draft> {
+  const observations = seriesFor(instrumentCode);
+  const latest = observations.at(-1);
+  if (!latest) throw new Error("No synthetic observations are available for " + instrumentCode + ".");
+  const targetDate = Date.parse(latest.tradeDate + "T00:00:00Z") - 90 * 86_400_000;
+  const baseline = observations.find(row => Date.parse(row.tradeDate + "T00:00:00Z") >= targetDate) ?? observations[0];
+  const trendPct = (latest.close / baseline.close - 1) * 100;
+  const amihudValues = observations.slice(1).map((row, index) => {
+    const prior = observations[index];
+    return row.turnover > 0 ? Math.abs(row.close / prior.close - 1) / (row.turnover / 1_000_000) : 0;
+  });
+  const amihud = amihudValues.reduce((sum, value) => sum + value, 0) / Math.max(1, amihudValues.length);
+  const n = Number(instrumentCode.replace(/^SYNTH/, "")) || 1;
+  const asOf = currentLocalDateTime();
+  const reference = SANDBOX_SOURCE_CODE + "; generated assumptions for " + instrumentCode + "; not DSE or issuer-reported data";
+  return {
+    asOf, valuationUpside: (5 + ((n * 17) % 300) / 10).toFixed(1), valuationDate: asOf,
+    valuationSource: "Synthetic valuation scenario; " + reference,
+    roe: (9 + ((n * 7) % 100) / 10).toFixed(1), debtToEquity: (0.45 + ((n * 13) % 80) / 100).toFixed(2),
+    qualityDate: asOf, qualitySource: "Synthetic financial-quality assumptions; " + reference,
+    dividendYield: (1.5 + ((n * 11) % 50) / 10).toFixed(1), dividendsDate: asOf,
+    dividendsSource: "Synthetic dividend-yield assumption; " + reference,
+    trend: trendPct.toFixed(4), trendDate: asOf,
+    trendSource: "Generated 90-calendar-day close-to-close return; " + instrumentCode + "; " + baseline.tradeDate + " to " + latest.tradeDate + "; " + reference,
+    zeroTradingRatio: "0", amihud: amihud.toFixed(8), liquidityDate: asOf,
+    liquiditySource: "Calculated from generated daily returns and turnover; " + reference,
+  };
+}
+
+function syntheticDemoReport(instrumentCode: string): IssuerReportRecord {
+  const observations = seriesFor(instrumentCode);
+  const first = observations[0]; const latest = observations.at(-1);
+  if (!first || !latest) throw new Error("No synthetic observations are available for " + instrumentCode + ".");
+  return { id: "synthetic-demo-" + instrumentCode, issuer_code: instrumentCode,
+    title: "Synthetic demonstration instrument — not a DSE-listed issuer", period_type: "annual",
+    period_start: first.tradeDate, period_end: latest.tradeDate, consolidation_scope: "unknown",
+    reporting_currency: "TZS", registered_by: "TEI synthetic demonstration", registered_at: new Date().toISOString() };
+}
 export function RecommendationCenter() {
   const [user, setUser] = useState<User | null>(null);
+  const [syntheticDemo, setSyntheticDemo] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [reports, setReports] = useState<IssuerReportRecord[]>([]);
   const [selectedReportId, setSelectedReportId] = useState("");
@@ -223,6 +264,8 @@ export function RecommendationCenter() {
     let active = true;
     async function load() {
       let handoffIssuerCode = "";
+      const demoInstrument = new URLSearchParams(window.location.search).get("demo") === "synthetic" ? "SYNTH01" : "";
+      if (demoInstrument) setSyntheticDemo(true);
       try {
         const sessionResponse = await fetch("/api/research-auth/session", { cache: "no-store" });
         if (!sessionResponse.ok) return;
@@ -264,6 +307,7 @@ export function RecommendationCenter() {
                 liquidityDate: localDateTime(handoff.liquidityObservedAt ?? ""),
                 liquiditySource: handoff.liquiditySource ?? "",
               } : {}),
+            ...(demoInstrument ? syntheticRecommendationDraft(demoInstrument) : {}),
           };
           setDraft(restoredDraft);
           window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(restoredDraft));
@@ -280,11 +324,11 @@ export function RecommendationCenter() {
         }
         if (active) {
           const choices = [...latestByIssuer.values()].sort((a, b) => a.issuer_code.localeCompare(b.issuer_code));
+          if (demoInstrument) choices.unshift(syntheticDemoReport(demoInstrument));
           setReports(choices);
           setSelectedReportId(
-            choices.find(report => report.issuer_code === handoffIssuerCode)?.id ??
-              choices[0]?.id ??
-              "",
+            demoInstrument ? "synthetic-demo-" + demoInstrument :
+              choices.find(report => report.issuer_code === handoffIssuerCode)?.id ?? choices[0]?.id ?? "",
           );
         }
       } catch (cause) {
@@ -384,8 +428,8 @@ export function RecommendationCenter() {
       </header>
 
       <section className="recommendation-integrity">
-        <strong>Evidence first; no market data is inferred.</strong>
-        <span>Use source-backed outputs from TEI valuation, financial quality, dividend, market-trend and equity-liquidity calculations. DCF/DDM and liquidity handoffs can prefill completed outputs in this tab. The engine is stateless: recommendations are not saved or published.</span>
+        <strong>{syntheticDemo ? "SYNTHETIC DEMONSTRATION MODE — generated inputs, not real issuer evidence." : "Evidence first; no market data is inferred."}</strong>
+        <span>{syntheticDemo ? "SYNTH01 is scored by the same Recommendation Engine using Sandbox price history and generated financial assumptions. This demonstrates the workflow; it is not a DSE recommendation." : "Use source-backed outputs from TEI valuation, financial quality, dividend, market-trend and equity-liquidity calculations. DCF/DDM and liquidity handoffs can prefill completed outputs in this tab. The engine is stateless: recommendations are not saved or published."}</span>
       </section>
 
       {error ? <p className="recommendation-error" role="alert">{error}</p> : null}
@@ -394,7 +438,7 @@ export function RecommendationCenter() {
           <div className="recommendation-kicker">SECURE ACCESS</div>
           <h2>Sign in to issuer research</h2>
           <p>Company selection is limited to issuer reports available to your TEI account.</p>
-          <Link href="/login?next=%2Frecommendations">Continue to TEI sign in</Link>
+          <Link href={syntheticDemo ? "/login?next=%2Frecommendations%3Fdemo%3Dsynthetic" : "/login?next=%2Frecommendations"}>Continue to TEI sign in</Link>
         </section>
       ) : (
         <>
