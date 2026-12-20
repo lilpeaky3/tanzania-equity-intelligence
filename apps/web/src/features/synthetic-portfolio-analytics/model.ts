@@ -4,7 +4,7 @@ import {
   TRADING_DAYS_PER_YEAR,
   dailyReturns,
   seriesFor,
-} from "@/features/market-data-sandbox/synthetic-market-data";
+} from "../market-data-sandbox/synthetic-market-data";
 
 export interface AnalyticsHolding {
   ticker: string;
