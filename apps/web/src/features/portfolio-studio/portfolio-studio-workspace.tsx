@@ -12,6 +12,7 @@ import {
 import "./portfolio-studio.css";
 
 const KEY="tei.portfolio-studio.v1";
+const PENDING_MARKET_PRICE_KEY="tei.portfolio-studio.pending-market-price.v1";
 const money=(n:number)=>new Intl.NumberFormat("en-TZ",{style:"currency",currency:"TZS",maximumFractionDigits:0}).format(n);
 const today=new Date().toISOString().slice(0,10);
 const emptyForm={portfolio:"Main portfolio",date:today,kind:"BUY" as TransactionKind,assetId:"",quantity:"",price:"",fees:"0",note:""};
@@ -39,6 +40,19 @@ export function PortfolioStudioWorkspace(){
       setTransactions(data.transactions);
       setPrices(data.prices);
      }
+    }
+    const pendingRaw = sessionStorage.getItem(PENDING_MARKET_PRICE_KEY);
+    if (pendingRaw !== null) {
+     const pending = JSON.parse(pendingRaw) as { assetId?: unknown; price?: unknown; asOf?: unknown; sourceCode?: unknown };
+     if (pending.sourceCode === "TEI_SYNTHETIC_DEMO" && typeof pending.assetId === "string" && /^[A-Z0-9._-]{1,32}$/.test(pending.assetId) && typeof pending.price === "number" && Number.isFinite(pending.price) && pending.price > 0 && typeof pending.asOf === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(pending.asOf)) {
+      const assetId = pending.assetId;
+      const price = pending.price;
+      const asOf = pending.asOf;
+      setPrices(current => [...current.filter(item => item.portfolio !== "Main portfolio" || item.assetId !== assetId), { portfolio: "Main portfolio", assetId, price, asOf }]);
+      setPriceForm({ assetId, price: String(price), asOf });
+      setMessage(`Applied ${assetId} synthetic sample close ${money(price)} dated ${asOf} to Main portfolio. Simulation input only; not an actual DSE quote. No trade was created.`);
+     }
+     sessionStorage.removeItem(PENDING_MARKET_PRICE_KEY);
     }
    } catch {
     setError("Saved local portfolio data could not be read. Export a backup before clearing browser data.");
@@ -99,7 +113,7 @@ export function PortfolioStudioWorkspace(){
  function exportCsv(){const rows=[["portfolio","date","type","asset_id","quantity","price_or_dividend_tzs","fees_tzs","note"],...transactions.map(t=>[t.portfolio,t.date,t.kind,t.assetId,String(t.quantity),String(t.price),String(t.fees),t.note])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="tei-portfolio-transactions.csv";a.click();URL.revokeObjectURL(url);}
  return <main className="ps-shell"><header className="ps-top"><Link href="/">TEI</Link><span>TANZANIA EQUITY INTELLIGENCE</span><span>PORTFOLIO MANAGEMENT</span></header><div className="ps-content">
  <div className="ps-heading"><div><div className="ps-kicker">INVESTOR WORKSPACE</div><h1>Portfolio Management Studio</h1><p>Record transactions, monitor distributions and compare portfolio activity.</p></div><Link href="/">← Workspace</Link></div>
- <div className="ps-notice"><strong>Local workspace · not synced to an account</strong><span>Records are stored in this browser only. Prices may be entered manually or loaded from the clearly labelled TEI_SYNTHETIC_DEMO dataset. Synthetic values are not DSE quotes. Export regular backups; clearing browser data may erase this workspace.</span></div>
+ <div className="ps-notice"><strong>Local workspace · not synced to an account</strong><span>Records are stored in this browser only. You can apply simulated prices directly from the DSE Data Sandbox or enter a permitted source price manually. Synthetic values are simulation inputs, not DSE quotes. Export regular backups; clearing browser data may erase this workspace.</span></div>
  {error?<p className="ps-error" role="alert">{error}</p>:null}{message?<p className="ps-message" role="status">{message}</p>:null}
  <section className="ps-panel"><div className="ps-panel-head"><div><div className="ps-kicker">PORTFOLIO SELECTOR</div><h2>Manage portfolios</h2></div><button onClick={()=>setFilter("All portfolios")} className={filter==="All portfolios"?"ps-active":""}>All portfolios</button></div><div className="ps-portfolios">{names.map(n=><button key={n} onClick={()=>{setFilter(n);setPortfolioName(n);setForm(f=>({...f,portfolio:n}));}} className={filter===n?"ps-selected":""}>{n}<small>{transactions.filter(t=>t.portfolio===n).length} transactions</small></button>)}</div><form className="ps-new-portfolio" onSubmit={e=>{e.preventDefault();if(portfolioName.trim()){setFilter(portfolioName.trim());setForm(f=>({...f,portfolio:portfolioName.trim()}));setMessage("Portfolio selected. Add its transactions below.");}}}><label>New or selected portfolio name<input value={portfolioName} onChange={e=>setPortfolioName(e.target.value)} maxLength={60}/></label><button type="submit">Select portfolio</button></form></section>
  <section className="ps-metrics"><article><span>NET CAPITAL DEPLOYED*</span><strong>{money(totals.invested)}</strong></article><article><span>DIVIDENDS RECORDED</span><strong>{money(totals.dividends)}</strong></article><article><span>VALUED HOLDINGS</span><strong>{totals.marketValue===null?"Incomplete":money(totals.marketValue)}</strong></article><article><span>SALE PROCEEDS</span><strong>{money(totals.realized)}</strong></article></section>
