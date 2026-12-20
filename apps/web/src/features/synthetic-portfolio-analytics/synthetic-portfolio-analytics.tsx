@@ -65,12 +65,12 @@ export function SyntheticPortfolioAnalytics() {
   const performanceValues = analytics?.indexedPerformance.map((point) => point.value) ?? [];
   const drawdownValues = analytics?.indexedPerformance.map((point) => point.drawdown * 100) ?? [];
   const frontier = analytics?.frontier ?? [];
-  const efficientPath = analytics?.efficientFrontier.map((point) => `${frontierX(point.volatility)},${frontierY(point.annualReturn)}`).join(" ") ?? "";
   const xMax = Math.max(0.01, ...frontier.map((point) => point.volatility));
   const yMin = Math.min(-0.1, ...frontier.map((point) => point.annualReturn));
   const yMax = Math.max(0.1, ...frontier.map((point) => point.annualReturn));
   const frontierX = (value: number) => 28 + (value / xMax) * 520;
   const frontierY = (value: number) => 230 - ((value - yMin) / (yMax - yMin || 1)) * 200;
+  const efficientPath = analytics?.efficientFrontier.map((point) => `${frontierX(point.volatility)},${frontierY(point.annualReturn)}`).join(" ") ?? "";
 
   if (!analytics) return <main className="spa-shell"><p>Not enough synthetic observations to calculate portfolio analytics.</p></main>;
 
