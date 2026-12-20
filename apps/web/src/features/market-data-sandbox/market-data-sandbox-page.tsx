@@ -88,7 +88,7 @@ export default function MarketDataSandboxPage() {
           <h1>DSE Data Sandbox</h1>
           <p>Explore a 10,000-row synthetic market dataset before connecting a licensed DSE feed.</p>
         </div>
-        <div className="tei-sandbox-heading-actions"><Link href="/portfolio-analytics" className="tei-sandbox-back">Portfolio analytics</Link><Link href="/market-intelligence" className="tei-sandbox-back">Back to Market Intelligence</Link></div>
+        <div className="tei-sandbox-heading-actions"><Link href="/recommendations?demo=synthetic" className="tei-sandbox-back">Run synthetic recommendation</Link><Link href="/portfolio-analytics" className="tei-sandbox-back">Portfolio analytics</Link><Link href="/market-intelligence" className="tei-sandbox-back">Back to Market Intelligence</Link></div>
       </div>
 
       <section className="tei-sandbox-warning">
