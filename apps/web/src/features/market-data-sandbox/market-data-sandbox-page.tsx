@@ -63,16 +63,16 @@ export default function MarketDataSandboxPage() {
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
 
   function downloadCsv() {
-    const header = "ticker,trade_date,open_tzs,high_tzs,low_tzs,close_tzs,volume,traded_value_tzs,currency,data_classification,is_live_market_data";
+    const header = "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference";
     const lines = filtered.map(row => [
       row.ticker, row.tradeDate, row.open, row.high, row.low, row.close,
-      row.volume, row.turnover, "TZS", "SYNTHETIC_TEST_DATA", "false",
+      row.volume, row.turnover, Math.max(1, Math.round(row.volume / 100)), "TZS", `TEI-SYNTHETIC-DEMO:${row.ticker}:${row.tradeDate}`,
     ].join(","));
     const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = "tei-synthetic-market-data.csv";
+    anchor.download = "tei-synthetic-demo-market-data.csv";
     anchor.click();
     URL.revokeObjectURL(url);
   }
