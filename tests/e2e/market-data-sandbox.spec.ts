@@ -22,5 +22,5 @@ test("DSE sandbox filters, paginates and exports only the visible filter selecti
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export filtered CSV" }).click();
   const download = await downloadPromise;
-  expect(download.suggestedFilename()).toBe("tei-synthetic-market-data.csv");
+  expect(download.suggestedFilename()).toBe("tei-synthetic-demo-market-data.csv");
 });
