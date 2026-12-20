@@ -133,7 +133,7 @@ export function buildPortfolioAnalytics(
   const totalMarketValue = marketValues.reduce((sum, value) => sum + value, 0);
   if (!(totalMarketValue > 0)) return null;
   const weights = marketValues.map((value) => value / totalMarketValue);
-  const dates = assetRows[0].rows.slice(-sharedLength).map((row) => row.tradeDate);
+  const dates = assetRows[0].rows.slice(-(sharedLength + 1)).map((row) => row.tradeDate);
   const portfolioReturns = Array.from({ length: sharedLength }, (_, day) =>
     weights.reduce((sum, weight, asset) => sum + weight * alignedReturns[asset][day], 0),
   );
