@@ -101,7 +101,7 @@ export function AcademicResearchWorkspace() {
   const [lastRunInput, setLastRunInput] = useState<LastRunInput | null>(null);
   const [snapshotBusy, setSnapshotBusy] = useState(false);
   const [snapshotNotice, setSnapshotNotice] = useState("");
-  const [calculationRuns, setCalculationRuns] = useState<SavedCalculationRun[]>([]);
+  const [calculationRuns, setCalculationRuns] = useState<SavedCalculationRun[]>([]);\n  const [replayBusyId, setReplayBusyId] = useState<string | null>(null);\n  const [replayNotice, setReplayNotice] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -384,6 +384,34 @@ export function AcademicResearchWorkspace() {
     setCalculationRuns(Array.isArray(payload.runs) ? payload.runs : []);
   }
 
+  async function replayCalculationRun(runId: string) {
+    setReplayBusyId(runId);
+    setReplayNotice("");
+    try {
+      const response = await fetch("/api/research-calculation-runs/replay", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ runId }),
+        cache: "no-store",
+      });
+      const payload = await response.json() as { status?: string; detail?: string; reason?: string };
+      if (!response.ok) {
+        if (payload.status === "non_replayable") {
+          setReplayNotice(payload.reason ?? "This saved run is not eligible for exact replay.");
+          return;
+        }
+        throw new Error(payload.detail ?? "Calculation replay failed.");
+      }
+      setReplayNotice(payload.status === "matched"
+        ? "Replay verified: the result fingerprint matches the immutable original."
+        : "Replay mismatch: the newly calculated result differs from the original fingerprint. The original remains unchanged.");
+    } catch (error) {
+      setReplayNotice(error instanceof Error ? error.message : "Calculation replay failed.");
+    } finally {
+      setReplayBusyId(null);
+    }
+  }
+
   async function saveCalculationSnapshot() {
     if (!authUser || !result || !runMetadata || !lastRunInput) {
       setSnapshotNotice("Sign in and complete a calculation before saving its reproducibility record.");
@@ -643,7 +671,7 @@ export function AcademicResearchWorkspace() {
                 </button>
                 {!authUser ? <span>Sign in to preserve this run in your private research history.</span> : null}
               </div>
-              {snapshotNotice ? <p className="academic-account-notice" role="status">{snapshotNotice}</p> : null}
+              {snapshotNotice ? <p className="academic-account-notice" role="status">{snapshotNotice}</p> : null}\n              {replayNotice ? <p className="academic-account-notice" role="status">{replayNotice}</p> : null}
               {activeProjectId && calculationRuns.length > 0 ? (
                 <div className="academic-run-history">
                   <h3>Immutable calculation history</h3>
@@ -653,6 +681,9 @@ export function AcademicResearchWorkspace() {
                         <div><strong>{run.calculation_key}</strong><span>Method {run.method_version} · Engine {run.engine_version}</span></div>
                         <time dateTime={run.created_at}>{new Date(run.created_at).toLocaleString()}</time>
                         <details><summary>Integrity fingerprints</summary><code>Input SHA-256: {run.input_sha256}</code><code>Result SHA-256: {run.result_sha256}</code></details>
+                        <button type="button" onClick={() => replayCalculationRun(run.id)} disabled={replayBusyId !== null}>
+                          {replayBusyId === run.id ? "Replaying…" : "Replay & verify"}
+                        </button>
                       </article>
                     ))}
                   </div>
