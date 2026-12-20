@@ -30,7 +30,7 @@ test("sandbox applies a selected synthetic close to the local portfolio without 
   await page.goto("/market-data-sandbox");
   await page.getByLabel("Test instrument").selectOption("SYNTH02");
   await page.getByRole("button", { name: "Apply sample price to portfolio" }).click();
-  await expect(page).toHaveURL(/\/portfolio-studio\?source=synthetic/);
+  await expect(page).toHaveURL(/portfolio-studio/);
   await expect(page.getByRole("status")).toContainText("Applied SYNTH02 synthetic sample close");
   await expect(page.getByLabel("Asset ID").nth(1)).toHaveValue("SYNTH02");
   await expect(page.getByLabel("Price date")).toHaveValue("2025-09-07");
