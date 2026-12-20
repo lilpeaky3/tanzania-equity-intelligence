@@ -17,6 +17,7 @@ export interface PortfolioPrice {
   assetId: string;
   price: number;
   asOf: string;
+  sourceCode?: string;
 }
 
 export interface PortfolioHoldingValue {
@@ -85,7 +86,7 @@ function normalizePrice(value: unknown): PortfolioPrice {
     throw new Error("Saved valuation has invalid or incomplete fields.");
   }
 
-  return { portfolio: price.portfolio, assetId, price: price.price, asOf: price.asOf };
+  return { portfolio: price.portfolio, assetId, price: price.price, asOf: price.asOf, sourceCode: typeof price.sourceCode === "string" ? price.sourceCode : undefined };
 }
 
 export function normalizeSavedPortfolio(value: unknown): {
