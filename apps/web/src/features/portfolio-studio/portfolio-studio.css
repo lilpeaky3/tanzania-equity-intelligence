@@ -548,3 +548,11 @@
     flex-direction: column;
   }
 }
+
+.ps-demo-price-loader{display:grid;grid-template-columns:minmax(150px,1fr) auto;gap:10px;align-items:end;margin:18px 0;padding:14px;border:1px solid var(--ps-border,#d8e2df);border-radius:12px;background:var(--ps-soft,#f5f8f7)}
+.ps-demo-price-loader label{display:grid;gap:6px;font-size:.85rem;font-weight:600}
+.ps-demo-price-loader select{min-height:42px;padding:8px 10px;border:1px solid var(--ps-border,#cbd8d4);border-radius:8px;background:white;color:inherit}
+.ps-demo-price-loader button{min-height:42px;padding:8px 14px;border:0;border-radius:8px;background:#176b55;color:white;font-weight:700;cursor:pointer}
+.ps-demo-price-loader button:disabled{opacity:.6;cursor:wait}
+.ps-demo-price-loader small{grid-column:1/-1;color:var(--ps-muted,#63736e);line-height:1.5}
+@media(max-width:560px){.ps-demo-price-loader{grid-template-columns:1fr}.ps-demo-price-loader small{grid-column:auto}}
