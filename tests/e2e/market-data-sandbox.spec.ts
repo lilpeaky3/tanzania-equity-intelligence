@@ -24,3 +24,15 @@ test("DSE sandbox filters, paginates and exports only the visible filter selecti
   const download = await downloadPromise;
   expect(download.suggestedFilename()).toBe("tei-synthetic-demo-market-data.csv");
 });
+
+
+test("sandbox applies a selected synthetic close to the local portfolio without creating a trade", async ({ page }) => {
+  await page.goto("/market-data-sandbox");
+  await page.getByLabel("Test instrument").selectOption("SYNTH02");
+  await page.getByRole("button", { name: "Apply sample price to portfolio" }).click();
+  await expect(page).toHaveURL(/\/portfolio-studio\?source=synthetic/);
+  await expect(page.getByRole("status")).toContainText("Applied SYNTH02 synthetic sample close");
+  await expect(page.getByLabel("Asset ID").nth(1)).toHaveValue("SYNTH02");
+  await expect(page.getByLabel("Price date")).toHaveValue("2025-09-07");
+  await expect(page.getByText("No transactions yet. Record a purchase, sale or dividend to create holdings.")).toBeVisible();
+});
