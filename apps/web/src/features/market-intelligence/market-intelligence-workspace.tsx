@@ -150,7 +150,8 @@ export function MarketIntelligenceWorkspace() {
       <div className="market-content">
         <div className="market-title-row">
           <div><div className="market-kicker">DSE · MARKET INTELLIGENCE</div><h1>Market Intelligence Centre</h1>
-            <p>Explore registered sources, data coverage and permitted historical equity observations.</p></div>
+            <p>Explore registered sources, data coverage and permitted historical equity observations.</p>
+            <p><Link className="market-signin-link" href="/market-data-sandbox">Open synthetic market simulation · no market-data role required</Link></p></div>
           <Link className="market-back" href="/">← Workspace overview</Link>
         </div>
         <section className="market-integrity">
