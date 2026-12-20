@@ -31,6 +31,7 @@ const navigationGroups = [
     label: "Markets",
     items: [
       { label: "Market Intelligence Centre", href: "/market-intelligence", icon: ChartNoAxesCombined },
+      { label: "DSE Data Sandbox", href: "/market-data-sandbox", icon: FlaskConical },
       { label: "Stock Screener", href: "/equity-screener", icon: Search },
       { label: "Bond calculation", href: "/fixed-income", icon: Landmark },
     ],

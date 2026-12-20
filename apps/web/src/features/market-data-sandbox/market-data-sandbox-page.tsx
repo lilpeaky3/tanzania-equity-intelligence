@@ -1,0 +1,157 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import "./market-data-sandbox.css";
+
+type Row = {
+  tradeDate: string;
+  ticker: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+  volume: number;
+  turnover: number;
+};
+
+const tickers = Array.from({ length: 40 }, (_, index) => `SYNTH${String(index + 1).padStart(2, "0")}`);
+const firstDate = new Date("2025-01-01T00:00:00Z");
+const rows: Row[] = tickers.flatMap((ticker, issuerIndex) =>
+  Array.from({ length: 250 }, (_, dayIndex) => {
+    const day = new Date(firstDate);
+    day.setUTCDate(day.getUTCDate() + dayIndex);
+    const close = 100 + issuerIndex * 25 + ((dayIndex * 17 + issuerIndex * 11) % 83);
+    const open = close - ((dayIndex + issuerIndex) % 5);
+    const high = close + 2 + ((dayIndex + issuerIndex) % 4);
+    const low = Math.max(1, open - 2 - ((dayIndex * 3 + issuerIndex) % 3));
+    const volume = 1000 + dayIndex * 137 + issuerIndex * 53;
+    return {
+      tradeDate: day.toISOString().slice(0, 10),
+      ticker,
+      open,
+      high,
+      low,
+      close,
+      volume,
+      turnover: close * volume,
+    };
+  }),
+).sort((a, b) => b.tradeDate.localeCompare(a.tradeDate) || a.ticker.localeCompare(b.ticker));
+
+const number = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 2 });
+const money = (value: number) => `TZS ${number.format(value)}`;
+
+export default function MarketDataSandboxPage() {
+  const [ticker, setTicker] = useState("SYNTH01");
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState(0);
+  const pageSize = 50;
+  const filtered = useMemo(() => rows.filter(row =>
+    (ticker === "ALL" || row.ticker === ticker) &&
+    (!query || row.tradeDate.includes(query) || row.ticker.toLowerCase().includes(query.toLowerCase()))
+  ), [ticker, query]);
+  const pageRows = filtered.slice(page * pageSize, (page + 1) * pageSize);
+  const chartRows = filtered.filter(row => row.ticker === (ticker === "ALL" ? "SYNTH01" : ticker)).slice().reverse().slice(-60);
+  const min = Math.min(...chartRows.map(row => row.close));
+  const max = Math.max(...chartRows.map(row => row.close));
+  const points = chartRows.map((row, index) => {
+    const x = chartRows.length < 2 ? 0 : index / (chartRows.length - 1) * 760;
+    const y = 150 - ((row.close - min) / Math.max(1, max - min)) * 120;
+    return `${x},${y}`;
+  }).join(" ");
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+
+  function downloadCsv() {
+    const header = "ticker,trade_date,open_tzs,high_tzs,low_tzs,close_tzs,volume,traded_value_tzs,currency,data_classification,is_live_market_data";
+    const lines = filtered.map(row => [
+      row.ticker, row.tradeDate, row.open, row.high, row.low, row.close,
+      row.volume, row.turnover, "TZS", "SYNTHETIC_TEST_DATA", "false",
+    ].join(","));
+    const blob = new Blob([[header, ...lines].join("\n")], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = "tei-synthetic-market-data.csv";
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+
+  return (
+    <main className="tei-sandbox">
+      <div className="tei-sandbox-heading">
+        <div>
+          <p className="tei-sandbox-kicker">TEI · TESTING WORKSPACE</p>
+          <h1>DSE Data Sandbox</h1>
+          <p>Explore a 10,000-row synthetic market dataset before connecting a licensed DSE feed.</p>
+        </div>
+        <Link href="/market-intelligence" className="tei-sandbox-back">Back to Market Intelligence</Link>
+      </div>
+
+      <section className="tei-sandbox-warning">
+        <div><span>SYNTHETIC TEST DATA</span><strong>Not official DSE data · Not live prices</strong></div>
+        <p>These deterministic sample observations are generated for UI and interaction testing. They are isolated in this browser view and are not written to production market tables, used for recommendations, or represented as real exchange activity.</p>
+      </section>
+
+      <section className="tei-sandbox-metrics">
+        <article><span>OBSERVATIONS</span><strong>{number.format(rows.length)}</strong></article>
+        <article><span>TEST INSTRUMENTS</span><strong>{number.format(tickers.length)}</strong></article>
+        <article><span>OBSERVATIONS PER INSTRUMENT</span><strong>250</strong></article>
+        <article><span>DATA CLASSIFICATION</span><strong>Synthetic</strong></article>
+      </section>
+
+      <section className="tei-sandbox-card">
+        <div className="tei-sandbox-section-heading">
+          <div><h2>Historical price preview</h2><p>Last 60 generated observations for the selected test instrument.</p></div>
+          <label>Test instrument
+            <select value={ticker} onChange={event => { setTicker(event.target.value); setPage(0); }}>
+              <option value="ALL">All instruments</option>
+              {tickers.map(code => <option key={code} value={code}>{code}</option>)}
+            </select>
+          </label>
+        </div>
+        <div className="tei-sandbox-chart">
+          <svg viewBox="0 0 760 180" role="img" aria-label={`Synthetic closing price chart for ${ticker === "ALL" ? "SYNTH01" : ticker}`}>
+            {[30, 90, 150].map(y => <line key={y} x1="0" x2="760" y1={y} y2={y} />)}
+            <polyline points={points} />
+          </svg>
+          <div><span>Earlier</span><span>Latest sample</span></div>
+        </div>
+        <div className="tei-sandbox-chart-meta">
+          <span>Latest sample close: <strong>{chartRows.length ? money(chartRows[chartRows.length - 1].close) : "—"}</strong></span>
+          <span>Sample range: <strong>{chartRows.length ? `${money(min)} – ${money(max)}` : "—"}</strong></span>
+        </div>
+      </section>
+
+      <section className="tei-sandbox-card">
+        <div className="tei-sandbox-section-heading">
+          <div><h2>Observation explorer</h2><p>{number.format(filtered.length)} rows match the current filters.</p></div>
+          <button type="button" className="tei-sandbox-export" onClick={downloadCsv}>Export filtered CSV</button>
+        </div>
+        <label className="tei-sandbox-search">Search instrument or date
+          <input value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="e.g. SYNTH01 or 2025-01" />
+        </label>
+        <div className="tei-sandbox-table-wrap">
+          <table>
+            <thead><tr>{["Trade date", "Instrument", "Open (TZS)", "High (TZS)", "Low (TZS)", "Close (TZS)", "Volume", "Turnover (TZS)"].map(label => <th key={label}>{label}</th>)}</tr></thead>
+            <tbody>{pageRows.map(row => <tr key={`${row.ticker}-${row.tradeDate}`}>
+              <td>{row.tradeDate}</td><td><strong>{row.ticker}</strong></td>
+              <td>{number.format(row.open)}</td><td>{number.format(row.high)}</td>
+              <td>{number.format(row.low)}</td><td><strong>{number.format(row.close)}</strong></td>
+              <td>{number.format(row.volume)}</td><td>{number.format(row.turnover)}</td>
+            </tr>)}</tbody>
+          </table>
+        </div>
+        <div className="tei-sandbox-pagination">
+          <span>Showing {filtered.length ? page * pageSize + 1 : 0}–{Math.min((page + 1) * pageSize, filtered.length)} of {number.format(filtered.length)} observations</span>
+          <div>
+            <button type="button" disabled={page === 0} onClick={() => setPage(value => Math.max(0, value - 1))}>Previous</button>
+            <span>Page {page + 1} of {totalPages}</span>
+            <button type="button" disabled={page + 1 >= totalPages} onClick={() => setPage(value => Math.min(totalPages - 1, value + 1))}>Next</button>
+          </div>
+        </div>
+      </section>
+      <p className="tei-sandbox-footnote">Test-only route. The values on this page are deterministic UI fixtures and do not represent actual DSE historical prices, issuer performance, liquidity, or trading activity.</p>
+    </main>
+  );
+}
