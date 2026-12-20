@@ -10,6 +10,8 @@ export interface PortfolioTransaction {
   price: number;
   fees: number;
   note: string;
+  /** Set for synthetic sandbox records so the interface can label them as test data. */
+  sourceCode?: string;
 }
 
 export interface PortfolioPrice {
@@ -66,6 +68,7 @@ function normalizeTransaction(value: unknown): PortfolioTransaction {
     price: transaction.price,
     fees: transaction.fees,
     note: transaction.note,
+    ...(typeof transaction.sourceCode === "string" ? { sourceCode: transaction.sourceCode } : {}),
   };
 }
 
