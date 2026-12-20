@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { ApprovedObservationRecord, IssuerReportRecord } from "@/features/issuer-reports/issuer-report-api";
 import "./company-research.css";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE } from "@/features/market-data-sandbox/synthetic-market-constants";
 
 type ScreenRow = { report: IssuerReportRecord; observation: ApprovedObservationRecord };
 type ResearchUser = { id: string; email: string | null };
@@ -173,11 +174,11 @@ export function CompanyResearchWorkspace({ mode = "profile" }: { mode?: "profile
     setSyntheticError("");
     setSyntheticBars([]);
     try {
-      const response = await fetch(`/api/market-data/equity-daily-bars?instrument_code=${encodeURIComponent(syntheticCode)}&start_date=2025-01-01&end_date=2025-09-07&limit=500`, { cache: "no-store" });
+      const response = await fetch(`/api/market-data/equity-daily-bars?instrument_code=${encodeURIComponent(syntheticCode)}&start_date=${SANDBOX_FIRST_DATE}&end_date=${SANDBOX_LAST_DATE}&limit=500`, { cache: "no-store" });
       const payload = await response.json() as { records?: SyntheticMarketBar[]; detail?: string };
       if (!response.ok) throw new Error(payload.detail || `Market-data request failed (HTTP ${response.status}).`);
       const rows = (payload.records ?? []).filter(row => row.source_code === "TEI_SYNTHETIC_DEMO");
-      if (!rows.length) throw new Error("No synthetic observations returned. Confirm market-data reader access and the sample date range.");
+      if (!rows.length) throw new Error("No synthetic observations returned. Confirm market-data reader access and the sample date range. If the sandbox data has not been imported yet, export it from the DSE Data Sandbox and import it with source TEI_SYNTHETIC_DEMO.");
       setSyntheticBars(rows.sort((a, b) => b.trade_date.localeCompare(a.trade_date)));
     } catch (cause) {
       setSyntheticError(cause instanceof Error ? cause.message : "Could not load synthetic market history.");
