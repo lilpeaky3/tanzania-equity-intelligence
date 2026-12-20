@@ -21,7 +21,8 @@ import {
 } from "@/features/recommendations/recommendation-handoff";
 
 const today = new Date().toISOString().slice(0, 10);
-const yearAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+const syntheticStart = "2025-01-01";
+const syntheticEnd = "2025-09-07";
 function display(value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
   return typeof value === "object" ? JSON.stringify(value) : String(value);
@@ -41,9 +42,9 @@ export function MarketIntelligenceWorkspace() {
   const [seriesType, setSeriesType] = useState<MarketSeriesType>("equity_daily_bar");
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [fileInputKey, setFileInputKey] = useState(0);
-  const [instrument, setInstrument] = useState("TBL");
-  const [start, setStart] = useState(yearAgo);
-  const [end, setEnd] = useState(today);
+  const [instrument, setInstrument] = useState("SYNTH01");
+  const [start, setStart] = useState(syntheticStart);
+  const [end, setEnd] = useState(syntheticEnd);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -265,7 +266,7 @@ export function MarketIntelligenceWorkspace() {
               </div> : null}
             </section>
             <section className="market-card">
-              <div className="market-kicker">HISTORICAL EQUITY OBSERVATIONS</div><h2>Daily price history</h2>
+              <div className="market-kicker">CONNECTED MARKET-DATA WORKFLOW</div><h2>Daily price history</h2><p>Start with SYNTH01 and the populated sample period to query the 10,000 observations stored in TEI. Results are read from the same permitted-analytics API used by the platform, not generated in this page.</p>
               <form className="market-query" onSubmit={loadBars}>
                 <label>Instrument code<input value={instrument} onChange={event => setInstrument(event.target.value)} required maxLength={32} /></label>
                 <label>From<input type="date" value={start} onChange={event => setStart(event.target.value)} required /></label>
