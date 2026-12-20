@@ -38,6 +38,7 @@ export interface PortfolioAnalytics {
   effectiveHoldings: number;
   correlations: number[][];
   frontier: FrontierPoint[];
+  efficientFrontier: FrontierPoint[];
   minimumVariance: FrontierPoint;
   maximumSharpe: FrontierPoint;
   sourceCode: string;
@@ -167,6 +168,15 @@ export function buildPortfolioAnalytics(
     frontier.push(evaluate(raw.map((value) => value / total)));
   }
   const minimumVariance = frontier.reduce((best, point) => point.volatility < best.volatility ? point : best);
+  const orderedFrontier = [...frontier].sort((left, right) => left.volatility - right.volatility);
+  const efficientFrontier: FrontierPoint[] = [];
+  let bestReturnAtLowerRisk = Number.NEGATIVE_INFINITY;
+  for (const point of orderedFrontier) {
+    if (point.annualReturn > bestReturnAtLowerRisk + 1e-9) {
+      efficientFrontier.push(point);
+      bestReturnAtLowerRisk = point.annualReturn;
+    }
+  }
   const maximumSharpe = frontier.reduce((best, point) => point.sharpe > best.sharpe ? point : best);
 
   return {
@@ -192,6 +202,7 @@ export function buildPortfolioAnalytics(
     effectiveHoldings: hhi > 0 ? 1 / hhi : 0,
     correlations,
     frontier,
+    efficientFrontier,
     minimumVariance,
     maximumSharpe,
     sourceCode: SANDBOX_SOURCE_CODE,
