@@ -88,7 +88,7 @@ export default function MarketDataSandboxPage() {
           <h1>DSE Data Sandbox</h1>
           <p>Explore a 10,000-row synthetic market dataset before connecting a licensed DSE feed.</p>
         </div>
-        <Link href="/market-intelligence" className="tei-sandbox-back">Back to Market Intelligence</Link>
+        <div className="tei-sandbox-heading-actions"><Link href="/portfolio-analytics" className="tei-sandbox-back">Portfolio analytics</Link><Link href="/market-intelligence" className="tei-sandbox-back">Back to Market Intelligence</Link></div>
       </div>
 
       <section className="tei-sandbox-warning">
@@ -134,7 +134,7 @@ export default function MarketDataSandboxPage() {
           <button type="button" onClick={applyToPortfolio} disabled={!latestSample}>Apply sample price to portfolio <span aria-hidden="true">→</span></button>
         </div>
         <div className="tei-sandbox-actions">
-          <div><strong>Use this simulation in risk analysis</strong><span>Exports aligned daily returns for the first {basketSize} instruments, equally weighted, in the format of the Portfolio risk validation import (asset_id, weight, return_1 …). Open <Link href="/portfolio-risk">Portfolio risk</Link> and choose “Import aligned portfolio return series”.</span></div>
+          <div><strong>Use this simulation in risk analysis</strong><span>Exports aligned daily returns for the first {basketSize} instruments, equally weighted, in the format of the Portfolio risk validation import (asset_id, weight, return_1 …). Open <Link href="/portfolio-risk">Portfolio risk</Link> and choose “Import aligned portfolio return series”, or inspect all instruments in <Link href="/portfolio-analytics">Portfolio analytics</Link>.</span></div>
           <div className="tei-sandbox-basket">
             <label>Instruments
               <select value={basketSize} onChange={event => setBasketSize(Number(event.target.value) as (typeof BASKET_SIZES)[number])}>
