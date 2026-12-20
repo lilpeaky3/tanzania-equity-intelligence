@@ -14,7 +14,6 @@ import "./synthetic-portfolio-analytics.css";
 const PORTFOLIO_KEY = "tei.portfolio-studio.v1";
 const money = (value: number) => new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(value);
 const percent = (value: number) => `${(value * 100).toFixed(2)}%`;
-const shortDate = (value: string) => value.slice(5);
 
 function linePath(values: readonly number[], width: number, height: number, padding = 12): string {
   if (!values.length) return "";
@@ -36,25 +35,30 @@ export function SyntheticPortfolioAnalytics() {
   const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem(PORTFOLIO_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw) as { transactions?: unknown };
-        if (Array.isArray(parsed.transactions)) {
-          const rows = parsed.transactions.filter((item): item is SavedTransaction => typeof item === "object" && item !== null) as SavedTransaction[];
-          setTransactions(rows);
-          const names = [...new Set(rows.map((row) => typeof row.portfolio === "string" ? row.portfolio : "").filter(Boolean))].sort();
-          if (names.length) {
-            setPortfolioNames(names);
-            setSelectedPortfolio(names.includes("Main portfolio") ? "Main portfolio" : names[0]);
+    let active = true;
+    queueMicrotask(() => {
+      if (!active) return;
+      try {
+        const raw = window.localStorage.getItem(PORTFOLIO_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw) as { transactions?: unknown };
+          if (Array.isArray(parsed.transactions)) {
+            const rows = parsed.transactions.filter((item): item is SavedTransaction => typeof item === "object" && item !== null) as SavedTransaction[];
+            setTransactions(rows);
+            const names = [...new Set(rows.map((row) => typeof row.portfolio === "string" ? row.portfolio : "").filter(Boolean))].sort();
+            if (names.length) {
+              setPortfolioNames(names);
+              setSelectedPortfolio(names.includes("Main portfolio") ? "Main portfolio" : names[0]);
+            }
           }
         }
+      } catch {
+        setTransactions([]);
+      } finally {
+        setLoaded(true);
       }
-    } catch {
-      setTransactions([]);
-    } finally {
-      setLoaded(true);
-    }
+    });
+    return () => { active = false; };
   }, []);
 
   const savedHoldings = useMemo(() => holdingsFromTransactions(transactions, selectedPortfolio), [transactions, selectedPortfolio]);

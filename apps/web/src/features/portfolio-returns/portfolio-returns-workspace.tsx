@@ -132,6 +132,7 @@ export function PortfolioReturnsWorkspace() {
         <nav className="main-nav" aria-label="Portfolio navigation">
           <Link className="nav-item" href="/"><ArrowLeft size={17} /><span>Overview</span></Link>
           <Link className="nav-item" href="/portfolio-risk"><ShieldCheck size={17} /><span>Portfolio risk</span></Link>
+          <Link className="nav-item" href="/portfolio-analytics"><BarChart3 size={17} /><span>Portfolio analytics</span></Link>
           <Link className="nav-item active" href="/portfolio-returns"><Activity size={17} /><span>Money-weighted return</span><span className="active-dot" /></Link>
         </nav>
         <div className="sidebar-bottom">
