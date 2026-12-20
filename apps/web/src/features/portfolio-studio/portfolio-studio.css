@@ -556,3 +556,20 @@
 .ps-demo-price-loader button:disabled{opacity:.6;cursor:wait}
 .ps-demo-price-loader small{grid-column:1/-1;color:var(--ps-muted,#63736e);line-height:1.5}
 @media(max-width:560px){.ps-demo-price-loader{grid-template-columns:1fr}.ps-demo-price-loader small{grid-column:auto}}
+
+
+.ps-test-badge{display:inline-block;padding:1px 7px;border-radius:999px;background:#fff3cd;color:#664d03;border:1px solid #e6c866;font-size:.68rem;font-weight:700;letter-spacing:.02em;vertical-align:middle;font-style:normal}
+.ps-sandbox h3{margin:2px 0 0;font-size:1.05rem}
+.ps-sandbox-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;align-items:end;margin:16px 0}
+.ps-sandbox-form select,.ps-sandbox-form input{min-height:42px;padding:8px 10px;border:1px solid var(--ps-border,#cbd8d4);border-radius:8px;background:white;color:inherit}
+.ps-sandbox-preview{grid-column:1/-1;margin:0;color:var(--ps-muted,#63736e);font-size:.9rem}
+.ps-sandbox-form button,.ps-sandbox-actions button,.ps-sandbox-signals .ps-panel-head button{min-height:42px;padding:8px 14px;border:0;border-radius:8px;background:#176b55;color:white;font-weight:700;cursor:pointer}
+.ps-sandbox-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:8px 0 20px}
+.ps-sandbox-actions a{font-weight:600}
+.ps-sandbox-actions button:disabled,.ps-sandbox-signals button:disabled{opacity:.5;cursor:not-allowed}
+.ps-sandbox-actions .ps-danger{background:#fff;color:#9f1239;border:1px solid #9f1239}
+.ps-sandbox-signals{border-top:1px solid var(--ps-border,#d8e2df);padding-top:16px}
+.ps-signal{display:inline-block;padding:2px 10px;border-radius:6px;font-weight:700;font-size:.8rem}
+.ps-signal-buy{background:#d1f2e3;color:#0b5132}.ps-signal-hold{background:#fdeeb5;color:#6b4e00}.ps-signal-sell{background:#fbd5da;color:#8a1226}.ps-signal-insufficient{background:#e5e7eb;color:#374151}
+.ps-signal-error{color:#9f1239}
+.ps-sandbox-signals details ul{margin:6px 0 0;padding-left:18px;max-width:60ch;font-size:.85rem}
