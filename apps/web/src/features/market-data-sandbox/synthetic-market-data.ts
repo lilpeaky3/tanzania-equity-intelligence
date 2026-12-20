@@ -208,12 +208,22 @@ export function equalWeights(count: number): number[] {
   );
 }
 
+/** Normalises positive weights to six decimals that sum to exactly 1 (the largest absorbs rounding). */
+export function exactWeights(weights: readonly number[]): number[] {
+  const total = weights.reduce((sum, value) => sum + value, 0);
+  if (!(total > 0) || weights.some((value) => !(value >= 0))) throw new Error("Weights must be non-negative with a positive total.");
+  const micro = weights.map((value) => Math.floor((value / total) * 1_000_000));
+  const largest = micro.indexOf(Math.max(...micro));
+  micro[largest] += 1_000_000 - micro.reduce((sum, value) => sum + value, 0);
+  return micro.map((value) => value / 1_000_000);
+}
+
 /**
  * Aligned periodic simple returns in the Portfolio risk workbench's import
  * format: asset_id, weight, return_1 ... return_N (decimals, one asset per row).
  */
-export function returnsCsv(tickers: readonly string[]): string {
-  const weights = equalWeights(tickers.length);
+export function returnsCsv(tickers: readonly string[], customWeights?: readonly number[]): string {
+  const weights = customWeights ? exactWeights(customWeights) : equalWeights(tickers.length);
   const rows = tickers.map((ticker, index) => {
     const returns = dailyReturns(seriesFor(ticker).map((row) => row.close));
     return [ticker, weights[index].toFixed(6), ...returns.map((value) => value.toFixed(6))].join(",");
