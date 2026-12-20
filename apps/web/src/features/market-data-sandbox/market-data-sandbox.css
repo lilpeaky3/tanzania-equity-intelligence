@@ -27,6 +27,14 @@
 .tei-sandbox-chart>div{display:flex;justify-content:space-between;color:#82918e;font-size:9px}
 .tei-sandbox-chart-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:11px;font-size:10px;color:#6f817e}
 .tei-sandbox-chart-meta strong{color:#294b49}
+.tei-sandbox-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:14px;border:1px solid #dce9e4;border-radius:8px;background:#f6faf8}
+.tei-sandbox-actions>div{display:grid;gap:4px;min-width:0}
+.tei-sandbox-actions strong{font-size:11px;color:#294b49}
+.tei-sandbox-actions span{font-size:10px;line-height:1.5;color:#687c77}
+.tei-sandbox-actions button{flex:0 0 auto;min-height:40px;border:0;border-radius:7px;background:#176f65;color:#fff;padding:0 14px;font-size:10px;font-weight:750;cursor:pointer}
+.tei-sandbox-actions button:hover{background:#10594f}
+.tei-sandbox-actions button:disabled{opacity:.45;cursor:not-allowed}
+.tei-sandbox-actions button:focus-visible{outline:3px solid #1c766a;outline-offset:3px}
 .tei-sandbox-export{height:36px;border:0;border-radius:7px;background:#176f65;color:#fff;padding:0 13px;font-size:10px;font-weight:700;cursor:pointer}
 .tei-sandbox-search{max-width:330px;margin:17px 0 12px}
 .tei-sandbox-search input{width:100%;min-width:0;font-size:11px}
@@ -42,4 +50,5 @@
 .tei-sandbox-pagination button:disabled{opacity:.4;cursor:not-allowed}
 .tei-sandbox-footnote{font-size:10px;color:#879590;line-height:1.5;margin:0}
 @media(max-width:760px){.tei-sandbox{padding:22px 14px 40px}.tei-sandbox-heading{align-items:flex-start;flex-direction:column}.tei-sandbox-heading h1{font-size:26px}.tei-sandbox-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tei-sandbox-card{padding:14px}.tei-sandbox-section-heading{align-items:flex-start;flex-direction:column}.tei-sandbox-pagination{align-items:flex-start;flex-direction:column}}
+@media(max-width:600px){.tei-sandbox-actions{align-items:stretch;flex-direction:column}.tei-sandbox-actions button{width:100%}}
 @media(max-width:460px){.tei-sandbox-metrics strong{font-size:17px}.tei-sandbox-warning>div{align-items:flex-start;flex-direction:column}.tei-sandbox-pagination>div{width:100%;justify-content:space-between}}

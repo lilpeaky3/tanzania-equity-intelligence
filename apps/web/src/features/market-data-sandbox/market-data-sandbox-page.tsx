@@ -41,6 +41,7 @@ const rows: Row[] = tickers.flatMap((ticker, issuerIndex) =>
 
 const number = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 2 });
 const money = (value: number) => `TZS ${number.format(value)}`;
+const pendingPortfolioPriceKey = "tei.portfolio-studio.pending-market-price.v1";
 
 export default function MarketDataSandboxPage() {
   const [ticker, setTicker] = useState("SYNTH01");
@@ -61,6 +62,13 @@ export default function MarketDataSandboxPage() {
     return `${x},${y}`;
   }).join(" ");
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const latestSample = chartRows.at(-1) ?? null;
+
+  function applyToPortfolio() {
+    if (!latestSample) return;
+    sessionStorage.setItem(pendingPortfolioPriceKey, JSON.stringify({ assetId: latestSample.ticker, price: latestSample.close, asOf: latestSample.tradeDate, sourceCode: "TEI_SYNTHETIC_DEMO" }));
+    window.location.assign("/portfolio-studio?source=synthetic");
+  }
 
   function downloadCsv() {
     const header = "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference";
@@ -89,8 +97,8 @@ export default function MarketDataSandboxPage() {
       </div>
 
       <section className="tei-sandbox-warning">
-        <div><span>SYNTHETIC TEST DATA</span><strong>Not official DSE data · Not live prices</strong></div>
-        <p>These deterministic sample observations are generated for UI and interaction testing. They are isolated in this browser view and are not written to production market tables, used for recommendations, or represented as real exchange activity.</p>
+        <div><span>SYNTHETIC SIMULATION</span><strong>Simulated market prices · Not official DSE quotes</strong></div>
+        <p>TEI treats these generated observations as active sample market inputs inside this simulation, so you can explore charts, filters, exports and portfolio valuations without special market-data permissions. They remain synthetic, are not exchange-reported and must not be used as evidence of actual market activity or investment performance.</p>
       </section>
 
       <section className="tei-sandbox-metrics">
@@ -118,8 +126,12 @@ export default function MarketDataSandboxPage() {
           <div><span>Earlier</span><span>Latest sample</span></div>
         </div>
         <div className="tei-sandbox-chart-meta">
-          <span>Latest sample close: <strong>{chartRows.length ? money(chartRows[chartRows.length - 1].close) : "—"}</strong></span>
+          <span>Latest simulated close: <strong>{latestSample ? money(latestSample.close) : "—"}</strong></span>
           <span>Sample range: <strong>{chartRows.length ? `${money(min)} – ${money(max)}` : "—"}</strong></span>
+        </div>
+        <div className="tei-sandbox-actions">
+          <div><strong>Use this simulation in a portfolio</strong><span>Applies the selected instrument’s latest sample close and date to your local portfolio valuation. No trade is created.</span></div>
+          <button type="button" onClick={applyToPortfolio} disabled={!latestSample}>Apply sample price to portfolio <span aria-hidden="true">→</span></button>
         </div>
       </section>
 
