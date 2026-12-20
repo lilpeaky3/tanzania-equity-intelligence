@@ -573,3 +573,170 @@
 .ps-signal-buy{background:#d1f2e3;color:#0b5132}.ps-signal-hold{background:#fdeeb5;color:#6b4e00}.ps-signal-sell{background:#fbd5da;color:#8a1226}.ps-signal-insufficient{background:#e5e7eb;color:#374151}
 .ps-signal-error{color:#9f1239}
 .ps-sandbox-signals details ul{margin:6px 0 0;padding-left:18px;max-width:60ch;font-size:.85rem}
+
+
+/* Portfolio Studio visual refresh: calmer finance palette, clearer hierarchy. */
+.ps-shell {
+  --ps-green-950: #123b31;
+  --ps-green-800: #17624e;
+  --ps-green-700: #20745a;
+  --ps-green-100: #dff2e8;
+  --ps-green-50: #f0f8f3;
+  --ps-amber-100: #fff1cc;
+  --ps-amber-800: #805400;
+  --ps-blue-700: #376b9c;
+  --ps-blue-100: #e8f0f8;
+  background: #f4f6f3;
+  color: #263b35;
+}
+.ps-top {
+  background: var(--ps-green-950);
+  min-height: 62px;
+  box-shadow: 0 2px 12px rgb(18 59 49 / 12%);
+}
+.ps-top span { color: #c4d8ce; }
+.ps-top span:last-child { color: #b9d6ca; }
+.ps-top a { letter-spacing: .04em; }
+.ps-content {
+  max-width: 1320px;
+  padding-top: 30px;
+  gap: 15px;
+}
+.ps-heading { align-items: center; }
+.ps-heading h1 {
+  color: #173e33;
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -.045em;
+}
+.ps-kicker { color: var(--ps-green-700); }
+.ps-heading > a, .ps-related-tools a { color: var(--ps-blue-700); }
+.ps-panel {
+  border-color: #dfe7e1;
+  border-radius: 13px;
+  box-shadow: 0 3px 14px rgb(29 58 45 / 4%);
+  padding: 21px;
+}
+.ps-panel h2 { color: #25463a; }
+.ps-panel-head { align-items: center; }
+.ps-panel-head > span { color: #78877f; }
+.ps-notice {
+  border-color: #d4e4da;
+  background: #edf5ef;
+  padding: 14px 16px;
+}
+.ps-notice strong { color: #285b43; }
+.ps-notice span { color: #61766a; }
+.ps-message {
+  border: 1px solid #cce5d5;
+  background: var(--ps-green-50);
+  color: #236342;
+}
+.ps-error {
+  border: 1px solid #f0d39b;
+  background: #fff7e6;
+  color: #805400;
+}
+.ps-portfolios button {
+  border-color: #dce6df;
+  border-radius: 9px;
+  transition: border-color .15s ease, background .15s ease, transform .15s ease;
+}
+.ps-portfolios button:hover {
+  border-color: #9fc7ae;
+  background: #f7fbf8;
+  transform: translateY(-1px);
+}
+.ps-portfolios button.ps-selected,
+.ps-panel-head button.ps-active {
+  border-color: #78ad8d;
+  background: #edf6ef;
+  color: #1b6243;
+}
+.ps-panel-head button, .ps-new-portfolio button {
+  border-color: #d4e2d8;
+  color: #245d46;
+}
+.ps-new-portfolio button:hover,
+.ps-panel-head button:hover { background: #f1f7f2; }
+.ps-metrics article {
+  border-color: #dfe8e1;
+  border-radius: 11px;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgb(29 58 45 / 3%);
+}
+.ps-metrics span { color: #75847c; }
+.ps-metrics strong { color: #205c43; }
+.ps-grid { grid-template-columns: minmax(0, 1.2fr) minmax(300px, .8fr); }
+.ps-form label, .ps-new-portfolio label { color: #52675d; }
+.ps-new-portfolio input, .ps-form input, .ps-form select,
+.ps-demo-price-loader select, .ps-sandbox-form select, .ps-sandbox-form input {
+  border-color: #d5e0d8;
+  border-radius: 8px;
+}
+.ps-form input:focus, .ps-form select:focus, .ps-new-portfolio input:focus {
+  border-color: #6b9b7e;
+  outline: 3px solid rgb(32 116 90 / 12%);
+}
+.ps-primary, .ps-sandbox-form button, .ps-sandbox-actions button,
+.ps-sandbox-signals .ps-panel-head button, .ps-demo-price-loader button {
+  background: var(--ps-green-800);
+  border-radius: 8px;
+}
+.ps-primary:hover, .ps-sandbox-form button:hover, .ps-sandbox-actions button:hover,
+.ps-sandbox-signals .ps-panel-head button:hover, .ps-demo-price-loader button:hover {
+  background: var(--ps-green-950);
+}
+.ps-allocation-summary > div {
+  border-color: #dce9df;
+  background: #f5faf6;
+}
+.ps-allocation-summary strong { color: #245f43; }
+.ps-allocation-track { background: #e8eee9; }
+.ps-allocation-track span { background: linear-gradient(90deg, #75b58b, #267451); }
+.ps-table-scroll th { background: #f2f6f2; color: #687b70; }
+.ps-table-scroll td, .ps-table-scroll th { border-bottom-color: #e7ede8; }
+.ps-table-scroll tbody tr:hover { background: #f8fbf8; }
+.ps-kind { color: #376b9c; }
+.ps-empty { background: #f4f7f4; color: #718078; }
+.ps-test-badge {
+  background: #fff1cc;
+  color: #805400;
+  border-color: #e8ce8a;
+}
+.ps-sandbox { border-top: 3px solid #d7b65f; }
+.ps-sandbox-signals { border-top-color: #e3ebe5; }
+.ps-signal-buy, .ps-status-passed {
+  background: #dff2e8;
+  color: #17603e;
+}
+.ps-signal-hold, .ps-status-warning {
+  background: #fff1cc;
+  color: #805400;
+}
+.ps-signal-sell, .ps-status-failed {
+  background: #fbe4e2;
+  color: #963c36;
+}
+.ps-signal-insufficient {
+  background: #edf0ed;
+  color: #59675f;
+}
+.ps-status-completed {
+  background: #e5f1e9;
+  color: #205b3d;
+}
+.ps-signal-error { color: #963c36; }
+.ps-sandbox-actions .ps-danger {
+  color: #963c36;
+  border-color: #e7b8b3;
+  background: #fff8f7;
+}
+.ps-footer { color: #75847c; }
+@media (max-width: 760px) {
+  .ps-content { padding-top: 22px; gap: 12px; }
+  .ps-grid { grid-template-columns: 1fr; }
+  .ps-panel { padding: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ps-portfolios button { transition: none; }
+}
