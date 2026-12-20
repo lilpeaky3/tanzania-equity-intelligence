@@ -45,9 +45,16 @@ function formatPercent(value: string | null): string {
   return Number.isFinite(amount) ? `${(amount * 100).toFixed(3)}%` : value;
 }
 
+const SAMPLE_OBSERVATIONS: ObservationInput[] = [
+  { session_date: "2026-01-02", simple_return: "0.01", traded_value: "2500000", traded_volume: "1500" },
+  { session_date: "2026-01-05", simple_return: "-0.005", traded_value: "0", traded_volume: "0" },
+  { session_date: "2026-01-06", simple_return: "0.015", traded_value: "3200000", traded_volume: "1900" },
+];
+
 export function EquityLiquidityWorkspace() {
   const [observations, setObservations] = useState<ObservationInput[]>([]);
   const [sharesOutstanding, setSharesOutstanding] = useState("");
+  const [instrumentCode, setInstrumentCode] = useState("");
   const [result, setResult] = useState<EquityLiquidityResult | null>(null);
   const [calculatedAt, setCalculatedAt] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -73,11 +80,7 @@ export function EquityLiquidityWorkspace() {
   }
 
   function loadSampleData() {
-    setObservations([
-      { session_date: "2026-01-02", simple_return: "0.01", traded_value: "2500000", traded_volume: "1500" },
-      { session_date: "2026-01-05", simple_return: "-0.005", traded_value: "0", traded_volume: "0" },
-      { session_date: "2026-01-06", simple_return: "0.015", traded_value: "3200000", traded_volume: "1900" },
-    ]);
+    setObservations(SAMPLE_OBSERVATIONS.map((item) => ({ ...item })));
     setSharesOutstanding("1000000");
     setResult(null);
     setError(null);
@@ -142,8 +145,12 @@ export function EquityLiquidityWorkspace() {
     }
   }
 
+  // Exactly the built-in sample rows means no real measurement was entered; editing any cell clears this.
+  const usesSampleData =
+    observations.length === SAMPLE_OBSERVATIONS.length &&
+    observations.every((item, index) => (Object.keys(item) as Array<keyof ObservationInput>).every((key) => item[key] === SAMPLE_OBSERVATIONS[index][key]));
   const recommendationHref = result
-    ? liquidityRecommendationHandoff(result, observations, calculatedAt)
+    ? liquidityRecommendationHandoff(result, observations, calculatedAt, instrumentCode, usesSampleData)
     : null;
 
   function handoffToRecommendation(event: ReactMouseEvent<HTMLAnchorElement>) {
@@ -216,6 +223,8 @@ export function EquityLiquidityWorkspace() {
                   onRemoveRow={removeObservation}
                 />
                 <small className="liquidity-zero-note">Simple returns use decimal fractions (0.025 = 2.5%). For a zero-trading session, both traded value and volume must be 0.</small>
+
+                <label className="liquidity-shares-field"><span>Instrument code (recommended)</span><input value={instrumentCode} maxLength={32} onChange={(event) => setInstrumentCode(event.target.value)} placeholder="e.g. CRDB" /><small>Recorded with the result so the Recommendation Center can check it belongs to the issuer you select.</small></label>
 
                 <label className="liquidity-shares-field"><span>Shares outstanding (optional)</span><input type="number" step="any" min="0" value={sharesOutstanding} onChange={(event) => setSharesOutstanding(event.target.value)} placeholder="Enter shares to calculate turnover" /><small>Must be on the same share basis as traded volume. Leave blank to omit turnover.</small></label>
 

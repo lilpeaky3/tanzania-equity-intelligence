@@ -7,24 +7,55 @@ type DcfHandoffResult = {
   value_per_share: string;
 };
 
+/**
+ * Evidence passed between workspaces and the Recommendation Center.
+ *
+ * Every block records the subject (issuer or instrument code) it was measured
+ * for, and valuation and price carry their own currency. The Recommendation
+ * Center uses these to refuse to combine evidence about different companies or
+ * in different currencies.
+ */
 export interface RecommendationHandoff {
   fairValue?: string;
-  currencyCode?: string;
-  valuationMethod?: "DCF" | "DDM";
+  valuationCurrencyCode?: string;
+  valuationMethod?: "DCF" | "DDM" | "SIMULATED";
   valuationIssuerCode?: string;
   valuationSecurityCode?: string;
   valuationSource?: string;
   valuationObservedAt?: string;
-  liquidityZeroTradingRatio?: string;
-  liquidityAmihud?: string;
-  liquidityObservedAt?: string;
-  liquiditySource?: string;
-  priceTrendPct?: string;
-  trendObservedAt?: string;
-  trendSource?: string;
   currentSharePrice?: string;
+  priceCurrencyCode?: string;
+  priceInstrumentCode?: string;
   priceObservedAt?: string;
   priceSourceReference?: string;
+  priceTrendPct?: string;
+  trendInstrumentCode?: string;
+  trendObservedAt?: string;
+  trendSource?: string;
+  liquidityZeroTradingRatio?: string;
+  liquidityAmihud?: string;
+  liquidityInstrumentCode?: string;
+  liquidityObservedAt?: string;
+  liquiditySource?: string;
+  qualityRoePct?: string;
+  qualityDebtToEquity?: string;
+  qualityIssuerCode?: string;
+  qualityObservedAt?: string;
+  qualitySource?: string;
+  dividendYieldPct?: string;
+  dividendsIssuerCode?: string;
+  dividendsObservedAt?: string;
+  dividendsSource?: string;
+}
+
+/** Appended to the source of any evidence derived from illustrative sample values. */
+export const SAMPLE_DATA_NOTE = "Illustrative sample inputs only — fictional values, not issuer or DSE data";
+
+const CODE_PATTERN = /^[A-Z0-9._-]{1,32}$/;
+const CURRENCY_PATTERN = /^[A-Z]{3}$/;
+
+function codeOrUndefined(value: unknown): string | undefined {
+  return typeof value === "string" && CODE_PATTERN.test(value) ? value : undefined;
 }
 
 function isFiniteNumber(value: unknown): value is string {
@@ -38,7 +69,7 @@ export function dcfRecommendationHandoff(
 ): RecommendationHandoff {
   return {
     fairValue: result.result.value_per_share,
-    currencyCode: result.provenance.currency_code,
+    valuationCurrencyCode: result.provenance.currency_code,
     valuationMethod: "DCF",
     valuationIssuerCode: issuerCode,
     ...(securityCode ? { valuationSecurityCode: securityCode } : {}),
@@ -60,7 +91,7 @@ export function ddmRecommendationHandoff(
 ): RecommendationHandoff {
   return {
     fairValue: result.result.value_per_share,
-    currencyCode: result.provenance.currency_code,
+    valuationCurrencyCode: result.provenance.currency_code,
     valuationMethod: "DDM",
     valuationIssuerCode: issuerCode,
     ...(securityCode ? { valuationSecurityCode: securityCode } : {}),
@@ -102,12 +133,14 @@ export function marketTrendRecommendationHandoff(
     : new Date(`${latest.trade_date}T23:59:59.000Z`).toISOString();
   return {
     priceTrendPct: (((latest.close / baseline.close) - 1) * 100).toFixed(6),
+    trendInstrumentCode: instrument.toUpperCase(),
     trendObservedAt: observedAt,
     trendSource: `TEI rights-filtered daily bars; ${instrument.toUpperCase()}; ${baseline.trade_date} to ${latest.trade_date}; sources ${sourceCodes.join(", ") || "not identified"}`,
     currentSharePrice: String(latest.close),
+    priceInstrumentCode: instrument.toUpperCase(),
     priceObservedAt: observedAt,
     priceSourceReference: `TEI rights-filtered close; ${instrument.toUpperCase()}; ${latest.trade_date}; ${latest.source_code ?? "source not identified"}; ${latest.source_record_reference ?? "record reference unavailable"}`,
-    currencyCode,
+    priceCurrencyCode: currencyCode,
   };
 }
 
@@ -115,6 +148,9 @@ export function liquidityRecommendationHandoff(
   result: EquityLiquidityResult,
   observations: Array<{ session_date: string }>,
   calculatedAt: string,
+  instrumentCode?: string,
+  usesSampleData = false,
+  sourceNote?: string,
 ): RecommendationHandoff | null {
   if (result.average_amihud_illiquidity_per_tzs_million === null || !observations.length) {
     return null;
@@ -123,11 +159,14 @@ export function liquidityRecommendationHandoff(
   return {
     liquidityZeroTradingRatio: result.zero_trading_day_ratio,
     liquidityAmihud: result.average_amihud_illiquidity_per_tzs_million,
+    ...(codeOrUndefined(instrumentCode?.trim().toUpperCase()) ? { liquidityInstrumentCode: instrumentCode!.trim().toUpperCase() } : {}),
     liquidityObservedAt: calculatedAt,
     liquiditySource: [
       `TEI equity-liquidity ${result.method_version}`,
       `${result.observation_count} observed sessions`,
       `session dates ${sessionDates[0]} to ${sessionDates[sessionDates.length - 1]}`,
+      ...(sourceNote ? [sourceNote] : []),
+      ...(usesSampleData ? [SAMPLE_DATA_NOTE] : []),
     ].join("; "),
   };
 }
@@ -148,6 +187,14 @@ export function saveRecommendationHandoff(handoff: RecommendationHandoff): void 
   window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ ...existing, ...handoff }));
 }
 
+function validTimestamp(value: unknown): value is string {
+  return typeof value === "string" && Number.isFinite(Date.parse(value));
+}
+
+function nonEmpty(value: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "";
+}
+
 export function consumeRecommendationHandoff(): RecommendationHandoff {
   const serialized = window.sessionStorage.getItem(STORAGE_KEY);
   window.sessionStorage.removeItem(STORAGE_KEY);
@@ -157,31 +204,24 @@ export function consumeRecommendationHandoff(): RecommendationHandoff {
     if (typeof value !== "object" || value === null || Array.isArray(value)) return {};
     const candidate = value as Record<string, unknown>;
     const prefill: RecommendationHandoff = {};
+
     if (
       isFiniteNumber(candidate.fairValue) &&
       Number(candidate.fairValue) > 0 &&
-      typeof candidate.currencyCode === "string" &&
-      /^[A-Z]{3}$/.test(candidate.currencyCode) &&
-      (candidate.valuationMethod === "DCF" || candidate.valuationMethod === "DDM") &&
-      typeof candidate.valuationIssuerCode === "string" &&
-      /^[A-Z0-9._-]{1,32}$/.test(candidate.valuationIssuerCode) &&
-      (candidate.valuationSecurityCode === undefined ||
-        (typeof candidate.valuationSecurityCode === "string" &&
-          /^[A-Z0-9._-]{1,32}$/.test(candidate.valuationSecurityCode))) &&
-      typeof candidate.valuationSource === "string" &&
-      candidate.valuationSource.trim()
+      typeof candidate.valuationCurrencyCode === "string" &&
+      CURRENCY_PATTERN.test(candidate.valuationCurrencyCode) &&
+      (candidate.valuationMethod === "DCF" || candidate.valuationMethod === "DDM" || candidate.valuationMethod === "SIMULATED") &&
+      codeOrUndefined(candidate.valuationIssuerCode) &&
+      (candidate.valuationSecurityCode === undefined || codeOrUndefined(candidate.valuationSecurityCode)) &&
+      nonEmpty(candidate.valuationSource)
     ) {
       prefill.fairValue = candidate.fairValue;
-      prefill.currencyCode = candidate.currencyCode;
+      prefill.valuationCurrencyCode = candidate.valuationCurrencyCode;
       prefill.valuationMethod = candidate.valuationMethod;
-      prefill.valuationIssuerCode = candidate.valuationIssuerCode;
-      if (typeof candidate.valuationSecurityCode === "string") {
-        prefill.valuationSecurityCode = candidate.valuationSecurityCode;
-      }
+      prefill.valuationIssuerCode = candidate.valuationIssuerCode as string;
+      if (typeof candidate.valuationSecurityCode === "string") prefill.valuationSecurityCode = candidate.valuationSecurityCode;
       prefill.valuationSource = candidate.valuationSource;
-      if (typeof candidate.valuationObservedAt === "string" && Number.isFinite(Date.parse(candidate.valuationObservedAt))) {
-        prefill.valuationObservedAt = candidate.valuationObservedAt;
-      }
+      if (validTimestamp(candidate.valuationObservedAt)) prefill.valuationObservedAt = candidate.valuationObservedAt;
     }
 
     if (
@@ -190,41 +230,71 @@ export function consumeRecommendationHandoff(): RecommendationHandoff {
       Number(candidate.liquidityZeroTradingRatio) <= 1 &&
       isFiniteNumber(candidate.liquidityAmihud) &&
       Number(candidate.liquidityAmihud) >= 0 &&
-      typeof candidate.liquidityObservedAt === "string" &&
-      Number.isFinite(Date.parse(candidate.liquidityObservedAt)) &&
-      typeof candidate.liquiditySource === "string" &&
-      candidate.liquiditySource.trim()
+      validTimestamp(candidate.liquidityObservedAt) &&
+      nonEmpty(candidate.liquiditySource)
     ) {
       prefill.liquidityZeroTradingRatio = candidate.liquidityZeroTradingRatio;
       prefill.liquidityAmihud = candidate.liquidityAmihud;
       prefill.liquidityObservedAt = candidate.liquidityObservedAt;
       prefill.liquiditySource = candidate.liquiditySource;
+      const subject = codeOrUndefined(candidate.liquidityInstrumentCode);
+      if (subject) prefill.liquidityInstrumentCode = subject;
     }
+
     if (
       isFiniteNumber(candidate.priceTrendPct) &&
-      typeof candidate.trendObservedAt === "string" &&
-      Number.isFinite(Date.parse(candidate.trendObservedAt)) &&
-      typeof candidate.trendSource === "string" &&
-      candidate.trendSource.trim()
+      validTimestamp(candidate.trendObservedAt) &&
+      nonEmpty(candidate.trendSource)
     ) {
       prefill.priceTrendPct = candidate.priceTrendPct;
       prefill.trendObservedAt = candidate.trendObservedAt;
       prefill.trendSource = candidate.trendSource;
+      const subject = codeOrUndefined(candidate.trendInstrumentCode);
+      if (subject) prefill.trendInstrumentCode = subject;
     }
+
     if (
       isFiniteNumber(candidate.currentSharePrice) &&
       Number(candidate.currentSharePrice) > 0 &&
-      typeof candidate.priceObservedAt === "string" &&
-      Number.isFinite(Date.parse(candidate.priceObservedAt)) &&
-      typeof candidate.priceSourceReference === "string" &&
-      candidate.priceSourceReference.trim()
+      validTimestamp(candidate.priceObservedAt) &&
+      nonEmpty(candidate.priceSourceReference)
     ) {
       prefill.currentSharePrice = candidate.currentSharePrice;
       prefill.priceObservedAt = candidate.priceObservedAt;
       prefill.priceSourceReference = candidate.priceSourceReference;
-      if (typeof candidate.currencyCode === "string" && /^[A-Z]{3}$/.test(candidate.currencyCode)) {
-        prefill.currencyCode = candidate.currencyCode;
+      if (typeof candidate.priceCurrencyCode === "string" && CURRENCY_PATTERN.test(candidate.priceCurrencyCode)) {
+        prefill.priceCurrencyCode = candidate.priceCurrencyCode;
       }
+      const subject = codeOrUndefined(candidate.priceInstrumentCode);
+      if (subject) prefill.priceInstrumentCode = subject;
+    }
+
+    if (
+      isFiniteNumber(candidate.qualityRoePct) &&
+      isFiniteNumber(candidate.qualityDebtToEquity) &&
+      Number(candidate.qualityDebtToEquity) >= 0 &&
+      validTimestamp(candidate.qualityObservedAt) &&
+      nonEmpty(candidate.qualitySource)
+    ) {
+      prefill.qualityRoePct = candidate.qualityRoePct;
+      prefill.qualityDebtToEquity = candidate.qualityDebtToEquity;
+      prefill.qualityObservedAt = candidate.qualityObservedAt;
+      prefill.qualitySource = candidate.qualitySource;
+      const subject = codeOrUndefined(candidate.qualityIssuerCode);
+      if (subject) prefill.qualityIssuerCode = subject;
+    }
+
+    if (
+      isFiniteNumber(candidate.dividendYieldPct) &&
+      Number(candidate.dividendYieldPct) >= 0 &&
+      validTimestamp(candidate.dividendsObservedAt) &&
+      nonEmpty(candidate.dividendsSource)
+    ) {
+      prefill.dividendYieldPct = candidate.dividendYieldPct;
+      prefill.dividendsObservedAt = candidate.dividendsObservedAt;
+      prefill.dividendsSource = candidate.dividendsSource;
+      const subject = codeOrUndefined(candidate.dividendsIssuerCode);
+      if (subject) prefill.dividendsIssuerCode = subject;
     }
     return prefill;
   } catch {

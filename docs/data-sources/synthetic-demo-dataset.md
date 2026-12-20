@@ -52,3 +52,10 @@ In the sandbox, choose a basket size and **Export returns CSV**, then import it 
 **Portfolio risk → Portfolio risk validation → Import aligned portfolio return
 series**. The file has `asset_id, weight, return_1 … return_249` with equal weights
 that sum to exactly 1.
+
+## Using it in the Recommendation center
+
+Simulated fundamentals (fair value, ROE, debt-to-equity, dividend yield) are generated per
+instrument by `syntheticFundamentals` and are not issuer figures. Through the real engine
+all 40 instruments score at 100% evidence coverage, with a spread of outcomes (BUY, HOLD and
+SELL). See `docs/workflows/recommendation-data-controls.md`.

@@ -91,3 +91,26 @@
 .recommendation-disclaimer{margin:0;padding:0 19px 14px}
 @media(max-width:850px){.recommendation-weight-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.recommendation-input-group{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:620px){.recommendation-center{padding:24px 13px 42px}.recommendation-heading,.recommendation-method-title{align-items:flex-start;flex-direction:column}.recommendation-heading h1{font-size:26px}.recommendation-version{white-space:normal}.recommendation-weight-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.recommendation-form-grid,.recommendation-category-list{grid-template-columns:1fr}.recommendation-input-group{grid-template-columns:1fr}.recommendation-input-group>div,.recommendation-field-wide{grid-column:1}.recommendation-input-group p{grid-column:2}.recommendation-submit-row{align-items:stretch;flex-direction:column}.recommendation-submit-row button{width:100%}.recommendation-result-card>header{align-items:flex-start}.recommendation-panel{padding:14px}.recommendation-result-card>header{padding:14px}.recommendation-category-list{padding:12px 14px}.recommendation-thresholds{margin:0 14px}.recommendation-disclaimer{padding:0 14px 13px}}
+
+/* Data lineage and consistency controls */
+.recommendation-notice { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #e3d9b8; border-radius: 7px; background: #fbf8ec; color: #6a5a35; font-size: 12px; line-height: 1.5; }
+.recommendation-simulation-banner { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #b9d7f0; border-radius: 7px; background: #eff7fd; color: #234d6d; font-size: 12px; line-height: 1.5; }
+.recommendation-simulation-banner strong { letter-spacing: .08em; margin-right: 6px; }
+.recommendation-lineage { margin: 12px 0 0; padding: 12px 14px; border: 1px solid #dce5e1; border-radius: 9px; background: #fff; }
+.recommendation-lineage-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; margin-bottom: 8px; font-size: 12px; }
+.recommendation-lineage-heading span { color: #566a6f; }
+.recommendation-lineage-scroll { overflow-x: auto; }
+.recommendation-lineage table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 620px; }
+.recommendation-lineage th { text-align: left; color: #566a6f; font-weight: 650; padding: 6px 8px; border-bottom: 1px solid #e5ebeb; white-space: nowrap; }
+.recommendation-lineage td { padding: 7px 8px; border-bottom: 1px solid #f0f4f2; vertical-align: top; color: #29424a; }
+.recommendation-lineage td em { color: #234d6d; font-style: normal; font-weight: 650; }
+.recommendation-lineage-absent td { color: #6f8184; }
+.recommendation-lineage-status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 650; }
+.recommendation-lineage-match { background: #e4f4ee; color: #17604f; }
+.recommendation-lineage-entered { background: #eef2f0; color: #41585b; }
+.recommendation-lineage-unlabelled { background: #fbf1d8; color: #7a5a12; }
+.recommendation-lineage-mismatch { background: #fbe4e2; color: #9a2a22; }
+.recommendation-confirm { display: flex; align-items: flex-start; gap: 9px; margin-top: 10px; font-size: 12px; line-height: 1.5; color: #29424a; }
+.recommendation-confirm input { margin-top: 2px; width: 16px; height: 16px; accent-color: #177c71; }
+.recommendation-lineage-warnings { margin: 10px 0 0; padding-left: 18px; font-size: 12px; color: #7a5a12; line-height: 1.6; }
+.recommendation-inline-note { margin: 0; font-size: 12px; color: #566a6f; line-height: 1.5; }
