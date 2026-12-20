@@ -19,10 +19,10 @@ import {
   marketTrendRecommendationHandoff,
   saveRecommendationHandoff,
 } from "@/features/recommendations/recommendation-handoff";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE } from "@/features/market-data-sandbox/synthetic-market-constants";
 
-const today = new Date().toISOString().slice(0, 10);
-const syntheticStart = "2025-01-01";
-const syntheticEnd = "2025-09-07";
+const syntheticStart = SANDBOX_FIRST_DATE;
+const syntheticEnd = SANDBOX_LAST_DATE;
 function display(value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
   return typeof value === "object" ? JSON.stringify(value) : String(value);
