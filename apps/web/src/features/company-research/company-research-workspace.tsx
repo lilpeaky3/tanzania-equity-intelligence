@@ -7,6 +7,7 @@ import "./company-research.css";
 
 type ScreenRow = { report: IssuerReportRecord; observation: ApprovedObservationRecord };
 type ResearchUser = { id: string; email: string | null };
+type SyntheticMarketBar = { trade_date: string; open_price: string | number | null; high_price: string | number | null; low_price: string | number | null; close_price: string | number | null; volume: string | number | null; turnover: string | number | null; source_code?: string; source_record_reference?: string };
 
 async function companyResearchGet<T>(path: string): Promise<T> {
   const response = await fetch(`/api/company-research${path}`, { cache: "no-store" });
@@ -55,6 +56,12 @@ export function CompanyResearchWorkspace({ mode = "profile" }: { mode?: "profile
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [syntheticCode, setSyntheticCode] = useState("SYNTH01");
+  const [syntheticBars, setSyntheticBars] = useState<SyntheticMarketBar[]>([]);
+  const [syntheticMinimum, setSyntheticMinimum] = useState("");
+  const [syntheticMaximum, setSyntheticMaximum] = useState("");
+  const [syntheticLoading, setSyntheticLoading] = useState(false);
+  const [syntheticError, setSyntheticError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -161,6 +168,24 @@ export function CompanyResearchWorkspace({ mode = "profile" }: { mode?: "profile
     }
   }
 
+  async function loadSyntheticMarketHistory() {
+    setSyntheticLoading(true);
+    setSyntheticError("");
+    setSyntheticBars([]);
+    try {
+      const response = await fetch(`/api/market-data/equity-daily-bars?instrument_code=${encodeURIComponent(syntheticCode)}&start_date=2025-01-01&end_date=2025-09-07&limit=500`, { cache: "no-store" });
+      const payload = await response.json() as { records?: SyntheticMarketBar[]; detail?: string };
+      if (!response.ok) throw new Error(payload.detail || `Market-data request failed (HTTP ${response.status}).`);
+      const rows = (payload.records ?? []).filter(row => row.source_code === "TEI_SYNTHETIC_DEMO");
+      if (!rows.length) throw new Error("No synthetic observations returned. Confirm market-data reader access and the sample date range.");
+      setSyntheticBars(rows.sort((a, b) => b.trade_date.localeCompare(a.trade_date)));
+    } catch (cause) {
+      setSyntheticError(cause instanceof Error ? cause.message : "Could not load synthetic market history.");
+    } finally {
+      setSyntheticLoading(false);
+    }
+  }
+
   async function signOut() {
     try {
       const response = await fetch("/api/research-auth/logout", { method: "POST" });
@@ -257,6 +282,13 @@ export function CompanyResearchWorkspace({ mode = "profile" }: { mode?: "profile
               <article><span>APPROVED OBSERVATIONS</span><strong>{screenRows.length}</strong></article>
               <article><span>CONCEPTS</span><strong>{concepts.length}</strong></article>
               <article><span>ISSUERS</span><strong>{new Set(screenRows.map(row => row.report.issuer_code)).size}</strong></article>
+            </section>
+            <section className="research-card">
+              <div className="research-kicker">CONNECTED MARKET-DATA TEST</div><h2>Historical price screener · synthetic instruments</h2>
+              <p>Query the same rights-filtered market-data API used by Market Intelligence. These are stored TEI_SYNTHETIC_DEMO observations, not DSE securities or live prices.</p>
+              <div className="research-filter"><label>Test instrument<select value={syntheticCode} onChange={event => setSyntheticCode(event.target.value)}>{Array.from({ length: 40 }, (_, index) => { const code = `SYNTH${String(index + 1).padStart(2, "0")}`; return <option key={code} value={code}>{code}</option>; })}</select></label><button type="button" onClick={() => void loadSyntheticMarketHistory()} disabled={syntheticLoading}>{syntheticLoading ? "Loading…" : "Load stored price history"}</button><label>Minimum close (TZS)<input type="number" value={syntheticMinimum} onChange={event => setSyntheticMinimum(event.target.value)} placeholder="No minimum" /></label><label>Maximum close (TZS)<input type="number" value={syntheticMaximum} onChange={event => setSyntheticMaximum(event.target.value)} placeholder="No maximum" /></label></div>
+              {syntheticError ? <p className="research-error" role="alert">{syntheticError}</p> : null}
+              {syntheticBars.length ? <><p className="research-hint">{syntheticBars.filter(row => row.close_price !== null && (syntheticMinimum === "" || Number(row.close_price) >= Number(syntheticMinimum)) && (syntheticMaximum === "" || Number(row.close_price) <= Number(syntheticMaximum))).length} of {syntheticBars.length} observations match the close-price range · source TEI_SYNTHETIC_DEMO · {syntheticBars[syntheticBars.length - 1].trade_date} to {syntheticBars[0].trade_date}.</p><div className="research-table-wrap"><table><thead><tr><th>Trade date</th><th>Open</th><th>High</th><th>Low</th><th>Close (TZS)</th><th>Volume</th><th>Turnover</th><th>Source record</th></tr></thead><tbody>{syntheticBars.filter(row => row.close_price !== null && (syntheticMinimum === "" || Number(row.close_price) >= Number(syntheticMinimum)) && (syntheticMaximum === "" || Number(row.close_price) <= Number(syntheticMaximum))).slice(0, 30).map(row => <tr key={row.trade_date}><td>{row.trade_date}</td><td>{row.open_price}</td><td>{row.high_price}</td><td>{row.low_price}</td><td><strong>{row.close_price}</strong></td><td>{row.volume}</td><td>{row.turnover}</td><td>{row.source_record_reference}</td></tr>)}</tbody></table></div></> : <p className="research-empty">Load a test instrument to screen its stored historical market observations.</p>}
             </section>
             <section className="research-card">
               <div className="research-kicker">SCREEN CONDITIONS</div><h2>Choose an approved concept</h2>
