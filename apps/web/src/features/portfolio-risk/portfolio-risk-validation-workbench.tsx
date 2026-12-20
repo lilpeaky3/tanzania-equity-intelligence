@@ -329,7 +329,7 @@ export function PortfolioRiskValidationWorkbench({
               rows={targetReturnRows.map((value) => [value])}
               onCellChange={(rowIndex, _columnIndex, value) => updateTargetReturn(rowIndex, value)}
             />
-            <small>Leave blank to generate eight targets spanning your assets' mean returns, or enter at least two distinct feasible targets, one per row. Asset IDs are entered with each asset above; leave all blank to use generated IDs.</small>
+            <small>Leave blank to generate eight targets spanning your assets&apos; mean returns, or enter at least two distinct feasible targets, one per row. Asset IDs are entered with each asset above; leave all blank to use generated IDs.</small>
           </label>
           <button type="submit" disabled={frontierLoading}>
             <Activity size={16} /> {frontierLoading ? "Calculating…" : "Calculate efficient frontier"}
