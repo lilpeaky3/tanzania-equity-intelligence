@@ -10,6 +10,7 @@ import {
   type TransactionKind,
 } from "./portfolio-studio-model";
 import "./portfolio-studio.css";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE } from "@/features/market-data-sandbox/synthetic-market-constants";
 
 const KEY="tei.portfolio-studio.v1";
 const PENDING_MARKET_PRICE_KEY="tei.portfolio-studio.pending-market-price.v1";
@@ -96,12 +97,12 @@ export function PortfolioStudioWorkspace(){
  async function loadSyntheticMarketPrice(){
   setError("");setMessage("");setDemoLoading(true);
   try{
-   const response=await fetch(`/api/market-data/equity-daily-bars?instrument_code=${encodeURIComponent(demoTicker)}&start_date=2025-01-01&end_date=2025-09-07&limit=500`,{cache:"no-store"});
+   const response=await fetch(`/api/market-data/equity-daily-bars?instrument_code=${encodeURIComponent(demoTicker)}&start_date=${SANDBOX_FIRST_DATE}&end_date=${SANDBOX_LAST_DATE}&limit=500`,{cache:"no-store"});
    const payload=await response.json() as {records?:Array<{trade_date:string;close_price:string|number|null;source_code?:string;source_record_reference?:string}>;detail?:string};
    if(!response.ok)throw new Error(payload.detail||`Market data request failed (HTTP ${response.status}).`);
    const rows=(payload.records??[]).filter(row=>row.source_code==="TEI_SYNTHETIC_DEMO"&&row.close_price!==null&&Number.isFinite(Number(row.close_price))).sort((a,b)=>b.trade_date.localeCompare(a.trade_date));
    const latest=rows[0];
-   if(!latest)throw new Error("No permitted synthetic observations were returned for this instrument. Confirm your market-data access and the sample date range.");
+   if(!latest)throw new Error("No permitted synthetic observations were returned for this instrument. Confirm your market-data access and the sample date range. If the sandbox data has not been imported yet, export it from the DSE Data Sandbox and import it with source TEI_SYNTHETIC_DEMO.");
    const portfolio=filter==="All portfolios"?portfolioName:filter;
    const price=Number(latest.close_price);
    setPrices(old=>[...old.filter(item=>item.portfolio!==portfolio||item.assetId!==demoTicker),{portfolio,assetId:demoTicker,price,asOf:latest.trade_date}]);
