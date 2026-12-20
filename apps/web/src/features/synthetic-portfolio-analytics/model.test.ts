@@ -10,6 +10,7 @@ describe("synthetic portfolio analytics", () => {
     expect(result?.indexedPerformance).toHaveLength(250);
     expect(result?.correlations).toHaveLength(6);
     expect(result?.frontier.length).toBeGreaterThan(1000);
+    expect(result?.efficientFrontier.length).toBeGreaterThan(0);
     expect(result?.sourceCode).toBe("TEI_SYNTHETIC_DEMO");
     expect(result?.holdings.reduce((sum, holding) => sum + holding.weight, 0)).toBeCloseTo(1, 10);
   });
