@@ -44,7 +44,7 @@ export function PortfolioStudioWorkspace(){
     const pendingRaw = sessionStorage.getItem(PENDING_MARKET_PRICE_KEY);
     if (pendingRaw !== null) {
      const pending = JSON.parse(pendingRaw) as { assetId?: unknown; price?: unknown; asOf?: unknown; sourceCode?: unknown };
-     if (pending.sourceCode === "TEI_SYNTHETIC_DEMO" && typeof pending.assetId === "string" && /^[A-Z0-9._-]{1,32}$/.test(pending.assetId) && typeof pending.price === "number" && Number.isFinite(pending.price) && pending.price > 0 && typeof pending.asOf === "string" && /^\\d{4}-\\d{2}-\\d{2}$/.test(pending.asOf)) {
+     if (pending.sourceCode === "TEI_SYNTHETIC_DEMO" && typeof pending.assetId === "string" && /^[A-Z0-9._-]{1,32}$/.test(pending.assetId) && typeof pending.price === "number" && Number.isFinite(pending.price) && pending.price > 0 && typeof pending.asOf === "string" && /^\d{4}-\d{2}-\d{2}$/.test(pending.asOf)) {
       const assetId = pending.assetId;
       const price = pending.price;
       const asOf = pending.asOf;
