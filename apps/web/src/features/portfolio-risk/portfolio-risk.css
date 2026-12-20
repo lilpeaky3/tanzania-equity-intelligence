@@ -1464,3 +1464,9 @@
     white-space: normal;
   }
 }
+
+.risk-observation-point { fill: #fff; stroke: #177c71; stroke-width: 1.6; }
+.risk-chart-baseline { stroke: #9aa8a5; stroke-width: 1; stroke-dasharray: 2 3; }
+.risk-chart-axis-title { fill: #6b7c78; font-size: 11px; }
+.risk-chart-axis { font-size: 11px; }
+.risk-chart-area { fill: rgba(23, 124, 113, .08); }

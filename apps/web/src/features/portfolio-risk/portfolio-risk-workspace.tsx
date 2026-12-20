@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { linePath, niceScale, project } from "./chart-model";
 import {
   Activity,
   ArrowDownRight,
@@ -271,21 +272,31 @@ function ObservationChart({
   points: ReturnType<typeof observationSeries>;
   kind: "performance" | "drawdown";
 }) {
+  const W = 760;
+  const H = 260;
+  const M = { left: 58, right: 16, top: 14, bottom: 40 };
   const values = points.map((point) => kind === "performance" ? point.value : point.drawdown);
-  const bounds = values.reduce(
-    (current, value) => ({ minimum: Math.min(current.minimum, value), maximum: Math.max(current.maximum, value) }),
-    { minimum: values[0] ?? 0, maximum: values[0] ?? 0 },
-  );
-  const minimum = kind === "performance" ? bounds.minimum : Math.min(bounds.minimum, 0);
-  const maximum = kind === "performance" ? bounds.maximum : 0;
-  const ticks = [maximum, (maximum + minimum) / 2, minimum];
-  const coordinates = chartCoordinates(values, 760, 150, minimum, maximum);
-  const path = coordinates
-    .map((point, index) => `${index === 0 ? "M" : "L"} ${point.x} ${point.y}`)
-    .join(" ");
+  const lo = Math.min(...values, kind === "drawdown" ? 0 : Infinity);
+  const hi = Math.max(...values, kind === "drawdown" ? 0 : -Infinity);
+  const yScale = niceScale(lo, kind === "drawdown" ? 0 : hi, 5);
+  const last = Math.max(points.length - 1, 1);
+  const px = (index: number) => M.left + (index / last) * (W - M.left - M.right);
+  const py = (value: number) => project(value, yScale, H - M.bottom, M.top);
+  const coordinates = values.map((value, index) => ({ x: px(index), y: py(value) }));
+  const path = linePath(coordinates);
+  const baselineY = kind === "drawdown" ? py(0) : H - M.bottom;
+  const area = `${path} L ${px(points.length - 1).toFixed(2)} ${baselineY} L ${px(0).toFixed(2)} ${baselineY} Z`;
+  const xTickCount = Math.min(points.length, 6);
+  const xTicks = Array.from({ length: xTickCount }, (_, i) =>
+    Math.round((i / Math.max(xTickCount - 1, 1)) * (points.length - 1)),
+  ).filter((index, i, all) => all.indexOf(index) === i);
+  const showDots = points.length <= 24;
+  const format = (value: number) => kind === "performance" ? value.toFixed(1) : `${value.toFixed(1)}%`;
   const description = kind === "performance"
     ? "Normalized portfolio index calculated by compounding the supplied weighted period returns, starting at 100."
     : "Portfolio drawdown calculated from compounded supplied weighted period returns; no calendar dates were provided.";
+  const lineClass = kind === "drawdown" ? "risk-drawdown-line" : "risk-observation-line";
+  const dotClass = kind === "drawdown" ? "risk-drawdown-point" : "risk-observation-point";
 
   return (
     <svg
@@ -294,39 +305,35 @@ function ObservationChart({
         : "Portfolio drawdown from supplied return observations"}
       className={`risk-chart ${kind === "drawdown" ? "risk-drawdown-chart" : ""}`}
       role="img"
-      viewBox="0 0 760 150"
+      viewBox={`0 0 ${W} ${H}`}
     >
       <title>{kind === "performance" ? "Portfolio index from supplied returns" : "Drawdown from supplied returns"}</title>
       <desc>{description}</desc>
-      {ticks.map((tick, line) => {
-        const y = 16 + line * 42;
-        return (
-          <g key={line}>
-            <line className="risk-chart-grid" x1="46" x2="734" y1={y} y2={y} />
-            <text className="risk-chart-axis" x="3" y={y + 3}>
-              {kind === "performance" ? tick.toFixed(1) : `${tick.toFixed(1)}%`}
-            </text>
-          </g>
-        );
-      })}
-      {kind === "drawdown" && <path className="risk-drawdown-area" d={`${path} L 734 16 L 46 16 Z`} />}
-      <path className={kind === "drawdown" ? "risk-drawdown-line" : "risk-observation-line"} d={path} />
-      {coordinates.map((point, index) => (
-        <g
-          aria-label={`Observation ${points[index].period}: ${kind === "performance"
-            ? `index ${points[index].value.toFixed(2)}`
-            : `drawdown ${points[index].drawdown.toFixed(2)}%`}`}
-          key={points[index].period}
-          role="img"
-        >
-          <circle className="risk-drawdown-point" cx={point.x} cy={point.y} r="3" />
+      {yScale.ticks.map((tick) => (
+        <g key={tick}>
+          <line className="risk-chart-grid" x1={M.left} x2={W - M.right} y1={py(tick)} y2={py(tick)} />
+          <text className="risk-chart-axis" textAnchor="end" x={M.left - 8} y={py(tick) + 3}>{format(tick)}</text>
         </g>
       ))}
-      <text className="risk-chart-axis" x="46" y="146">
-        Observation {points[0]?.period ?? 0}
-      </text>
-      <text className="risk-chart-axis" textAnchor="end" x="734" y="146">
-        Observation {points.at(-1)?.period ?? 0}
+      {kind === "performance" && yScale.min <= 100 && yScale.max >= 100 && (
+        <line className="risk-chart-baseline" x1={M.left} x2={W - M.right} y1={py(100)} y2={py(100)} />
+      )}
+      <path className={kind === "drawdown" ? "risk-drawdown-area" : "risk-chart-area"} d={area} />
+      <path className={lineClass} d={path} />
+      {showDots && coordinates.map((point, index) => (
+        <circle className={dotClass} cx={point.x} cy={point.y} key={points[index].period} r="3">
+          <title>{`Observation ${points[index].period}: ${kind === "performance"
+            ? `index ${points[index].value.toFixed(2)}`
+            : `drawdown ${points[index].drawdown.toFixed(2)}%`}`}</title>
+        </circle>
+      ))}
+      {xTicks.map((index) => (
+        <text className="risk-chart-axis" key={index} textAnchor="middle" x={px(index)} y={H - M.bottom + 16}>
+          {points[index].period}
+        </text>
+      ))}
+      <text className="risk-chart-axis-title" textAnchor="middle" x={(M.left + W - M.right) / 2} y={H - 6}>
+        Observation number
       </text>
     </svg>
   );
