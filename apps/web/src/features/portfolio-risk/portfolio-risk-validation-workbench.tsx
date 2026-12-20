@@ -13,6 +13,8 @@ import {
   SpreadsheetImport,
 } from "@/components/spreadsheet-import-component";
 import "./portfolio-risk-validation-workbench.css";
+import { defaultTargetReturns, mean, sampleStdDev } from "./chart-model";
+import { EfficientFrontierChart, type FrontierAsset } from "./efficient-frontier-chart";
 import type { PortfolioRiskDataset } from "./types";
 
 type PortfolioInputRow = {
@@ -83,6 +85,8 @@ export function PortfolioRiskValidationWorkbench({
   const [frontier, setFrontier] = useState<EfficientFrontierResult | null>(null);
   const [frontierError, setFrontierError] = useState("");
   const [frontierLoading, setFrontierLoading] = useState(false);
+  const [frontierAssets, setFrontierAssets] = useState<FrontierAsset[]>([]);
+  const [autoTargets, setAutoTargets] = useState(false);
   const inputObservationCount = inputRows.reduce(
     (maximum, row) => Math.max(maximum, row.returns.length),
     0,
@@ -229,9 +233,20 @@ export function PortfolioRiskValidationWorkbench({
       if (resolvedAssetIds.length !== assetReturns.length || new Set(resolvedAssetIds).size !== resolvedAssetIds.length) {
         throw new Error("Enter one unique asset identifier for each return row.");
       }
-      const targetReturns = targetReturnRows
+      const assetStats = assetReturns.map((series, index) => {
+        const numbers = series.map(Number);
+        return { id: resolvedAssetIds[index], volatility: sampleStdDev(numbers), expectedReturn: mean(numbers) };
+      });
+      const typedTargets = targetReturnRows
         .map((value) => value.trim())
         .filter(Boolean);
+      const useAuto = typedTargets.length === 0;
+      const targetReturns = useAuto
+        ? defaultTargetReturns(assetStats.map((asset) => asset.expectedReturn)).map(String)
+        : typedTargets;
+      if (useAuto && targetReturns.length < 2) {
+        throw new Error("The assets have identical mean returns, so no frontier range can be generated. Enter two target returns manually.");
+      }
       if (targetReturns.length < 2 || targetReturns.some((value) => !Number.isFinite(Number(value)))) {
         throw new Error("Enter at least two valid target returns as decimal fractions.");
       }
@@ -244,6 +259,8 @@ export function PortfolioRiskValidationWorkbench({
         asset_returns: assetReturns,
         target_returns: targetReturns,
       });
+      setFrontierAssets(assetStats);
+      setAutoTargets(useAuto);
       setFrontier(response.result);
     } catch (cause) {
       setFrontierError(cause instanceof Error ? cause.message : "Efficient frontier calculation failed.");
@@ -312,7 +329,7 @@ export function PortfolioRiskValidationWorkbench({
               rows={targetReturnRows.map((value) => [value])}
               onCellChange={(rowIndex, _columnIndex, value) => updateTargetReturn(rowIndex, value)}
             />
-            <small>Enter at least two distinct feasible targets, one per row. Asset IDs are entered with each asset above; leave all blank to use generated IDs.</small>
+            <small>Leave blank to generate eight targets spanning your assets&apos; mean returns, or enter at least two distinct feasible targets, one per row. Asset IDs are entered with each asset above; leave all blank to use generated IDs.</small>
           </label>
           <button type="submit" disabled={frontierLoading}>
             <Activity size={16} /> {frontierLoading ? "Calculating…" : "Calculate efficient frontier"}
@@ -321,6 +338,14 @@ export function PortfolioRiskValidationWorkbench({
         {frontierError && <p className="pvw-error" role="alert">{frontierError}</p>}
         {frontier && (
           <div className="pvw-frontier-results" aria-live="polite">
+            <EfficientFrontierChart
+              assets={frontierAssets}
+              points={frontier.points.map((point) => ({
+                volatility: Number(point.standard_deviation),
+                expectedReturn: Number(point.expected_return),
+              }))}
+            />
+            {autoTargets && <small>Targets were generated automatically from the asset mean returns.</small>}
             <div className="pvw-table-scroll">
               <table>
                 <caption>Minimum-variance portfolios for the supplied target returns</caption>
