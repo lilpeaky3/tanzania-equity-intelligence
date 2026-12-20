@@ -1,7 +1,7 @@
 .tei-sandbox{width:100%;max-width:1240px;margin:0 auto;padding:30px 28px 56px;display:grid;gap:18px;color:#1c303b}
 .tei-sandbox-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px}
 .tei-sandbox-kicker{font-size:9px;font-weight:800;letter-spacing:.16em;color:#278276;margin:0}
-.tei-sandbox-heading h1{font-size:30px;letter-spacing:-.04em;margin:8px 0;color:#1a3541}
+.tei-sandbox-heading-actions{display:flex;gap:8px;flex-wrap:wrap}.tei-sandbox-heading h1{font-size:30px;letter-spacing:-.04em;margin:8px 0;color:#1a3541}
 .tei-sandbox-heading p:not(.tei-sandbox-kicker){font-size:12px;color:#71838a;margin:0;line-height:1.5}
 .tei-sandbox-back{font-size:11px;font-weight:700;color:#347f75;white-space:nowrap;padding:10px 12px;border:1px solid #d6e2de;border-radius:7px;background:#fff}
 .tei-sandbox-warning{padding:15px 17px;background:#fff8e8;border:1px solid #efdcae;border-radius:10px;display:grid;gap:8px}
