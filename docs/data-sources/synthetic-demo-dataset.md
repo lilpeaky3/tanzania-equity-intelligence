@@ -52,3 +52,16 @@ In the sandbox, choose a basket size and **Export returns CSV**, then import it 
 **Portfolio risk → Portfolio risk validation → Import aligned portfolio return
 series**. The file has `asset_id, weight, return_1 … return_249` with equal weights
 that sum to exactly 1.
+
+## Using it as portfolio holdings (Portfolio Studio)
+
+Portfolio Studio has a **Sandbox test data** panel that needs no import or API access:
+
+- **Add as BUY** records a purchase of `SYNTH01`–`SYNTH40` at the sandbox close on (or before) a chosen date.
+- **Load sample portfolio** adds six instruments with staged buys, two part-sales and dividends.
+- **Refresh sandbox prices to latest** revalues sandbox holdings at the latest sandbox close.
+- **Export for Portfolio risk** writes the held sandbox instruments, weighted as held, in the Portfolio risk import format.
+- **Check signals** sends each held instrument to the same stateless `/calculations/recommendation` engine the Recommendation Center uses (BUY >= 75, HOLD 45-74.99, SELL < 45). The sandbox has prices only, so company fundamentals (ROE, debt-to-equity, dividend yield, fair value) are *invented, deterministic test values* from `sandbox-portfolio.ts`; trend and liquidity come from the sandbox series.
+- **Remove sandbox data** deletes only records tagged `TEI_SYNTHETIC_DEMO`.
+
+Sandbox records carry `sourceCode: TEI_SYNTHETIC_DEMO`, shown as **TEST DATA** and written to the transaction CSV source column. They are synthetic test records, not official DSE prices or issuer financial statements.
