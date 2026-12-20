@@ -81,3 +81,8 @@ See the [completion register](status/completion-register.md) for the verified im
 ## Release gate
 
 No feature is considered complete until it has documented ownership, tested domain logic, input validation, appropriate access control, provenance where data is involved, and observable failure behaviour.
+
+
+## Complete research platform programme
+
+The consolidated product workstreams, existing-capability inventory, hard gates, and completion protocol are maintained in [Complete Research Platform Work Programme](product/complete-research-platform-work-programme.md). This programme extends existing calculation and governance domains; it does not authorise duplicate modules, production infrastructure changes, paid data access, or deployments.
