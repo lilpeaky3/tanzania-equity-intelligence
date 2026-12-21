@@ -14,7 +14,7 @@
   border-radius: 8px;
   background: #f8faf9;
   color: #8a9996;
-  font: 9px var(--mono);
+  font:12px var(--mono);
   letter-spacing: .04em;
 }
 
@@ -57,19 +57,19 @@
 .risk-overline,
 .risk-outcome-value > span {
   color: #91a0a2;
-  font: 8px var(--mono);
+  font:12px var(--mono);
   letter-spacing: .09em;
 }
 
 .risk-asof strong {
   color: #3d535a;
-  font-size: 11px;
+  font-size:12px;
   font-weight: 650;
 }
 
 .risk-asof small {
   color: #879796;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .risk-integrity-banner {
@@ -99,13 +99,13 @@
 
 .risk-integrity-banner strong {
   color: #66532e;
-  font-size: 11px;
+  font-size:12px;
 }
 
 .risk-integrity-banner p {
   margin: 4px 0 0;
   color: #8b7854;
-  font-size: 10px;
+  font-size:12px;
   line-height: 1.5;
 }
 
@@ -115,7 +115,7 @@
   align-items: center;
   gap: 6px;
   color: #97783e;
-  font: 8px var(--mono);
+  font:12px var(--mono);
   letter-spacing: .06em;
   white-space: nowrap;
 }
@@ -149,7 +149,7 @@
   padding: 5px 8px;
   color: #788a85;
   cursor: pointer;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .risk-chart-source button[aria-pressed="true"] {
@@ -178,7 +178,7 @@
 .risk-section-heading p {
   margin: 0;
   color: #899699;
-  font-size: 10px;
+  font-size:12px;
   line-height: 1.5;
 }
 
@@ -188,7 +188,7 @@
   background: #fbfcfb;
   padding: 6px 9px;
   color: #7d8f8b;
-  font-size: 9px;
+  font-size:12px;
   white-space: nowrap;
 }
 
@@ -219,7 +219,7 @@
 
 .risk-value-sub {
   color: #82918f;
-  font-size: 10px;
+  font-size:12px;
 }
 
 .risk-value-return {
@@ -235,7 +235,7 @@
 
 .risk-value-return > span {
   color: #82918f;
-  font-size: 10px;
+  font-size:12px;
 }
 
 .risk-value-return strong {
@@ -248,7 +248,7 @@
 
 .risk-value-return small {
   color: #9aa6a3;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .risk-value-composition {
@@ -289,7 +289,7 @@
   flex-wrap: wrap;
   gap: 7px 15px;
   color: #7d8c8a;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .risk-allocation-legend span,
@@ -328,7 +328,7 @@
   background: #f7faf8;
   padding: 11px 13px;
   color: #647a74;
-  font-size: 10px;
+  font-size:12px;
   line-height: 1.6;
 }
 
@@ -358,7 +358,7 @@
   justify-content: flex-start;
   gap: 6px;
   color: #82918f;
-  font: 8px var(--mono);
+  font:12px var(--mono);
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -385,7 +385,7 @@
 
 .risk-metric-detail {
   color: #9aa6a3;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .risk-two-column,
@@ -418,7 +418,7 @@
 .risk-comparison-select p {
   margin: 0;
   color: #8b9998;
-  font-size: 9px;
+  font-size:12px;
   line-height: 1.5;
 }
 
@@ -437,7 +437,7 @@
 .risk-sector-label {
   margin-bottom: 5px;
   color: #647773;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .risk-sector-label > span {
@@ -497,7 +497,7 @@
 
 .risk-diversification-grid span {
   color: #8c9a98;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .risk-insight,
@@ -509,7 +509,7 @@
   background: #f2f7f5;
   padding: 9px 10px;
   color: #69817b;
-  font-size: 9px;
+  font-size:12px;
   line-height: 1.5;
 }
 
@@ -550,7 +550,7 @@
   background: #fafcfb;
   padding: 9px 10px;
   color: #899895;
-  font: 8px var(--mono);
+  font:12px var(--mono);
   letter-spacing: .04em;
   text-transform: uppercase;
 }
@@ -560,7 +560,7 @@
   border-bottom: 1px solid #f0f3f2;
   padding: 10px;
   color: #5e706d;
-  font-size: 9px;
+  font-size:12px;
   font-weight: 400;
 }
 
@@ -576,7 +576,7 @@
 
 .risk-instrument-name {
   color: #425956;
-  font-size: 9px;
+  font-size:12px;
   font-weight: 650;
 }
 
@@ -609,7 +609,7 @@
   align-items: center;
   gap: 5px;
   color: #879693;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-correlation-legend i {
@@ -634,7 +634,7 @@
 .risk-correlation-table th {
   padding: 7px 8px;
   color: #778985;
-  font: 8px var(--mono);
+  font:12px var(--mono);
 }
 
 .risk-correlation-table tbody th {
@@ -647,7 +647,7 @@
   border-radius: 4px;
   padding: 8px;
   color: #3b5f57;
-  font: 9px var(--mono);
+  font:12px var(--mono);
 }
 
 .risk-performance-grid {
@@ -666,7 +666,7 @@
 .risk-chart-controls {
   margin: -2px 0 3px;
   color: #8a9996;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .risk-range-switch {
@@ -687,7 +687,7 @@
   padding: 5px 7px;
   color: #758581;
   cursor: pointer;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-range-switch button.selected {
@@ -719,7 +719,7 @@
 
 .risk-chart-axis {
   fill: #9aa6a3;
-  font: 9px var(--mono);
+  font:12px var(--mono);
 }
 
 .risk-chart-area {
@@ -744,7 +744,7 @@
 .risk-chart-caption {
   margin-top: 2px;
   color: #98a4a1;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-drawdown-chart {
@@ -786,12 +786,12 @@
 
 .risk-peak-summary span {
   color: #97a39f;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-peak-summary strong {
   color: #536762;
-  font-size: 9px;
+  font-size:12px;
   font-weight: 600;
 }
 
@@ -833,7 +833,7 @@
   padding: 6px 7px;
   color: #58746d;
   cursor: pointer;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-icon-button:hover {
@@ -853,7 +853,7 @@
   flex-direction: column;
   gap: 5px;
   color: #748581;
-  font-size: 9px;
+  font-size:12px;
   font-weight: 600;
 }
 
@@ -871,7 +871,7 @@
   outline: none;
   background: #fff;
   color: #354e4a;
-  font: 10px var(--sans);
+  font:12px var(--sans);
 }
 
 .risk-field input,
@@ -909,20 +909,20 @@
 .risk-contribution-heading h4 {
   margin: 0 0 3px;
   color: #405953;
-  font-size: 10px;
+  font-size:12px;
   font-weight: 700;
 }
 
 .risk-shock-heading p {
   margin: 0;
   color: #91a09c;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-shock-heading > span,
 .risk-contribution-heading > span {
   color: #95a29f;
-  font: 8px var(--mono);
+  font:12px var(--mono);
   letter-spacing: .04em;
 }
 
@@ -948,7 +948,7 @@
 .risk-shock-row strong {
   overflow: hidden;
   color: #4d625d;
-  font-size: 9px;
+  font-size:12px;
   font-weight: 600;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -956,7 +956,7 @@
 
 .risk-shock-row > div span {
   color: #9aa6a3;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-shock-input {
@@ -966,7 +966,7 @@
   align-items: center;
   gap: 5px;
   color: #85938f;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .risk-shock-input input {
@@ -1012,7 +1012,7 @@
   padding: 8px 12px;
   color: #fff;
   cursor: pointer;
-  font-size: 10px;
+  font-size:12px;
   font-weight: 650;
   transition: background .15s ease;
 }
@@ -1029,7 +1029,7 @@
 .risk-success-message,
 .risk-error-message {
   margin: 0;
-  font-size: 9px;
+  font-size:12px;
   line-height: 1.5;
 }
 
@@ -1047,7 +1047,7 @@
   gap: 7px;
   margin: -2px 0 13px;
   color: #869590;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-output-source > span {
@@ -1099,12 +1099,12 @@
 
 .risk-outcome-stats span {
   color: #95a19d;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-outcome-stats strong {
   color: #526661;
-  font-size: 10px;
+  font-size:12px;
 }
 
 .risk-outcome-stats strong.negative,
@@ -1138,7 +1138,7 @@
   gap: 12px;
   border-bottom: 1px solid #f1f3f2;
   color: #6d7e79;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-output-contribution strong {
@@ -1170,14 +1170,14 @@
 .risk-empty-result strong {
   margin-top: 13px;
   color: #405953;
-  font-size: 11px;
+  font-size:12px;
 }
 
 .risk-empty-result p {
   max-width: 235px;
   margin: 6px 0 0;
   color: #8b9995;
-  font-size: 9px;
+  font-size:12px;
   line-height: 1.6;
 }
 
@@ -1200,7 +1200,7 @@
   align-items: center;
   gap: 5px;
   color: #667873;
-  font-size: 8px;
+  font-size:12px;
   cursor: pointer;
 }
 
@@ -1221,7 +1221,7 @@
   background: #e8f4ef;
   padding: 4px 7px;
   color: #347e70;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-result-tag.demo {
@@ -1236,13 +1236,13 @@
 
 .risk-result-pending {
   color: #a1aaa7;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .risk-comparison-footnote {
   margin: 10px 0 0;
   color: #8e9b97;
-  font-size: 8px;
+  font-size:12px;
   line-height: 1.6;
 }
 
@@ -1271,14 +1271,14 @@
 .risk-method-notes h2 {
   margin: 1px 0 5px;
   color: #536a64;
-  font-size: 10px;
+  font-size:12px;
   font-weight: 700;
 }
 
 .risk-method-notes p {
   margin: 0 0 5px;
   color: #7e8f89;
-  font-size: 9px;
+  font-size:12px;
   line-height: 1.6;
 }
 
@@ -1467,6 +1467,6 @@
 
 .risk-observation-point { fill: #fff; stroke: #177c71; stroke-width: 1.6; }
 .risk-chart-baseline { stroke: #9aa8a5; stroke-width: 1; stroke-dasharray: 2 3; }
-.risk-chart-axis-title { fill: #6b7c78; font-size: 11px; }
-.risk-chart-axis { font-size: 11px; }
+.risk-chart-axis-title { fill: #6b7c78; font-size:12px; }
+.risk-chart-axis { font-size:12px; }
 .risk-chart-area { fill: rgba(23, 124, 113, .08); }
