@@ -1,7 +1,7 @@
 .live-issuer-shell{min-height:100vh;background:#f5f7fa;color:#17212f;font-family:Arial,Helvetica,sans-serif}
 .live-issuer-header{height:64px;padding:0 max(24px,calc((100vw - 1180px)/2));display:flex;align-items:center;gap:18px;background:#101d2b;color:#fff}
 .live-issuer-header>a{font-size:22px;font-weight:800;letter-spacing:.08em;color:#fff;text-decoration:none}
-.live-issuer-header>span{font-size:11px;letter-spacing:.14em;color:#b9c7d5}
+.live-issuer-header>span{font-size:12px;letter-spacing:.14em;color:#b9c7d5}
 .live-issuer-user{margin-left:auto!important;letter-spacing:0!important;font-size:12px!important}
 .live-issuer-user button{border:0;background:none;color:#fff;text-decoration:underline;cursor:pointer}
 .live-issuer-content{max-width:1180px;margin:0 auto;padding:38px 24px 64px;display:grid;gap:18px}
@@ -9,8 +9,8 @@
 .live-issuer-title-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .live-issuer-title h1{font-size:32px;letter-spacing:-.04em;margin:8px 0}
 .live-issuer-title p,.live-issuer-section-heading p{color:#617083;margin:0}
-.live-issuer-kicker{font-size:10px;letter-spacing:.16em;font-weight:800;color:#62758a}
-.live-issuer-live,.live-issuer-status{font-size:11px;font-weight:700;letter-spacing:.08em;padding:7px 10px;border-radius:999px;background:#e2f4eb;color:#17633b;white-space:nowrap}
+.live-issuer-kicker{font-size:12px;letter-spacing:.16em;font-weight:800;color:#62758a}
+.live-issuer-live,.live-issuer-status{font-size:12px;font-weight:700;letter-spacing:.08em;padding:7px 10px;border-radius:999px;background:#e2f4eb;color:#17633b;white-space:nowrap}
 .live-issuer-card{background:#fff;border:1px solid #e1e7ed;border-radius:14px;padding:22px;box-shadow:0 3px 12px rgba(20,40,60,.035)}
 .live-issuer-card h2{font-size:17px;margin:0 0 16px;letter-spacing:-.02em}
 .live-issuer-auth{max-width:480px;margin:8vh auto;padding:30px}
@@ -36,12 +36,12 @@
 .live-issuer-list{display:grid;gap:8px;margin-top:16px}
 .live-issuer-list article{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px;border:1px solid #e5eaf0;border-radius:9px}
 .live-issuer-list article strong{display:block;font-size:13px}
-.live-issuer-list article small{display:block;font-size:11px;color:#6b7a8b;margin-top:4px;overflow-wrap:anywhere}
-.live-issuer-list article>span{font-size:11px;color:#586b7e;white-space:nowrap}
+.live-issuer-list article small{display:block;font-size:12px;color:#6b7a8b;margin-top:4px;overflow-wrap:anywhere}
+.live-issuer-list article>span{font-size:12px;color:#586b7e;white-space:nowrap}
 .live-issuer-candidate{display:grid!important;gap:12px!important}
 .live-issuer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.live-issuer-validation{font-size:11px;font-weight:700;color:#47657d}
+.live-issuer-validation{font-size:12px;font-weight:700;color:#47657d}
 .live-issuer-candidate details{border-top:1px solid #e7edf2;padding-top:10px}
 .live-issuer-candidate summary{font-size:12px;font-weight:700;cursor:pointer;color:#36516a}
-.live-issuer-json{max-height:360px;overflow:auto;padding:14px;background:#101d2b;color:#e5edf5;border-radius:8px;font-size:11px}
-@media(max-width:700px){.live-issuer-content{padding:24px 14px 44px}.live-issuer-grid{grid-template-columns:1fr}.live-issuer-title h1{font-size:26px}.live-issuer-card{padding:16px}.live-issuer-header{padding:0 16px}.live-issuer-user{font-size:10px!important}.live-issuer-row{align-items:stretch;flex-direction:column}.live-issuer-row select{max-width:none}.live-issuer-section-heading{flex-direction:column}}
+.live-issuer-json{max-height:360px;overflow:auto;padding:14px;background:#101d2b;color:#e5edf5;border-radius:8px;font-size:12px}
+@media(max-width:700px){.live-issuer-content{padding:24px 14px 44px}.live-issuer-grid{grid-template-columns:1fr}.live-issuer-title h1{font-size:26px}.live-issuer-card{padding:16px}.live-issuer-header{padding:0 16px}.live-issuer-user{font-size:12px!important}.live-issuer-row{align-items:stretch;flex-direction:column}.live-issuer-row select{max-width:none}.live-issuer-section-heading{flex-direction:column}}
