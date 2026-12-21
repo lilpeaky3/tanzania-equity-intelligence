@@ -110,3 +110,10 @@
   .tei-environment { display:none; }
   .tei-search-panel { right:14px; top:50px; }
 }
+
+/* Legacy calculator workspaces already sit inside the global TEI shell.
+   Their former sidebar is hidden there, so remove its reserved left offset. */
+.tei-content > main.app-shell > .main-area {
+  margin-left: 0;
+  min-width: 0;
+}
