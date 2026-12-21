@@ -1,20 +1,20 @@
 .tei-auth-page { min-height:calc(100vh - 66px); display:grid; place-items:center; padding:36px 20px; background:#f5f8f7; }
 .tei-auth-card { width:min(100%,460px); border:1px solid #e1e9e6; border-radius:14px; background:#fff; padding:30px; box-shadow:0 12px 36px rgba(20,43,57,.07); }
 .tei-auth-back { display:inline-block; margin-bottom:30px; color:#46867b; font-size:12px; }
-.tei-auth-eyebrow { color:#6f9d94; font:9px var(--mono); letter-spacing:.12em; }
+.tei-auth-eyebrow { color:#6f9d94; font:12px var(--mono); letter-spacing:.12em; }
 .tei-auth-card h1 { margin:9px 0; color:#203944; font-size:26px; }
 .tei-auth-card > p { margin:0 0 22px; color:#7f8e91; font-size:12px; line-height:1.6; }
 .tei-auth-card form { display:flex; flex-direction:column; gap:15px; }
-.tei-auth-card label { display:flex; flex-direction:column; gap:7px; color:#40565c; font-size:11px; font-weight:600; }
+.tei-auth-card label { display:flex; flex-direction:column; gap:7px; color:#40565c; font-size:12px; font-weight:600; }
 .tei-auth-card input { width:100%; min-height:42px; border:1px solid #dfe7e5; border-radius:7px; padding:0 11px; color:#263e45; background:#fff; font:13px var(--sans); }
 .tei-auth-card input:focus { outline:2px solid #abd5ca; outline-offset:1px; border-color:#4b9b8b; }
-.tei-auth-card label small { color:#82918f; font-size:10px; font-weight:400; }
+.tei-auth-card label small { color:#82918f; font-size:12px; font-weight:400; }
 .tei-auth-card form > button { min-height:42px; margin-top:3px; border:0; border-radius:7px; background:#147d75; color:#fff; font-size:12px; font-weight:650; cursor:pointer; }
 .tei-auth-card form > button:hover:not(:disabled) { background:#0e5d58; }
 .tei-auth-card form > button:disabled { cursor:wait; opacity:.65; }
-.tei-auth-error,.tei-auth-notice { margin-bottom:15px; border-radius:7px; padding:11px 12px; font-size:11px; line-height:1.5; }
+.tei-auth-error,.tei-auth-notice { margin-bottom:15px; border-radius:7px; padding:11px 12px; font-size:12px; line-height:1.5; }
 .tei-auth-error { border:1px solid #f1d2ce; background:#fff6f4; color:#93473e; }
 .tei-auth-notice { border:1px solid #d7eae2; background:#f0f8f4; color:#356b5b; }
 .tei-auth-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:19px; }
-.tei-auth-links a { color:#318175; font-size:11px; text-decoration:underline; text-underline-offset:2px; }
+.tei-auth-links a { color:#318175; font-size:12px; text-decoration:underline; text-underline-offset:2px; }
 @media(max-width:560px) { .tei-auth-page { min-height:calc(100vh - 56px); padding:18px 12px; } .tei-auth-card { padding:22px 18px; } .tei-auth-back { margin-bottom:24px; } }
