@@ -100,3 +100,6 @@
 .pvw-key-dash { border-top: 2px dashed #9aa8a5; }
 .pvw-key-asset { width: 9px; height: 9px; border: 0; background: #b4632f; }
 .pvw-key-min { width: 11px; height: 11px; border: 2.5px solid #1d3f6e; border-radius: 50%; }
+
+
+.pvw-return-basis-note{margin:10px 0 14px;padding:12px 14px;border:1px solid #d7e3df;border-left:3px solid #176f65;border-radius:7px;background:#f5faf7;color:#405a56;font-size:12px;line-height:1.55}
