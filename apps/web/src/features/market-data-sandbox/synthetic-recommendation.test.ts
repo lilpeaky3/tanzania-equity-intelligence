@@ -10,6 +10,7 @@ import { syntheticSubjectReport } from "@/features/recommendations/synthetic-sub
 
 import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "./synthetic-market-constants";
 import { SANDBOX_TRADING_DAYS, seriesFor, syntheticFundamentals } from "./synthetic-market-data";
+import { sandboxSignalRequest } from "./sandbox-portfolio";
 import { composeSyntheticHandoff, syntheticBars, syntheticSessions } from "./synthetic-recommendation";
 
 // Stand-in for the API's liquidity response; the real calculation is exercised by the API tests.
@@ -108,6 +109,22 @@ describe("the simulation package passes the Recommendation Center's own data con
     const result = assessRecommendationIntegrity(mixed, "CRDB");
     expect(result.canScore).toBe(false);
     expect(result.blocking.map(i => i.code)).toEqual(expect.arrayContaining(["subject_mismatch", "synthetic_mixed"]));
+  });
+});
+
+describe("one instrument, one set of inputs, on every screen", () => {
+  it.each(SANDBOX_TICKERS.map(t => [t]))("%s gets identical fundamentals in the Recommendation Center and Portfolio Studio signals", ticker => {
+    const handoff = composeSyntheticHandoff(ticker, liquidity)!;
+    const center = toRequest(
+      syntheticSubjectReport(ticker, SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE),
+      { ...draftFromHandoff(emptyDraft, handoff), asOf: AS_OF },
+    );
+    const studio = sandboxSignalRequest(ticker)!;
+    expect(center.valuation_fair_value_per_share).toBe(studio.valuation_fair_value_per_share);
+    expect(center.valuation_current_share_price).toBe(studio.valuation_current_share_price);
+    expect(center.return_on_equity_pct).toBe(studio.return_on_equity_pct);
+    expect(center.debt_to_equity).toBe(studio.debt_to_equity);
+    expect(center.dividend_yield_pct).toBe(studio.dividend_yield_pct);
   });
 });
 

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import {
   postBuyHoldSellRecommendation,
   type BuyHoldSellRecommendationResult,
@@ -18,10 +18,10 @@ import {
   draftIssuerCode,
   emptyDraft,
   hasEvidence,
-  toRequest,
   type Draft,
 } from "./recommendation-draft";
 import { assessRecommendationIntegrity, type LineageRow } from "./recommendation-integrity";
+import { prepareSubmission } from "./recommendation-submission";
 import { isSyntheticInstrumentCode, syntheticSubjectReport } from "./synthetic-subject";
 
 type User = { id: string; email: string | null };
@@ -73,6 +73,7 @@ function utc(value: string) {
 
 export function RecommendationCenter() {
   const [user, setUser] = useState<User | null>(null);
+  const [syntheticDemo, setSyntheticDemo] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [reports, setReports] = useState<IssuerReportRecord[]>([]);
   const [selectedReportId, setSelectedReportId] = useState("");
@@ -81,11 +82,22 @@ export function RecommendationCenter() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  // Problems that stop a submission are shown next to the button, never only at the top of a long page.
+  const [submitProblems, setSubmitProblems] = useState<string[]>([]);
+  const [announcement, setAnnouncement] = useState("");
+  const feedbackRef = useRef<HTMLDivElement>(null);
+  const resultsRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     let active = true;
     async function load() {
       let handoffIssuerCode = "";
+      const query = new URLSearchParams(window.location.search);
+      const requestedInstrument = query.get("instrument") ?? "";
+      const demoInstrument = query.get("demo") === "synthetic"
+        ? (isSyntheticInstrumentCode(requestedInstrument) ? requestedInstrument : "SYNTH01")
+        : "";
+      if (demoInstrument) setSyntheticDemo(true);
       try {
         const sessionResponse = await fetch("/api/research-auth/session", { cache: "no-store" });
         if (!sessionResponse.ok) return;
@@ -95,7 +107,17 @@ export function RecommendationCenter() {
         setUser(session.user);
         try {
           const restored = storedDraft();
-          const handoff = consumeRecommendationHandoff();
+          let handoff = consumeRecommendationHandoff();
+          if (demoInstrument) {
+            // The same consistent package the Sandbox sends, loaded on demand so the
+            // 10,000-row generator is not part of this page's normal bundle.
+            try {
+              const { buildSyntheticRecommendationHandoff } = await import("@/features/market-data-sandbox/synthetic-recommendation");
+              handoff = await buildSyntheticRecommendationHandoff(demoInstrument);
+            } catch {
+              if (active) setError("Could not build the simulation package. Check that the calculation service is available and try again.");
+            }
+          }
           handoffIssuerCode = handoff.valuationIssuerCode ?? "";
           const restoredBase: Draft = {
             ...emptyDraft,
@@ -193,6 +215,8 @@ export function RecommendationCenter() {
     [draft, selectedReport],
   );
 
+  const simulationMode = syntheticDemo || integrity?.synthetic === "all";
+
   const readiness = useMemo(() => {
     const valuationComplete = Boolean(
       (draft.fairValue && draft.currentSharePrice && draft.valuationDate && draft.valuationSource &&
@@ -233,30 +257,60 @@ export function RecommendationCenter() {
     };
   }, [draft, integrity, selectedReport]);
 
+  function showSubmitProblems(problems: string[]) {
+    setSubmitProblems(problems);
+    // Move the user to the explanation; the button is far from the top of the page.
+    window.requestAnimationFrame(() => {
+      feedbackRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
+      feedbackRef.current?.focus({ preventScroll: true });
+    });
+  }
+
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!selectedReport) return;
-    setBusy(true);
     setError("");
+    setSubmitProblems([]);
+    // Defence in depth: the same checks run here whatever state the button was in.
+    const submission = prepareSubmission(selectedReport, draft);
+    if (!selectedReport || !submission.request) {
+      showSubmitProblems(submission.problems.length ? submission.problems : ["The inputs could not be prepared. Check each section and try again."]);
+      return;
+    }
+    setBusy(true);
     try {
-      // Defence in depth: never post evidence that fails the data controls, whatever the button state.
-      const checked = assessRecommendationIntegrity(draft, selectedReport.issuer_code);
-      if (!checked.canScore) throw new Error(checked.blocking[0]?.message ?? "The inputs failed the data-consistency checks.");
-      const { result } = await postBuyHoldSellRecommendation(toRequest(selectedReport, draft));
+      const { result } = await postBuyHoldSellRecommendation(submission.request);
       setRecommendations(current => [
         {
           report: selectedReport,
           result,
-          simulated: checked.synthetic === "all",
-          lineage: checked.lineage.filter(row => row.present),
-          warnings: checked.warnings.map(issue => issue.message),
+          simulated: submission.assessment.synthetic === "all",
+          lineage: submission.assessment.lineage.filter(row => row.present),
+          warnings: submission.assessment.warnings.map(issue => issue.message),
         },
         ...current.filter(item => item.report.issuer_code !== selectedReport.issuer_code),
       ]);
+      setAnnouncement(`Recommendation calculated for ${result.issuer_code}: ${result.action}${result.score === null ? "" : `, score ${result.score} out of 100`}.`);
+      // The result renders below a long form; bring it into view so the click has a visible outcome.
+      window.requestAnimationFrame(() => {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        resultsRef.current?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+      });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not calculate this recommendation.");
+      showSubmitProblems([cause instanceof Error ? cause.message : "Could not calculate this recommendation."]);
     } finally {
       setBusy(false);
+    }
+  }
+
+  function clearAllInputs() {
+    const cleared = { ...clearEvidence(draft), asOf: draft.asOf || currentLocalDateTime() };
+    setDraft(cleared);
+    setSubmitProblems([]);
+    setNotice("All inputs were cleared.");
+    try {
+      window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(cleared));
+    } catch {
+      setError("Could not preserve recommendation inputs in this browser session.");
     }
   }
 
@@ -272,8 +326,8 @@ export function RecommendationCenter() {
       </header>
 
       <section className="recommendation-integrity">
-        <strong>Evidence first; no market data is inferred.</strong>
-        <span>Use source-backed outputs from TEI valuation, financial quality, dividend, market-trend and equity-liquidity calculations. DCF/DDM and liquidity handoffs can prefill completed outputs in this tab. The engine is stateless: recommendations are not saved or published.</span>
+        <strong>{simulationMode ? "SYNTHETIC DEMONSTRATION MODE — generated inputs, not real issuer evidence." : "Evidence first; no market data is inferred."}</strong>
+        <span>{simulationMode ? `${selectedReport?.issuer_code ?? "The simulation instrument"} is scored by the same Recommendation Engine using Sandbox price history, the TEI liquidity calculation and generated financial assumptions. This demonstrates the workflow; it is not a DSE recommendation.` : "Use source-backed outputs from TEI valuation, financial quality, dividend, market-trend and equity-liquidity calculations. DCF/DDM and liquidity handoffs can prefill completed outputs in this tab. The engine is stateless: recommendations are not saved or published."}</span>
       </section>
 
       {error ? <p className="recommendation-error" role="alert">{error}</p> : null}
@@ -282,7 +336,7 @@ export function RecommendationCenter() {
           <div className="recommendation-kicker">SECURE ACCESS</div>
           <h2>Sign in to issuer research</h2>
           <p>Company selection is limited to issuer reports available to your TEI account.</p>
-          <Link href="/login?next=%2Frecommendations">Continue to TEI sign in</Link>
+          <Link href={syntheticDemo ? "/login?next=%2Frecommendations%3Fdemo%3Dsynthetic" : "/login?next=%2Frecommendations"}>Continue to TEI sign in</Link>
         </section>
       ) : (
         <>
@@ -310,7 +364,7 @@ export function RecommendationCenter() {
               <p className="recommendation-empty">No issuer reports are available to this account. Create or request access to a report in <Link href="/issuer-reports">Company intelligence</Link>.</p>
             </section>
           ) : (
-            <form className="recommendation-panel recommendation-form" onSubmit={submit}>
+            <form className="recommendation-panel recommendation-form" onSubmit={submit} noValidate>
               <div className="recommendation-panel-heading">
                 <div><div className="recommendation-kicker">SOURCE-BACKED INPUTS</div><h2>Calculate an issuer recommendation</h2></div>
                 <span>Inputs stay in this browser tab</span>
@@ -444,14 +498,39 @@ export function RecommendationCenter() {
                   <label className="recommendation-field-wide"><span>Source reference</span><input value={draft.liquiditySource} onChange={event => update("liquiditySource", event.target.value)} placeholder="TEI equity-liquidity calculation and observed date range" /></label>
                 </section>
               </div>
+              {draft.fairValue && !draft.currentSharePrice ? (
+                <p className="recommendation-hint" role="note">
+                  This valuation has no market price yet. A DCF or DDM calculates a fair value only. Add a sourced price in the valuation section above, or load it from <Link href="/market-intelligence">Market Intelligence</Link> with “Use in Recommendation”.
+                </p>
+              ) : null}
+              <div
+                ref={feedbackRef}
+                tabIndex={-1}
+                id="recommendation-submit-feedback"
+                className={submitProblems.length ? "recommendation-submit-feedback" : "recommendation-submit-feedback recommendation-submit-feedback-empty"}
+                role="alert"
+              >
+                {submitProblems.length ? (
+                  <>
+                    <strong>{submitProblems.length === 1 ? "One thing needs attention before this can be calculated:" : `${submitProblems.length} things need attention before this can be calculated:`}</strong>
+                    <ul>{submitProblems.map(problem => <li key={problem}>{problem}</li>)}</ul>
+                  </>
+                ) : null}
+              </div>
               <div className="recommendation-submit-row">
-                <span>Incomplete categories are excluded; no missing value is treated as zero.</span>
-                <button type="submit" disabled={busy || !selectedReport}>{busy ? "Scoring…" : "Calculate recommendation"}</button>
+                <span id="recommendation-submit-help">
+                  {selectedReport ? "Incomplete categories are excluded; no missing value is treated as zero." : "Select an authorized issuer report to enable the calculation."}
+                </span>
+                <div className="recommendation-submit-actions">
+                  <button type="button" className="recommendation-secondary-button" onClick={clearAllInputs} disabled={busy || !hasEvidence(draft)}>Clear all inputs</button>
+                  <button type="submit" disabled={busy || !selectedReport} aria-describedby="recommendation-submit-help recommendation-submit-feedback">{busy ? "Scoring…" : "Calculate recommendation"}</button>
+                </div>
               </div>
             </form>
           )}
 
-          <section className="recommendation-results">
+          <section className="recommendation-results" ref={resultsRef} tabIndex={-1}>
+            <p className="recommendation-visually-hidden" role="status" aria-live="polite">{announcement}</p>
             <div className="recommendation-panel-heading">
               <div><div className="recommendation-kicker">CURRENT SESSION</div><h2>Results</h2></div>
               <span>Not persisted</span>

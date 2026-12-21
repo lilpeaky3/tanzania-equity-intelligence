@@ -77,7 +77,7 @@ export function composeSyntheticHandoff(
     valuationSource: `${SIMULATION_NOTE}; simulated fair value for ${ticker}`,
     valuationObservedAt: observedAt,
     qualityRoePct: String(fundamentals.roePct),
-    qualityDebtToEquity: String(fundamentals.debtToEquity),
+    qualityDebtToEquity: fundamentals.debtToEquity.toFixed(2),
     qualityIssuerCode: ticker,
     qualityObservedAt: observedAt,
     qualitySource: `${SIMULATION_NOTE}; simulated fundamentals for ${ticker}`,
@@ -88,13 +88,18 @@ export function composeSyntheticHandoff(
   };
 }
 
-/** Runs the real liquidity calculation on the synthetic sessions, then stores the package. */
-export async function prepareSyntheticRecommendation(ticker: string): Promise<void> {
+/** Runs the real liquidity calculation on the synthetic sessions and returns the full package. */
+export async function buildSyntheticRecommendationHandoff(ticker: string): Promise<RecommendationHandoff> {
   const envelope = await postEquityLiquidity({ observations: syntheticSessions(ticker) });
   const handoff = composeSyntheticHandoff(ticker, {
     result: envelope.result,
     calculatedAt: envelope.calculated_at ?? new Date().toISOString(),
   });
   if (!handoff) throw new Error(`Could not build a complete simulation package for ${ticker}.`);
-  saveRecommendationHandoff(handoff);
+  return handoff;
+}
+
+/** Builds the package and stores it for the Recommendation Center. */
+export async function prepareSyntheticRecommendation(ticker: string): Promise<void> {
+  saveRecommendationHandoff(await buildSyntheticRecommendationHandoff(ticker));
 }
