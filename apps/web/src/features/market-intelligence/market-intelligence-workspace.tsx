@@ -19,7 +19,8 @@ import {
   marketTrendRecommendationHandoff,
   saveRecommendationHandoff,
 } from "@/features/recommendations/recommendation-handoff";
-import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE } from "@/features/market-data-sandbox/synthetic-market-constants";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
+import { seriesFor } from "@/features/market-data-sandbox/synthetic-market-data";
 
 const syntheticStart = SANDBOX_FIRST_DATE;
 const syntheticEnd = SANDBOX_LAST_DATE;
@@ -154,6 +155,7 @@ export function MarketIntelligenceWorkspace() {
             <p><Link className="market-signin-link" href="/market-data-sandbox">Open synthetic market simulation · no market-data role required</Link></p></div>
           <Link className="market-back" href="/">← Workspace overview</Link>
         </div>
+        <SyntheticMarketTicker />
         <section className="market-integrity">
           <strong>Evidence and rights controls are enforced</strong>
           <span>Analytics requests are served only from sources explicitly permitted for analytics. No prices are fabricated or substituted when coverage is absent.</span>
@@ -295,6 +297,55 @@ export function MarketIntelligenceWorkspace() {
         )}
       </div>
     </main>
+  );
+}
+
+
+const tickerFormat = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 2 });
+const tickerPercent = new Intl.NumberFormat("en-TZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Replays the canonical synthetic dataset as a clearly labelled market-ticker demonstration. */
+function SyntheticMarketTicker() {
+  const [step, setStep] = useState(1);
+  const tape = useMemo(() => SANDBOX_TICKERS.flatMap((ticker) => {
+    const rows = seriesFor(ticker);
+    if (rows.length < 2) return [];
+    const current = rows[Math.min(step, rows.length - 1)];
+    const previous = rows[Math.max(0, Math.min(step, rows.length - 1) - 1)];
+    const change = previous.close === 0 ? 0 : ((current.close / previous.close) - 1) * 100;
+    return [{ ticker, price: current.close, change, date: current.tradeDate }];
+  }), [step]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setStep((current) => (current + 1) % 250);
+    }, 2400);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const items = [...tape, ...tape];
+  return (
+    <section className="market-ticker" aria-label="Synthetic market ticker demonstration">
+      <div className="market-ticker-heading">
+        <strong>MARKET WATCH</strong>
+        <span><i /> SYNTHETIC TEST DATA · HISTORICAL PRICE REPLAY</span>
+      </div>
+      <div className="market-ticker-window">
+        <div className="market-ticker-track">
+          {items.map((item, index) => {
+            const direction = item.change > 0.0001 ? "up" : item.change < -0.0001 ? "down" : "flat";
+            return (
+              <div className={`market-ticker-item is-${direction}`} key={`${item.ticker}-${index}`}>
+                <strong>{item.ticker}</strong>
+                <b>{tickerFormat.format(item.price)} <small>TZS</small></b>
+                <span>{direction === "up" ? "▲" : direction === "down" ? "▼" : "—"} {direction === "flat" ? "0.00" : tickerPercent.format(Math.abs(item.change))}%</span>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+      <div className="market-ticker-foot">Demonstration only. Prices replay the shared TEI synthetic dataset and are not live DSE quotes. {tape[0]?.date ?? ""}</div>
+    </section>
   );
 }
 
