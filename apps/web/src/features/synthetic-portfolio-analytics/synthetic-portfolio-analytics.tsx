@@ -33,6 +33,9 @@ export function SyntheticPortfolioAnalytics() {
   const [selectedPortfolio, setSelectedPortfolio] = useState("Main portfolio");
   const [sampleMode, setSampleMode] = useState(true);
   const [loaded, setLoaded] = useState(false);
+  const [riskFreeRatePercent, setRiskFreeRatePercent] = useState("5");
+  const [riskFreeRateSource, setRiskFreeRateSource] = useState("Illustrative assumption — not a BoT yield");
+  const [riskFreeRateAsOf, setRiskFreeRateAsOf] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -64,7 +67,12 @@ export function SyntheticPortfolioAnalytics() {
   const savedHoldings = useMemo(() => holdingsFromTransactions(transactions, selectedPortfolio), [transactions, selectedPortfolio]);
   const hasSavedSyntheticPortfolio = savedHoldings.length >= 2;
   const holdings = sampleMode || !hasSavedSyntheticPortfolio ? makeEqualWeightSample() : savedHoldings;
-  const analytics = useMemo(() => buildPortfolioAnalytics(holdings), [holdings]);
+  const riskFreeRateNumber = Number(riskFreeRatePercent);
+  const riskFreeRateValid = riskFreeRatePercent.trim() !== "" && Number.isFinite(riskFreeRateNumber) && riskFreeRateNumber >= -100 && riskFreeRateNumber <= 100;
+  const analytics = useMemo(
+    () => riskFreeRateValid ? buildPortfolioAnalytics(holdings, 1800, riskFreeRateNumber / 100) : null,
+    [holdings, riskFreeRateValid, riskFreeRateNumber],
+  );
   const latestDate = analytics?.holdings[0]?.asOf ?? "—";
   const performanceValues = analytics?.indexedPerformance.map((point) => point.value) ?? [];
   const drawdownValues = analytics?.indexedPerformance.map((point) => point.drawdown * 100) ?? [];
@@ -76,6 +84,7 @@ export function SyntheticPortfolioAnalytics() {
   const frontierY = (value: number) => 230 - ((value - yMin) / (yMax - yMin || 1)) * 200;
   const efficientPath = analytics?.efficientFrontier.map((point) => `${frontierX(point.volatility)},${frontierY(point.annualReturn)}`).join(" ") ?? "";
 
+  if (!riskFreeRateValid) return <main className="spa-shell"><p>Enter a valid annual risk-free rate between -100% and 100%.</p></main>;
   if (!analytics) return <main className="spa-shell"><p>Not enough synthetic observations to calculate portfolio analytics.</p></main>;
 
   return (
@@ -95,7 +104,7 @@ export function SyntheticPortfolioAnalytics() {
         </div>
 
         <section className="spa-source">
-          <div><ShieldCheck size={19} /><div><strong>Simulation data · TEI_SYNTHETIC_DEMO</strong><span>40 generated instruments · 250 aligned trading observations · synthetic only, not DSE quotes or investment signals.</span></div></div>
+          <div><ShieldCheck size={19} /><div><strong>Simulation data · TEI_SYNTHETIC_DEMO</strong><span>40 generated instruments · 250 aligned trading observations · synthetic only, not DSE quotes or investment signals. Price-only returns; dividends and corporate actions are not included.</span></div></div>
           <div className="spa-source-controls">
             {hasSavedSyntheticPortfolio ? <label>Portfolio<select value={selectedPortfolio} onChange={(event) => { setSelectedPortfolio(event.target.value); setSampleMode(false); }}>{portfolioNames.map((name) => <option key={name} value={name}>{name}</option>)}</select></label> : null}
             <button className={!sampleMode && hasSavedSyntheticPortfolio ? "spa-secondary" : "spa-selected"} onClick={() => setSampleMode(true)}>Sample portfolio</button>
@@ -127,7 +136,18 @@ export function SyntheticPortfolioAnalytics() {
               <div><span>Effective holdings</span><strong>{analytics.effectiveHoldings.toFixed(1)}</strong></div>
               <div><span>Observations</span><strong>{analytics.portfolioReturns.length}</strong></div>
             </div>
-            <p className="spa-footnote">* Sharpe uses an illustrative 5% annual risk-free assumption. It is not an observed Tanzanian Treasury yield.</p>
+            <div className="spa-risk-free-fields">
+              <label>Annual risk-free rate (%)
+                <input type="number" min="-100" max="100" step="0.01" value={riskFreeRatePercent} onChange={(event) => setRiskFreeRatePercent(event.target.value)} />
+              </label>
+              <label>Source / benchmark
+                <input type="text" maxLength={180} value={riskFreeRateSource} onChange={(event) => setRiskFreeRateSource(event.target.value)} />
+              </label>
+              <label>As-of date
+                <input type="date" value={riskFreeRateAsOf} onChange={(event) => setRiskFreeRateAsOf(event.target.value)} />
+              </label>
+            </div>
+            <p className="spa-footnote">Sharpe uses the entered annual rate (currently {riskFreeRatePercent}%). Record the benchmark and date above. The default is illustrative, not an observed Bank of Tanzania yield; verify a matching-tenor BoT Treasury benchmark before using real-world results.</p>
           </section>
           <section className="spa-panel">
             <div className="spa-panel-head"><div><span className="spa-overline">CONCENTRATION</span><h3>Exposure concentration</h3></div><Layers3 size={18} /></div>
