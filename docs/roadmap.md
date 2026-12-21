@@ -39,7 +39,10 @@ The roadmap is gated by evidence and review, not by a fixed number of coding pha
 - [ ] Import one issuer annual report as preserved source evidence and manually extract a scoped set of statement values
 - [x] Connect approved observations to FCFF DCF with explicit concept mapping, revision-safe approved-fact selection, and source-hash lineage
 - [ ] Connect approved observations to reproducible financial ratios and additional valuation models
-- [ ] Implement automated document extraction and extraction-job lifecycle
+- [x] Implement the first automated PDF extraction slice: embedded text/table parsing, OCR fallback hook, conservative statement/note recognition, selected financial value/period/unit/currency parsing, heuristic confidence, and page/table/cell provenance; candidates enter the existing review workflow
+- [ ] Configure Tesseract OCR and language data in the deployed API runtime; verify scanned-document extraction in staging
+- [ ] Expand and govern the issuer financial-concept alias taxonomy; add more statement layouts, note disclosures, comparative columns, and extraction regression fixtures
+- [ ] Persist full extracted text/table artifacts and implement a durable asynchronous extraction-job lifecycle with retries and operational monitoring
 
 See the [completion register](status/completion-register.md) for the verified implementation boundary and outstanding release gates.
 

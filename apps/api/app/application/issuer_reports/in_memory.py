@@ -171,6 +171,11 @@ class InMemoryEvidenceObjectStore:
     def put(self, key: str, content: bytes) -> None:
         self._objects[key] = content
 
+    def get(self, key: str) -> bytes:
+        if key not in self._objects:
+            raise FileNotFoundError("Evidence object was not found.")
+        return self._objects[key]
+
     def delete(self, key: str) -> None:
         self._objects.pop(key, None)
 

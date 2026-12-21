@@ -20,7 +20,18 @@ export interface CandidateRecord {
   value: string | number | null; missing_reason: string | null; currency_code: string | null;
   unit: string; scale: string; reported_label: string;
   source: { locator: string; document_title: string; document_sha256: string };
-  submitted_by: string; extraction_run_id: string;
+  submitted_by: string; extraction_run_id: string; confidence_score?: number | null;
+}
+export interface AutomatedExtractionResponse {
+  run: { id: string; method: string; status: string; output_sha256: string | null };
+  candidate_count: number;
+  candidates: CandidateRecord[];
+  page_count: number;
+  financial_pages: number[];
+  tables_detected: number;
+  ocr_pages: number[];
+  warnings: string[];
+  approval_note: string;
 }
 export interface ReportWorkspace {
   report: IssuerReportRecord; evidence: EvidenceRecord[];
@@ -134,6 +145,11 @@ export const issuerReportApi = {
       method: "POST", body: JSON.stringify({ ...metadata, media_type: mediaType, content_base64: toBase64(bytes) }),
     });
   },
+  extractPdf: (reportId: string, evidenceArtifactId: string) =>
+    apiRequest<AutomatedExtractionResponse>(
+      `/${encodeURIComponent(reportId)}/evidence/${encodeURIComponent(evidenceArtifactId)}/extract`,
+      { method: "POST" },
+    ),
   recordExtractionRun: (reportId: string, payload: {
     evidence_artifact_id: string; method: "manual"; extractor_name: string; extractor_version: string;
     status: "completed"; started_at: string; completed_at: string;

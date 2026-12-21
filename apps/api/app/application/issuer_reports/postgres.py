@@ -155,16 +155,16 @@ class PostgresWorkflowStore:
         self._execute(
             """insert into public.tei_observation_candidates
             (id,extraction_run_id,concept_code,issuer_code,period_start,period_end,numeric_value,
-             missing_reason,currency_code,unit,scale,reported_label,source_locator,submitted_by,submitted_at)
-            values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+             missing_reason,currency_code,unit,scale,reported_label,source_locator,submitted_by,submitted_at,extraction_confidence)
+            values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
             (candidate.id,candidate.extraction_run_id,candidate.concept_code,candidate.issuer_code,
              candidate.period_start,candidate.period_end,candidate.value,candidate.missing_reason,
              candidate.currency_code,candidate.unit,candidate.scale,candidate.reported_label,
-             src.locator,candidate.submitted_by,candidate.submitted_at),
+             src.locator,candidate.submitted_by,candidate.submitted_at,candidate.confidence_score),
         )
 
     def list_candidates(self, report_id: UUID) -> tuple[ObservationCandidate,...]:
-        sql="""select c.id,c.extraction_run_id,c.concept_code,c.issuer_code,c.period_start,c.period_end,c.numeric_value,c.missing_reason,c.currency_code,c.unit,c.scale,c.reported_label,c.source_locator,c.submitted_by::text as submitted_by,c.submitted_at,e.id as ev_id,e.source_name,e.source_url,e.title as document_title,
+        sql="""select c.id,c.extraction_run_id,c.concept_code,c.issuer_code,c.period_start,c.period_end,c.numeric_value,c.missing_reason,c.currency_code,c.unit,c.scale,c.reported_label,c.source_locator,c.submitted_by::text as submitted_by,c.submitted_at,c.extraction_confidence,e.id as ev_id,e.source_name,e.source_url,e.title as document_title,
         e.published_at,e.retrieved_at,e.sha256
         from public.tei_observation_candidates c
         join public.tei_extraction_runs x on x.id=c.extraction_run_id
@@ -192,6 +192,7 @@ class PostgresWorkflowStore:
                 currency_code=row["currency_code"],unit=row["unit"],scale=row["scale"],
                 reported_label=row["reported_label"],source=source,submitted_by=row["submitted_by"],
                 submitted_at=row["submitted_at"],extraction_run_id=row["extraction_run_id"],
+                confidence_score=float(row["extraction_confidence"]) if row["extraction_confidence"] is not None else None,
             ))
         return tuple(result)
 

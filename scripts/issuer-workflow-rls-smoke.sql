@@ -20,6 +20,7 @@ INSERT INTO auth.users (id) VALUES
 \i supabase/migrations/20261208000200_tei_issuer_workflow_governance.sql
 \i supabase/migrations/20261208000300_tei_issuer_review_maker_checker.sql
 \i supabase/migrations/20261208000400_tei_issuer_review_workflow_hardening.sql
+\i supabase/migrations/20261218000100_tei_extraction_confidence.sql
 
 INSERT INTO public.tei_role_assignments(user_id,role,issuer_code) VALUES
  ('aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa','analyst','TBL'),
@@ -79,6 +80,19 @@ BEGIN
 END
 $test$;
 RESET ROLE;
+
+DO $test$
+BEGIN
+ IF NOT EXISTS (
+   SELECT 1 FROM information_schema.columns
+   WHERE table_schema='public'
+     AND table_name='tei_observation_candidates'
+     AND column_name='extraction_confidence'
+ ) THEN
+   RAISE EXCEPTION 'extraction confidence migration did not add its column';
+ END IF;
+END
+$test$;
 
 -- Browser roles must not receive direct table access; RLS is enabled.
 DO $test$

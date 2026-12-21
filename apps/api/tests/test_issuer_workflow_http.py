@@ -185,3 +185,42 @@ def test_evidence_upload_rejects_invalid_base64():
         },
     )
     assert response.status_code == 422
+
+def test_automated_pdf_extraction_route_uses_authenticated_workflow_service():
+    from app.api.issuer_reports import get_workflow_service, router
+    from app.application.issuer_reports.context import ActorContext, Role
+
+    report_id = uuid4()
+    evidence_id = uuid4()
+
+    class Service:
+        def extract_pdf(self, actor, requested_report_id, requested_evidence_id):
+            assert actor.actor_id == "analyst-test"
+            assert requested_report_id == report_id
+            assert requested_evidence_id == evidence_id
+            return {
+                "candidate_count": 1,
+                "page_count": 4,
+                "tables_detected": 2,
+                "ocr_pages": [3],
+                "warnings": [],
+                "approval_note": "Candidates remain unapproved.",
+            }
+
+    service = Service()
+    app = FastAPI()
+    app.include_router(router)
+    app.state.issuer_report_service = service
+    app.dependency_overrides[authenticated_issuer_actor] = lambda: ActorContext(
+        actor_id="analyst-test",
+        roles=frozenset({Role.ANALYST}),
+        correlation_id="automated-extraction-test",
+    )
+    app.dependency_overrides[get_workflow_service] = lambda: service
+
+    response = TestClient(app).post(
+        f"/api/v1/issuer-reports/{report_id}/evidence/{evidence_id}/extract"
+    )
+    assert response.status_code == 201
+    assert response.json()["candidate_count"] == 1
+    assert response.json()["ocr_pages"] == [3]

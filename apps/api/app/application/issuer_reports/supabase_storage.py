@@ -30,6 +30,20 @@ class SupabasePrivateEvidenceStore:
         self._verify_private_bucket()
         self._request("POST",key,content)
 
+    def get(self, key: str) -> bytes:
+        if key.startswith("/") or ".." in key.split("/") or chr(92) in key:
+            raise ValueError("Invalid private evidence object key.")
+        self._verify_private_bucket()
+        url=f"{self.base_url}/storage/v1/object/{quote(self.bucket,safe='')}/{quote(key,safe='/')}"
+        headers={"apikey":self.service_key,"Authorization":f"Bearer {self.service_key}"}
+        try:
+            response=httpx.get(url,headers=headers,timeout=30.0)
+        except httpx.HTTPError as exc:
+            raise RuntimeError("Private evidence retrieval is unavailable.") from exc
+        if response.status_code != 200:
+            raise RuntimeError(f"Private evidence retrieval failed ({response.status_code}).")
+        return response.content
+
     def delete(self,key:str)->None:
         self._request("DELETE",key,None)
 

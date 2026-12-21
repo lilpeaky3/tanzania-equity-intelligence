@@ -15,6 +15,7 @@ from uuid import UUID, uuid4
 
 from app.domains.governance.evidence import (
     EvidenceArtifact,
+    ExtractionMethod,
     ExtractionRun,
     ExtractionStatus,
     SourceRightsStatus,
@@ -241,6 +242,69 @@ class IssuerReportService:
             raise
         return _summary(artifact)
 
+
+    def extract_pdf(
+        self, ctx: ActorContext, report_id: UUID, evidence_artifact_id: UUID
+    ) -> dict[str, object]:
+        """Extract PDF statement candidates and record them as unapproved workflow data."""
+        report = self._report_or_404(report_id)
+        _require_issuer_role(ctx, _WRITE_ROLES, report.issuer_code, "extract report evidence")
+        if self._store.get_evidence_report_id(evidence_artifact_id) != report_id:
+            raise NotFoundError("Evidence artifact not found for this report.")
+        artifact = self._store.get_evidence(evidence_artifact_id)
+        if artifact is None or artifact.media_type != "application/pdf":
+            raise InvalidInputError("Automated financial extraction requires a registered PDF.")
+        try:
+            content = self._objects.get(artifact.private_storage_key)
+        except (FileNotFoundError, ValueError) as exc:
+            raise InvalidInputError("The private source PDF could not be retrieved.") from exc
+        if hashlib.sha256(content).hexdigest() != artifact.sha256:
+            raise ConflictError("Stored evidence hash does not match the registered source artifact.")
+
+        from .document_extraction import (
+            EXTRACTOR_NAME,
+            EXTRACTOR_VERSION,
+            PDFExtractionError,
+            extract_financial_pdf,
+        )
+        try:
+            result = extract_financial_pdf(content, report)
+        except PDFExtractionError as exc:
+            raise InvalidInputError(str(exc)) from exc
+
+        started_at = self._now()
+        method = ExtractionMethod.OCR if result.ocr_pages else ExtractionMethod.PDF_TEXT
+        run = self.record_extraction_run(
+            ctx,
+            report_id,
+            RecordExtractionRunCommand(
+                evidence_artifact_id=evidence_artifact_id,
+                method=method,
+                extractor_name=EXTRACTOR_NAME,
+                extractor_version=EXTRACTOR_VERSION,
+                status=ExtractionStatus.COMPLETED,
+                started_at=started_at,
+                completed_at=self._now(),
+                output_sha256=result.output_sha256,
+            ),
+        )
+        candidates = (
+            self.record_candidates(ctx, run.id, result.candidates)
+            if result.candidates
+            else ()
+        )
+        return {
+            "run": run,
+            "candidate_count": len(candidates),
+            "candidates": candidates,
+            "page_count": result.page_count,
+            "financial_pages": result.financial_pages,
+            "tables_detected": result.tables_detected,
+            "ocr_pages": result.ocr_pages,
+            "warnings": result.warnings,
+            "approval_note": "All extracted candidates are unapproved and require the existing independent validation and reviewer workflow.",
+        }
+
     def record_extraction_run(
         self, ctx: ActorContext, report_id: UUID, command: RecordExtractionRunCommand
     ) -> ExtractionRun:
@@ -362,6 +426,7 @@ class IssuerReportService:
                         submitted_at=now,
                         missing_reason=item.missing_reason,
                         extraction_run_id=run.id,
+                        confidence_score=item.confidence_score,
                     )
                 )
             except ValueError as exc:

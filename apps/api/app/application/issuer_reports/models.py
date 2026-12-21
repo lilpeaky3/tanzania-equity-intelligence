@@ -73,6 +73,7 @@ class CandidateInput(Command):
     scale: Annotated[str, Field(min_length=1, max_length=20)] = "units"
     reported_label: Annotated[str, Field(min_length=1, max_length=300)]
     locator: Annotated[str, Field(min_length=1, max_length=500)]
+    confidence_score: float | None = Field(default=None, ge=0, le=1)
 
 
 class AuditEvent(EvidenceModel):
