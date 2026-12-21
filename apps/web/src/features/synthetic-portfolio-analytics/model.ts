@@ -31,6 +31,7 @@ export interface PortfolioAnalytics {
   volatility: number;
   maxDrawdown: number;
   sharpe: number;
+  riskFreeRateAnnual: number;
   averageDailyReturn: number;
   topOne: number;
   topThree: number;
@@ -90,7 +91,7 @@ function correlation(left: readonly number[], right: readonly number[]): number 
   return denominator > 0 ? covariance(left, right) / denominator : 0;
 }
 
-function evaluateWeights(weights: number[], returns: number[][]): FrontierPoint {
+function evaluateWeights(weights: number[], returns: number[][], riskFreeRateAnnual: number): FrontierPoint {
   const count = returns[0]?.length ?? 0;
   const portfolioReturns = Array.from({ length: count }, (_, day) =>
     weights.reduce((sum, weight, asset) => sum + weight * (returns[asset]?.[day] ?? 0), 0),
@@ -98,7 +99,7 @@ function evaluateWeights(weights: number[], returns: number[][]): FrontierPoint 
   const dailyMean = mean(portfolioReturns);
   const volatility = Math.sqrt(sampleVariance(portfolioReturns) * TRADING_DAYS_PER_YEAR);
   const annualReturn = Math.pow(Math.max(0.000001, 1 + dailyMean), TRADING_DAYS_PER_YEAR) - 1;
-  const sharpe = volatility > 0 ? (annualReturn - 0.05) / volatility : 0;
+  const sharpe = volatility > 0 ? (annualReturn - riskFreeRateAnnual) / volatility : 0;
   return { volatility, annualReturn, sharpe, weights };
 }
 
@@ -116,7 +117,11 @@ function seededRandom(seed: number): () => number {
 export function buildPortfolioAnalytics(
   requestedHoldings: readonly { ticker: string; shares: number }[],
   frontierSamples = 1800,
+  riskFreeRateAnnual = 0.05,
 ): PortfolioAnalytics | null {
+  if (!Number.isFinite(riskFreeRateAnnual) || riskFreeRateAnnual < -1 || riskFreeRateAnnual > 1) {
+    throw new Error("The annual risk-free rate must be between -100% and 100%.");
+  }
   const holdingsInput = requestedHoldings
     .filter((holding) => SANDBOX_TICKERS.includes(holding.ticker) && Number.isFinite(holding.shares) && holding.shares > 0)
     .slice(0, 12);
@@ -152,12 +157,12 @@ export function buildPortfolioAnalytics(
   const annualReturn = Math.pow(Math.max(0.000001, indexValue / 100), TRADING_DAYS_PER_YEAR / sharedLength) - 1;
   const volatility = Math.sqrt(sampleVariance(portfolioReturns) * TRADING_DAYS_PER_YEAR);
   const averageDailyReturn = mean(portfolioReturns);
-  const sharpe = volatility > 0 ? (annualReturn - 0.05) / volatility : 0;
+  const sharpe = volatility > 0 ? (annualReturn - riskFreeRateAnnual) / volatility : 0;
   const sortedWeights = [...weights].sort((a, b) => b - a);
   const hhi = weights.reduce((sum, weight) => sum + weight * weight, 0);
   const correlations = alignedReturns.map((row) => alignedReturns.map((other) => correlation(row, other)));
 
-  const evaluate = (candidateWeights: number[]) => evaluateWeights(candidateWeights, alignedReturns);
+  const evaluate = (candidateWeights: number[]) => evaluateWeights(candidateWeights, alignedReturns, riskFreeRateAnnual);
   const frontier: FrontierPoint[] = [];
   const equal = weights.map(() => 1 / weights.length);
   frontier.push(evaluate(equal), evaluate(weights));
@@ -195,6 +200,7 @@ export function buildPortfolioAnalytics(
     volatility,
     maxDrawdown,
     sharpe,
+    riskFreeRateAnnual,
     averageDailyReturn,
     topOne: sortedWeights[0] ?? 0,
     topThree: sortedWeights.slice(0, 3).reduce((sum, weight) => sum + weight, 0),

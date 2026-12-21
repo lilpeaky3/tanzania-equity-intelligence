@@ -41,6 +41,20 @@ describe("synthetic portfolio analytics", () => {
     ]);
   });
 
+  it("uses the configured annual risk-free rate in Sharpe calculations", () => {
+    const fivePercent = buildPortfolioAnalytics(makeEqualWeightSample(), 1800, 0.05);
+    const tenPercent = buildPortfolioAnalytics(makeEqualWeightSample(), 1800, 0.10);
+    expect(fivePercent?.riskFreeRateAnnual).toBe(0.05);
+    expect(tenPercent?.riskFreeRateAnnual).toBe(0.10);
+    expect((fivePercent?.sharpe ?? 0) - (tenPercent?.sharpe ?? 0))
+      .toBeCloseTo(0.05 / (fivePercent?.volatility ?? 1), 8);
+  });
+
+  it("rejects an invalid annual risk-free rate", () => {
+    expect(() => buildPortfolioAnalytics(makeEqualWeightSample(), 1800, 1.01))
+      .toThrow("between -100% and 100%");
+  });
+
   it("returns null when fewer than two eligible synthetic instruments are held", () => {
     expect(buildPortfolioAnalytics([{ ticker: "SYNTH01", shares: 1 }])).toBeNull();
   });

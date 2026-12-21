@@ -1,10 +1,10 @@
 .tei-chart-frame { min-width: 0; }
 .tei-chart-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin: 0 0 8px; }
 .tei-chart-segment { display: inline-flex; border: 1px solid #dce5e1; border-radius: 6px; overflow: hidden; background: #fff; }
-.tei-chart-segment button { border: 0; border-right: 1px solid #dce5e1; background: transparent; padding: 5px 10px; font: inherit; font-size: 10px; font-weight: 700; color: #52656b; cursor: pointer; }
+.tei-chart-segment button { border: 0; border-right: 1px solid #dce5e1; background: transparent; padding: 5px 10px; font: inherit; font-size:12px; font-weight: 700; color: #52656b; cursor: pointer; }
 .tei-chart-segment button:last-child { border-right: 0; }
 .tei-chart-segment button:hover:not(:disabled) { background: #f1f6f4; }
 .tei-chart-segment button[aria-pressed="true"] { background: #177c71; color: #fff; }
 .tei-chart-segment button:disabled { color: #b4c0bd; cursor: not-allowed; }
 .tei-chart-segment button:focus-visible { outline: 2px solid #177c71; outline-offset: -2px; }
-.tei-chart-status { margin: 6px 0 0; font-size: 10px; color: #82938f; }
+.tei-chart-status { margin: 6px 0 0; font-size:12px; color: #82938f; }

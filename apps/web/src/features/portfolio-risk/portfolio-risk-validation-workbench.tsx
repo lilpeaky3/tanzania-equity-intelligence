@@ -284,6 +284,7 @@ export function PortfolioRiskValidationWorkbench({
         instructions="CSV or XLSX columns: asset_id, weight, return_1, return_2, and further return_N columns. Returns and weights are decimals."
         onImport={importPortfolioReturns}
       />
+      <p className="pvw-return-basis-note">Return-basis safeguard: this calculator uses the return observations you provide. It does not add dividends, splits, rights issues or other corporate actions. Use verified total-return-adjusted observations before interpreting results as investor total returns.</p>
       <form className="pvw-form" onSubmit={calculate}>
         <label className="pvw-input-table-field">
           <span>Assets, weights and return observations</span>

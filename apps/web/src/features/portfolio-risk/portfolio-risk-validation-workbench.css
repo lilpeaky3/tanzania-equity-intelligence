@@ -84,19 +84,22 @@
 .pvw-frontier-figure { margin: 14px 0 6px; }
 .pvw-frontier-chart { display: block; width: 100%; height: auto; }
 .pvw-grid { stroke: #e6ecea; stroke-width: 1; }
-.pvw-axis { fill: #6b7c78; font-size: 11px; }
+.pvw-axis { fill: #6b7c78; font-size:12px; }
 .pvw-axis-title { fill: #4f605c; font-size: 12px; }
 .pvw-axis-line { stroke: #9aa8a5; stroke-width: 1; }
 .pvw-frontier-efficient { fill: none; stroke: #177c71; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
 .pvw-frontier-inefficient { fill: none; stroke: #9aa8a5; stroke-width: 2; stroke-dasharray: 5 4; stroke-linejoin: round; }
 .pvw-frontier-dot { fill: #fff; stroke: #177c71; stroke-width: 1.8; }
 .pvw-asset-marker { fill: #b4632f; }
-.pvw-asset-label { fill: #5a4a3d; font-size: 11px; }
+.pvw-asset-label { fill: #5a4a3d; font-size:12px; }
 .pvw-minvar { fill: none; stroke: #1d3f6e; stroke-width: 2.5; }
-.pvw-minvar-label { fill: #1d3f6e; font-size: 11px; font-weight: 600; }
-.pvw-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; color: #5a6b67; font-size: 11px; }
+.pvw-minvar-label { fill: #1d3f6e; font-size:12px; font-weight: 600; }
+.pvw-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 6px; color: #5a6b67; font-size:12px; }
 .pvw-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .pvw-key { display: inline-block; width: 16px; height: 0; border-top: 2.5px solid #177c71; }
 .pvw-key-dash { border-top: 2px dashed #9aa8a5; }
 .pvw-key-asset { width: 9px; height: 9px; border: 0; background: #b4632f; }
 .pvw-key-min { width: 11px; height: 11px; border: 2.5px solid #1d3f6e; border-radius: 50%; }
+
+
+.pvw-return-basis-note{margin:10px 0 14px;padding:12px 14px;border:1px solid #d7e3df;border-left:3px solid #176f65;border-radius:7px;background:#f5faf7;color:#405a56;font-size:12px;line-height:1.55}

@@ -30,7 +30,7 @@
 
 .ps-top span {
   color: #c2d5f2;
-  font-size: 9px;
+  font-size:12px;
   letter-spacing: .13em;
 }
 
@@ -72,13 +72,13 @@
 
 .ps-heading > a {
   color: var(--ps-blue-700);
-  font-size: 11px;
+  font-size:12px;
   font-weight: 700;
 }
 
 .ps-kicker {
   color: var(--ps-blue-700);
-  font-size: 9px;
+  font-size:12px;
   font-weight: 800;
   letter-spacing: .14em;
 }
@@ -105,7 +105,7 @@
 
 .ps-panel-head > span {
   color: #77869b;
-  font-size: 10px;
+  font-size:12px;
 }
 
 .ps-panel-head button,
@@ -115,7 +115,7 @@
   border-radius: 7px;
   background: #fff;
   color: var(--ps-blue-800);
-  font-size: 10px;
+  font-size:12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -138,12 +138,12 @@
 
 .ps-notice strong {
   color: var(--ps-blue-800);
-  font-size: 11px;
+  font-size:12px;
 }
 
 .ps-notice span {
   color: #6b7f9b;
-  font-size: 10px;
+  font-size:12px;
   line-height: 1.5;
 }
 
@@ -151,7 +151,7 @@
 .ps-message {
   padding: 11px 13px;
   border-radius: 8px;
-  font-size: 11px;
+  font-size:12px;
 }
 
 .ps-error {
@@ -178,14 +178,14 @@
   border-radius: 7px;
   background: #fff;
   color: #344c68;
-  font-size: 11px;
+  font-size:12px;
   text-align: left;
   cursor: pointer;
 }
 
 .ps-portfolios small {
   color: #8190a4;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .ps-new-portfolio {
@@ -201,7 +201,7 @@
   min-width: 0;
   gap: 6px;
   color: #536782;
-  font-size: 10px;
+  font-size:12px;
   font-weight: 700;
 }
 
@@ -246,7 +246,7 @@
 
 .ps-metrics span {
   color: #7788a0;
-  font-size: 8px;
+  font-size:12px;
   letter-spacing: .09em;
 }
 
@@ -274,7 +274,7 @@
 
 .ps-field-hint {
   color: #7a8aa0;
-  font-size: 9px;
+  font-size:12px;
   font-weight: 400;
 }
 
@@ -284,7 +284,7 @@
   border-radius: 6px;
   background: var(--ps-blue-600);
   color: #fff;
-  font-size: 10px;
+  font-size:12px;
   font-weight: 700;
   cursor: pointer;
 }
@@ -328,7 +328,7 @@
 
 .ps-allocation-summary span {
   color: #72839a;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .ps-allocation-summary strong {
@@ -352,7 +352,7 @@
   grid-template-columns: minmax(60px, .7fr) minmax(150px, 2fr) auto;
   align-items: center;
   gap: 12px;
-  font-size: 10px;
+  font-size:12px;
 }
 
 .ps-allocation-label strong {
@@ -396,7 +396,7 @@
   padding-top: 14px;
   border-top: 1px solid #e8eef6;
   color: #75859a;
-  font-size: 9px;
+  font-size:12px;
 }
 
 .ps-related-tools a {
@@ -419,7 +419,7 @@
 .ps-table-scroll th {
   background: #f4f8fe;
   color: #6c7f99;
-  font-size: 8px;
+  font-size:12px;
   letter-spacing: .07em;
   text-transform: uppercase;
 }
@@ -428,7 +428,7 @@
 .ps-table-scroll th {
   padding: 10px 9px;
   border-bottom: 1px solid #eaf0f7;
-  font-size: 9px;
+  font-size:12px;
   white-space: nowrap;
 }
 
@@ -440,13 +440,13 @@
   display: block;
   margin-top: 3px;
   color: #8797ab;
-  font-size: 8px;
+  font-size:12px;
 }
 
 .ps-footnote {
   margin: 12px 0 0;
   color: #8290a3;
-  font-size: 9px;
+  font-size:12px;
   line-height: 1.6;
 }
 
@@ -455,12 +455,12 @@
   border-radius: 7px;
   background: #f5f8fc;
   color: #73839a;
-  font-size: 10px;
+  font-size:12px;
 }
 
 .ps-kind {
   color: var(--ps-blue-700);
-  font-size: 8px;
+  font-size:12px;
   font-weight: 700;
 }
 
@@ -468,7 +468,7 @@
   border: 0;
   background: none;
   color: #a35a51;
-  font-size: 9px;
+  font-size:12px;
   cursor: pointer;
 }
 
@@ -476,7 +476,7 @@
   display: flex;
   justify-content: space-between;
   color: #8290a3;
-  font-size: 9px;
+  font-size:12px;
 }
 
 @media (max-width: 760px) {
