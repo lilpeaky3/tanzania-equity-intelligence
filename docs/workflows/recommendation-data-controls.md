@@ -55,3 +55,19 @@ Contracts: `apps/api/tests/fixtures/synthetic_demo_recommendation_requests.json`
 requests the web app builds; `test_synthetic_demo_recommendation_contract.py` posts them to
 the real endpoint. Regenerate after an intentional change with
 `TEI_UPDATE_FIXTURES=1 npx vitest run synthetic-recommendation` (from `apps/web`).
+
+## The Calculate button always responds
+
+`prepareSubmission` (`recommendation-submission.ts`) is the single place that decides whether
+the form can be sent. It returns **every** problem at once: data-control blocks, a DCF/DDM that
+arrived without a market price, a half-completed category, a missing as-of time or issuer.
+
+- The form uses `noValidate`, so no field can silently swallow a click with a browser bubble
+  that may be off-screen. Our checks give specific messages instead.
+- Problems appear directly above the button and take focus; the button stays enabled whenever
+  an issuer is selected, and when it is not, the text beside it says why.
+- API validation errors (`detail: [{ loc, msg }]`) are shown as `field: message`, never as raw JSON.
+- After a successful calculation the page scrolls to the result and a live region announces
+  it ("Recommendation calculated for CRDB: BUY, score 82 out of 100.").
+- An empty form is still allowed, so the engine can answer INSUFFICIENT DATA.
+- **Clear all inputs** resets the form and its saved copy for this browser tab.

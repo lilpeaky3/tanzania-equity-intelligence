@@ -1,4 +1,5 @@
 import type { ModelValidationReport } from "@/components/model-validation-panel";
+import { readableApiError } from "./api-error";
 /** Typed same-origin client for the allowlisted TEI calculation API. */
 
 export type CalculationPath =
@@ -60,16 +61,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 async function responseError(response: Response): Promise<Error> {
-  const raw = await response.text();
-  try {
-    const parsed: unknown = JSON.parse(raw);
-    if (isRecord(parsed) && typeof parsed.detail === "string") {
-      return new Error(parsed.detail);
-    }
-  } catch {
-    // Use the status-based fallback below for non-JSON error bodies.
-  }
-  return new Error(raw || `Calculation request failed (${response.status}).`);
+  return new Error(readableApiError(await response.text(), response.status));
 }
 
 export async function postCalculation<TRequest extends object, TResult>(

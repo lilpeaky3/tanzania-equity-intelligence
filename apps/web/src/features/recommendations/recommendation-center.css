@@ -114,3 +114,21 @@
 .recommendation-confirm input { margin-top: 2px; width: 16px; height: 16px; accent-color: #177c71; }
 .recommendation-lineage-warnings { margin: 10px 0 0; padding-left: 18px; font-size: 12px; color: #7a5a12; line-height: 1.6; }
 .recommendation-inline-note { margin: 0; font-size: 12px; color: #566a6f; line-height: 1.5; }
+
+/* Submit feedback, hints and secondary actions */
+.recommendation-hint { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #e3d9b8; border-radius: 7px; background: #fbf8ec; color: #6a5a35; font-size: 12px; line-height: 1.55; }
+.recommendation-hint a { color: #1c6b61; font-weight: 650; text-decoration: underline; }
+.recommendation-submit-feedback { margin: 12px 0 0; padding: 12px 14px; border: 1px solid #efcccc; border-radius: 8px; background: #fff2f2; color: #7a2a2a; font-size: 12px; line-height: 1.55; scroll-margin: 90px; }
+.recommendation-submit-feedback:focus { outline: 3px solid #b94a48; outline-offset: 2px; }
+.recommendation-submit-feedback strong { display: block; margin-bottom: 4px; }
+.recommendation-submit-feedback ul { margin: 0; padding-left: 18px; }
+.recommendation-submit-feedback-empty { display: none; }
+.recommendation-submit-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.recommendation-submit-row .recommendation-submit-actions button { min-height: 40px; }
+.recommendation-submit-row .recommendation-secondary-button { border: 1px solid #cbd9d5; background: #fff; color: #2a4a4f; }
+.recommendation-submit-row .recommendation-secondary-button:hover:not(:disabled) { background: #f1f6f4; }
+.recommendation-submit-row .recommendation-secondary-button:disabled { cursor: not-allowed; opacity: .5; }
+.recommendation-submit-row button:focus-visible { outline: 3px solid #147d75; outline-offset: 2px; }
+.recommendation-results { scroll-margin-top: 90px; }
+.recommendation-visually-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+@media (max-width: 620px) { .recommendation-submit-actions { flex-direction: column-reverse; align-items: stretch; } .recommendation-submit-actions button { width: 100%; } }
