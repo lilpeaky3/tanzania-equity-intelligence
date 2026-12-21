@@ -1,4 +1,4 @@
-.returns-content { max-width: 1420px; }
+.returns-content { max-width: none; }
 .returns-heading,.returns-panel-heading,.returns-result-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; }
 .returns-heading { align-items:end; margin-bottom:23px; }
 .returns-heading h1 { margin:12px 0 8px; }

@@ -1,4 +1,4 @@
-.valuation-content { max-width: 1420px; }
+.valuation-content { max-width: none; }
 .valuation-shell-embedded > .sidebar,.valuation-shell-embedded > .main-area > .topbar { display:none !important; }
 .valuation-shell-embedded > .main-area { margin-left:0; min-height:0; }
 .valuation-shell-embedded > .main-area > .content { max-width:none; padding:0; }

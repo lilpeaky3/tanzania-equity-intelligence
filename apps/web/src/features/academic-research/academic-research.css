@@ -1,4 +1,4 @@
-.academic-content { max-width: 1540px; }
+.academic-content { max-width: none; }
 .academic-back { margin: -3px 0 17px; }
 .academic-back a { display: inline-flex; align-items: center; gap: 6px; color: #638078; font-size: 9px; text-decoration: none; }
 .academic-heading, .academic-panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 18px; }

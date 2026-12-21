@@ -1,4 +1,4 @@
-.liquidity-content { max-width: 1420px; }
+.liquidity-content { max-width: none; }
 .liquidity-heading,.liquidity-panel-heading,.liquidity-result-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; }
 .liquidity-heading { align-items:end; margin-bottom:23px; }
 .liquidity-heading h1 { margin:12px 0 8px; }
