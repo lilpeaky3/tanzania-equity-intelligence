@@ -18,7 +18,8 @@ import {
   ShieldCheck,
   Wallet,
 } from "lucide-react";
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { buildPortfolioAnalytics, holdingsFromTransactions, makeEqualWeightSample, type SavedTransaction } from "../synthetic-portfolio-analytics/model";
 import { TEILineChart } from "../../components/tei-line-chart";
 import {
   formatPercent as formatPercentValue,
@@ -29,7 +30,7 @@ import { SerialNumberedInputTable } from "../../components/spreadsheet-import-co
 import { runStressTest } from "./api";
 import {
   CORRELATION_MATRIX,
-  DEMO_PORTFOLIO,
+  activePortfolio,
   DEMO_STRESS_RESULT,
   HOLDINGS,
   PERFORMANCE_SERIES,
@@ -353,7 +354,7 @@ function PerformanceChart({
         -observationRangeLength(range, series.length - 1) - 1,
       )
     : null;
-  const samplePoints = actualPoints ? null : PERFORMANCE_SERIES.slice(-RANGE_LENGTH[range]);
+  const samplePoints = actualPoints ? null : activePerformanceSeries.slice(-RANGE_LENGTH[range]);
   const chartData = actualPoints
     ? []
     : (samplePoints ?? []).map((point) => ({
@@ -423,7 +424,7 @@ function DrawdownChart({
       </figure>
     );
   }
-  const points = PERFORMANCE_SERIES.slice(-RANGE_LENGTH[range]);
+  const points = activePerformanceSeries.slice(-RANGE_LENGTH[range]);
   const values = points.map((point) => point.drawdown);
   const coordinates = chartCoordinates(values, 760, 150, -10, 0);
   const path = coordinates
@@ -508,9 +509,88 @@ function MetricCard({
 
 export function PortfolioRiskWorkspace() {
   const [range, setRange] = useState<(typeof RANGE_OPTIONS)[number]>("1Y");
+  const [syntheticTransactions, setSyntheticTransactions] = useState<SavedTransaction[]>([]);
+  const [syntheticPortfolioName, setSyntheticPortfolioName] = useState("Main portfolio");
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem("tei.portfolio-studio.v1");
+      if (!raw) return;
+      const parsed = JSON.parse(raw) as { transactions?: unknown };
+      if (!Array.isArray(parsed.transactions)) return;
+      const rows = parsed.transactions.filter((item): item is SavedTransaction => typeof item === "object" && item !== null);
+      setSyntheticTransactions(rows);
+      const names = [...new Set(rows.map((row) => typeof row.portfolio === "string" ? row.portfolio : "").filter(Boolean))].sort();
+      if (names.length) setSyntheticPortfolioName(names.includes("Main portfolio") ? "Main portfolio" : names[0]);
+    } catch {
+      setSyntheticTransactions([]);
+    }
+  }, []);
+  const savedSyntheticHoldings = useMemo(
+    () => holdingsFromTransactions(syntheticTransactions, syntheticPortfolioName),
+    [syntheticTransactions, syntheticPortfolioName],
+  );
+  const syntheticHoldingsInput = savedSyntheticHoldings.length >= 2 ? savedSyntheticHoldings : makeEqualWeightSample();
+  const syntheticAnalytics = useMemo(
+    () => buildPortfolioAnalytics(syntheticHoldingsInput, 1800, 0.05),
+    [syntheticHoldingsInput],
+  );
+  const activeHoldings = useMemo(() => syntheticAnalytics?.holdings.map((holding, index) => ({
+    id: holding.ticker,
+    name: holding.ticker,
+    symbol: holding.ticker,
+    sector: "Synthetic equity",
+    assetClass: "equity" as const,
+    weight: holding.weight,
+    marketValueTzs: holding.marketValue,
+    riskContributionPercent: syntheticAnalytics.holdings.length
+      ? Math.abs(holding.weight * syntheticAnalytics.volatility) /
+        Math.max(1e-12, syntheticAnalytics.holdings.reduce((sum, item) => sum + Math.abs(item.weight * syntheticAnalytics.volatility), 0)) * 100
+      : 0,
+  })) ?? [...HOLDINGS], [syntheticAnalytics]);
+  const activePortfolio = useMemo(() => {
+    if (!syntheticAnalytics) return activePortfolio;
+    const marketValueTzs = syntheticAnalytics.holdings.reduce((sum, item) => sum + item.marketValue, 0);
+    const averagePairwiseCorrelation = syntheticAnalytics.correlations.reduce((sum, row, rowIndex) =>
+      sum + row.reduce((inner, value, columnIndex) => inner + (columnIndex > rowIndex ? value : 0), 0), 0) /
+      Math.max(1, syntheticAnalytics.holdings.length * (syntheticAnalytics.holdings.length - 1) / 2);
+    const drawdown = observationDrawdownSummary(syntheticAnalytics.indexedPerformance.map((point, index) => ({
+      period: index, value: point.value, drawdown: point.drawdown * 100,
+    })));
+    return {
+      ...DEMO_PORTFOLIO,
+      name: savedSyntheticHoldings.length >= 2 ? `Saved synthetic portfolio · ${syntheticPortfolioName}` : "Synthetic sample portfolio",
+      marketValueTzs,
+      investedCapitalTzs: marketValueTzs / Math.max(0.000001, 1 + syntheticAnalytics.annualReturn),
+      totalReturnPercent: syntheticAnalytics.annualReturn * 100,
+      dailyReturnPercent: (syntheticAnalytics.portfolioReturns.at(-1) ?? 0) * 100,
+      annualisedVolatilityPercent: syntheticAnalytics.volatility * 100,
+      maximumDrawdownPercent: syntheticAnalytics.maxDrawdown * 100,
+      sharpeRatio: syntheticAnalytics.sharpe,
+      holdingCount: syntheticAnalytics.holdings.length,
+      topThreeConcentrationPercent: syntheticAnalytics.topThree * 100,
+      averagePairwiseCorrelation,
+      drawdownPeak: drawdown.peak,
+      drawdownTrough: drawdown.trough,
+      recovery: drawdown.recovery,
+      sampleNotice: "All values are generated from TEI_SYNTHETIC_DEMO aligned price histories. They are synthetic test observations, not DSE quotes or verified market data.",
+    };
+  }, [syntheticAnalytics, savedSyntheticHoldings.length, syntheticPortfolioName]);
+  const activeSectorExposures = useMemo(() => syntheticAnalytics ? [{
+    sector: "Synthetic equity",
+    weightPercent: 100,
+    color: "#177c71",
+  }] : [...SECTOR_EXPOSURES], [syntheticAnalytics]);
+  const activeCorrelationMatrix = syntheticAnalytics?.correlations ?? CORRELATION_MATRIX;
+  const activePerformanceSeries = syntheticAnalytics
+    ? syntheticAnalytics.indexedPerformance.map((point) => ({
+        date: point.date.slice(0, 7),
+        value: point.value,
+        drawdown: point.drawdown * 100,
+      }))
+    : PERFORMANCE_SERIES;
   const [portfolioDataset, setPortfolioDataset] = useState<PortfolioRiskDataset | null>(null);
-  const [chartSource, setChartSource] = useState<"demo" | "user">("demo");
-  const selectedChartDataset = chartSource === "user" ? portfolioDataset : null;
+  const [chartSource, setChartSource] = useState<"demo" | "user">("user");
+  const selectedChartDataset = syntheticAnalytics ? { portfolioReturns: syntheticAnalytics.portfolioReturns } : (chartSource === "user" ? portfolioDataset : null);
   const selectedChartSeries = useMemo(
     () => selectedChartDataset ? observationSeries(selectedChartDataset) : null,
     [selectedChartDataset],
@@ -527,11 +607,13 @@ export function PortfolioRiskWorkspace() {
   const [scenarioOverride, setScenarioOverride] = useState<StressScenario[] | null>(null);
   const [activeScenarioId, setActiveScenarioId] = useState(SCENARIO_PRESETS[0].id);
   const [portfolioWeights, setPortfolioWeights] = useState<Record<string, string>>(
-    () => Object.fromEntries(HOLDINGS.map((holding) => [holding.id, String(holding.weight * 100)])),
+    () => Object.fromEntries(activeHoldings.map((holding) => [holding.id, String(holding.weight * 100)])),
   );
-  const [comparisonIds, setComparisonIds] = useState<string[]>([
-    DEMO_STRESS_RESULT.scenarioId,
-  ]);
+  useEffect(() => {
+    setPortfolioWeights(Object.fromEntries(activeHoldings.map((holding) => [holding.id, String(holding.weight * 100)])));
+    setScenarioResults({});
+  }, [activeHoldings]);
+  const [comparisonIds, setComparisonIds] = useState<string[]>([DEMO_STRESS_RESULT.scenarioId]);
   const [scenarioResults, setScenarioResults] = useState<
     Record<string, StressScenarioResult>
   >({ [initialDemoResult.scenarioId]: initialDemoResult });
@@ -539,8 +621,13 @@ export function PortfolioRiskWorkspace() {
   const [runError, setRunError] = useState<string | null>(null);
   const [storageMessage, setStorageMessage] = useState<string | null>(null);
   const [storageWriteError, setStorageWriteError] = useState<string | null>(null);
-  const scenarios =
-    scenarioOverride ?? mergeSavedScenarios(storedScenarioState.scenarios);
+  const scenarios = (scenarioOverride ?? mergeSavedScenarios(storedScenarioState.scenarios)).map((scenario) => ({
+    ...scenario,
+    assetShockPercent: Object.fromEntries(activeHoldings.map((holding, index) => {
+      const sourceHolding = HOLDINGS[index % HOLDINGS.length];
+      return [holding.id, scenario.assetShockPercent[holding.id] ?? scenario.assetShockPercent[sourceHolding.id] ?? "0"];
+    })),
+  }));
   const savedScenarioIds = storedScenarioState.scenarios.map((scenario) => scenario.id);
   const storageError = storageWriteError ?? storedScenarioState.error;
 
@@ -555,10 +642,10 @@ export function PortfolioRiskWorkspace() {
     () => selectedChartSeries
       ? observationDrawdownSummary(selectedChartSeries)
       : {
-        peak: DEMO_PORTFOLIO.drawdownPeak,
-        trough: DEMO_PORTFOLIO.drawdownTrough,
-        recovery: DEMO_PORTFOLIO.recovery,
-        maximumDrawdown: formatPercent(DEMO_PORTFOLIO.maximumDrawdownPercent),
+        peak: activePortfolio.drawdownPeak,
+        trough: activePortfolio.drawdownTrough,
+        recovery: activePortfolio.recovery,
+        maximumDrawdown: formatPercent(activePortfolio.maximumDrawdownPercent),
       },
     [selectedChartSeries],
   );
@@ -593,7 +680,7 @@ export function PortfolioRiskWorkspace() {
       name: "New hypothetical scenario",
       kind: "combined",
       assumption: "Describe the hypothetical macro or market conditions and their source.",
-      assetShockPercent: Object.fromEntries(HOLDINGS.map((holding) => [holding.id, "0"])),
+      assetShockPercent: Object.fromEntries(activeHoldings.map((holding) => [holding.id, "0"])),
     };
     updateScenarioList((current) => [...current, nextScenario]);
     setActiveScenarioId(id);
@@ -636,7 +723,7 @@ export function PortfolioRiskWorkspace() {
     const assetShocks: Record<string, number> = {};
     const weights: Record<string, number> = {};
     let totalWeightPercent = 0;
-    for (const holding of HOLDINGS) {
+    for (const holding of activeHoldings) {
       const rawWeight = portfolioWeights[holding.id] ?? "";
       const weightPercent = Number(rawWeight);
       if (!rawWeight.trim() || !Number.isFinite(weightPercent)) {
@@ -674,7 +761,7 @@ export function PortfolioRiskWorkspace() {
         scenarioId: activeScenario.id,
         scenarioName: activeScenario.name,
         assumptionNotes: activeScenario.assumption,
-        portfolioValueTzs: DEMO_PORTFOLIO.marketValueTzs,
+        portfolioValueTzs: activePortfolio.marketValueTzs,
         weights,
         assetShocks,
       });
@@ -772,7 +859,7 @@ export function PortfolioRiskWorkspace() {
           <div className="topbar-actions">
             <div className="environment-pill">
               <span />
-              {chartSource === "user" ? "USER CHARTS · DEMO FIXTURES" : "DEMO DATA"}
+              {chartSource === "user" ? "USER CHARTS · DEMO FIXTURES" : "TEI SYNTHETIC DEMO"}
             </div>
             <div className="avatar" aria-label="Guest workspace">G</div>
           </div>
@@ -789,7 +876,7 @@ export function PortfolioRiskWorkspace() {
             </div>
             <div className="risk-asof">
               <span>PORTFOLIO</span>
-              <strong>{DEMO_PORTFOLIO.name}</strong>
+              <strong>{activePortfolio.name}</strong>
               <small>Illustrative data · TZS</small>
             </div>
           </section>
@@ -798,7 +885,7 @@ export function PortfolioRiskWorkspace() {
             <div className="risk-integrity-icon"><LockKeyhole size={17} /></div>
             <div>
               <strong>Demonstration portfolio · no live or verified DSE data</strong>
-              <p>{DEMO_PORTFOLIO.sampleNotice}</p>
+              <p>{activePortfolio.sampleNotice}</p>
             </div>
             <span className="risk-integrity-status"><ShieldCheck size={14} /> EXAMPLE ONLY</span>
           </section>
@@ -816,18 +903,18 @@ export function PortfolioRiskWorkspace() {
                 <span className="eyebrow">01 · PORTFOLIO OVERVIEW</span>
                 <h2 id="portfolio-overview-title">At a glance</h2>
               </div>
-              <span className="risk-source-chip">Sample snapshot · not an investment recommendation</span>
+              <span className="risk-source-chip">TEI_SYNTHETIC_DEMO · not DSE data</span>
             </div>
 
             <div className="risk-value-card">
               <div>
                 <span className="risk-overline">EXAMPLE PORTFOLIO VALUE</span>
-                <strong>{formatCurrency(DEMO_PORTFOLIO.marketValueTzs)}</strong>
-                <span className="risk-value-sub">Starting example capital {formatCurrency(DEMO_PORTFOLIO.investedCapitalTzs)}</span>
+                <strong>{formatCurrency(activePortfolio.marketValueTzs)}</strong>
+                <span className="risk-value-sub">Starting example capital {formatCurrency(activePortfolio.investedCapitalTzs)}</span>
               </div>
               <div className="risk-value-return">
                 <span>Total return</span>
-                <strong><ArrowUpRight size={17} /> {formatPercent(DEMO_PORTFOLIO.totalReturnPercent)}</strong>
+                <strong><ArrowUpRight size={17} /> {formatPercent(activePortfolio.totalReturnPercent)}</strong>
                 <small>Fictional example period</small>
               </div>
               <div className="risk-value-composition">
@@ -837,7 +924,7 @@ export function PortfolioRiskWorkspace() {
                   className="risk-allocation-bar"
                   role="img"
                 >
-                  {SECTOR_EXPOSURES.filter((item) => item.sector !== "Cash" && item.sector !== "Fixed income")
+                  {activeSectorExposures.filter((item) => item.sector !== "Cash" && item.sector !== "Fixed income")
                     .map((item) => (
                       <span key={item.sector} style={{ width: `${item.weightPercent}%`, backgroundColor: item.color }} />
                     ))}
@@ -858,33 +945,33 @@ export function PortfolioRiskWorkspace() {
                 detail="Fictional sample period"
                 label="Total return"
                 tone="positive"
-                value={formatPercent(DEMO_PORTFOLIO.totalReturnPercent)}
+                value={formatPercent(activePortfolio.totalReturnPercent)}
               />
               <MetricCard
                 description="One-period portfolio return from the fictional latest sample observation."
                 detail="Illustrative daily move"
                 label="Daily return"
                 tone="positive"
-                value={formatPercent(DEMO_PORTFOLIO.dailyReturnPercent, 2)}
+                value={formatPercent(activePortfolio.dailyReturnPercent, 2)}
               />
               <MetricCard
                 description="Annualised dispersion of sample returns. The annualisation frequency and observation schedule must be verified for real data."
                 detail="Sample annualisation"
                 label="Annualised volatility"
-                value={formatPercent(DEMO_PORTFOLIO.annualisedVolatilityPercent)}
+                value={formatPercent(activePortfolio.annualisedVolatilityPercent)}
               />
               <MetricCard
                 description="Largest peak-to-trough decline in the fictional sample series."
                 detail="Peak-to-trough"
                 label="Maximum drawdown"
                 tone="negative"
-                value={formatPercent(DEMO_PORTFOLIO.maximumDrawdownPercent)}
+                value={formatPercent(activePortfolio.maximumDrawdownPercent)}
               />
               <MetricCard
                 description="Risk-adjusted return ratio shown only as an illustrative sample statistic; a risk-free-rate assumption is not available in this demo."
                 detail="Risk-free input not sourced"
                 label="Sharpe ratio"
-                value={DEMO_PORTFOLIO.sharpeRatio.toFixed(2)}
+                value={activePortfolio.sharpeRatio.toFixed(2)}
               />
               <MetricCard
                 description="Beta requires an aligned, valid benchmark return series. None is available in this demonstration workspace."
@@ -906,7 +993,7 @@ export function PortfolioRiskWorkspace() {
                 <h2 id="risk-decomposition-title">Understand the exposures</h2>
                 <p>Allocation describes value; risk contribution describes each holding’s share of total portfolio volatility.</p>
               </div>
-              <span className="risk-source-chip">6 illustrative positions</span>
+              <span className="risk-source-chip">Synthetic instrument positions</span>
             </div>
 
             <div className="risk-two-column">
@@ -919,7 +1006,7 @@ export function PortfolioRiskWorkspace() {
                   <Layers3 size={17} />
                 </div>
                 <div className="risk-sector-list">
-                  {SECTOR_EXPOSURES.map((sector) => (
+                  {activeSectorExposures.map((sector) => (
                     <div className="risk-sector-row" key={sector.sector}>
                       <div className="risk-sector-label">
                         <span><i style={{ backgroundColor: sector.color }} />{sector.sector}</span>
@@ -942,10 +1029,10 @@ export function PortfolioRiskWorkspace() {
                   <Activity size={17} />
                 </div>
                 <div className="risk-diversification-grid">
-                  <div><strong>{DEMO_PORTFOLIO.holdingCount}</strong><span>Positions</span></div>
+                  <div><strong>{activePortfolio.holdingCount}</strong><span>Positions</span></div>
                   <div><strong>24%</strong><span>Largest holding</span></div>
-                  <div><strong>{DEMO_PORTFOLIO.topThreeConcentrationPercent}%</strong><span>Top 3 by value</span></div>
-                  <div><strong>{DEMO_PORTFOLIO.averagePairwiseCorrelation.toFixed(2)}</strong><span>Avg. pairwise correlation</span></div>
+                  <div><strong>{activePortfolio.topThreeConcentrationPercent}%</strong><span>Top 3 by value</span></div>
+                  <div><strong>{activePortfolio.averagePairwiseCorrelation.toFixed(2)}</strong><span>Avg. pairwise correlation</span></div>
                 </div>
                 <p className="risk-insight">
                   <Info size={14} />
@@ -958,7 +1045,7 @@ export function PortfolioRiskWorkspace() {
               <div className="risk-panel-heading">
                 <div>
                   <h3>Instrument concentration &amp; risk contribution</h3>
-                  <p>Illustrative asset-level attribution; contributions are not independently recalculated in this demo.</p>
+                  <p>Synthetic holdings and calculated weight-based risk contribution estimates.</p>
                 </div>
                 <BarChart3 size={17} />
               </div>
@@ -975,7 +1062,7 @@ export function PortfolioRiskWorkspace() {
                     </tr>
                   </thead>
                   <tbody>
-                    {HOLDINGS.map((holding) => (
+                    {activeHoldings.map((holding) => (
                       <tr key={holding.id}>
                         <th scope="row">
                           <span className="risk-instrument-name">{holding.name}</span>
@@ -1003,7 +1090,7 @@ export function PortfolioRiskWorkspace() {
               <div className="risk-panel-heading">
                 <div>
                   <h3>Correlation matrix</h3>
-                  <p>Pairwise sample correlations · values are illustrative and not calculated from market observations</p>
+                  <p>Pairwise correlations calculated from aligned synthetic daily returns</p>
                 </div>
                 <div className="risk-correlation-legend"><i /> lower <i className="high" /> higher</div>
               </div>
@@ -1013,17 +1100,17 @@ export function PortfolioRiskWorkspace() {
                   <thead>
                     <tr>
                       <th scope="col">Asset</th>
-                      {HOLDINGS.map((holding) => <th scope="col" key={holding.id}>{holding.symbol.split(" ")[0]}</th>)}
+                      {activeHoldings.map((holding) => <th scope="col" key={holding.id}>{holding.symbol.split(" ")[0]}</th>)}
                     </tr>
                   </thead>
                   <tbody>
                     {HOLDINGS.map((holding, rowIndex) => (
                       <tr key={holding.id}>
                         <th scope="row">{holding.symbol.split(" ")[0]}</th>
-                        {CORRELATION_MATRIX[rowIndex].map((correlation, columnIndex) => (
+                        {activeCorrelationMatrix[rowIndex].map((correlation, columnIndex) => (
                           <td
-                            aria-label={`${holding.name} and ${HOLDINGS[columnIndex].name}: correlation ${correlation.toFixed(2)}`}
-                            key={HOLDINGS[columnIndex].id}
+                            aria-label={`${holding.name} and ${activeHoldings[columnIndex].name}: correlation ${correlation.toFixed(2)}`}
+                            key={activeHoldings[columnIndex].id}
                             style={{
                               backgroundColor: `rgba(36, 126, 112, ${0.08 + Math.abs(correlation) * 0.3})`,
                             }}
@@ -1195,20 +1282,20 @@ export function PortfolioRiskWorkspace() {
                     <h4>Portfolio weights &amp; holding impacts</h4>
                     <p>All six weights are editable · total must equal 100% · shocks -100% to +100%</p>
                   </div>
-                  <span>{HOLDINGS.reduce((total, holding) => total + (Number(portfolioWeights[holding.id]) || 0), 0).toLocaleString("en-TZ", { maximumFractionDigits: 4 })}% total</span>
+                  <span>{activeHoldings.reduce((total, holding) => total + (Number(portfolioWeights[holding.id]) || 0), 0).toLocaleString("en-TZ", { maximumFractionDigits: 4 })}% total</span>
                 </div>
                 <SerialNumberedInputTable
                   label="Editable portfolio weights and scenario shocks"
                   headers={["Holding", "Portfolio weight (%)", "Return shock (%)"]}
                   columnTypes={["text", "number", "number"]}
                   readOnlyColumns={[0]}
-                  rows={HOLDINGS.map((holding) => [
+                  rows={activeHoldings.map((holding) => [
                     `${holding.name} · ${holding.symbol} · ${holding.sector}`,
                     portfolioWeights[holding.id] ?? "",
                     activeScenario.assetShockPercent[holding.id] ?? "",
                   ])}
                   onCellChange={(rowIndex, columnIndex, value) => {
-                    const holding = HOLDINGS[rowIndex];
+                    const holding = activeHoldings[rowIndex];
                     if (!holding) return;
                     if (columnIndex === 1) {
                       setPortfolioWeights((current) => ({ ...current, [holding.id]: value }));
@@ -1223,7 +1310,7 @@ export function PortfolioRiskWorkspace() {
                   }}
                 />
                 <p className="risk-scenario-limitation">
-                  Editable weights are used by scenario runs. The other portfolio overview statistics remain fictional, fixed demonstration data.
+                  Synthetic portfolio weights are used by scenario runs; all overview, exposure, performance, drawdown and correlation metrics are calculated from the same generated price history.
                 </p>
 
                 <div className="risk-scenario-limitation">
@@ -1261,7 +1348,7 @@ export function PortfolioRiskWorkspace() {
                     <div className="risk-output-source">
                       <span className={activeResult.source === "demo" ? "demo" : "engine"} />
                       {activeResult.source === "demo"
-                        ? "Preloaded illustrative example"
+                        ? "Preloaded synthetic scenario example"
                         : `TEI engine · method ${activeResult.methodVersion}`}
                     </div>
                     <div className="risk-outcome-value">
@@ -1293,7 +1380,7 @@ export function PortfolioRiskWorkspace() {
                     </div>
                     <div className="risk-output-contributions">
                       {activeResult.assetContributions.map((contribution) => {
-                        const holding = HOLDINGS.find((item) => item.id === contribution.assetId);
+                        const holding = activeHoldings.find((item) => item.id === contribution.assetId);
                         if (!holding) {
                           return null;
                         }
@@ -1324,7 +1411,7 @@ export function PortfolioRiskWorkspace() {
             <div className="risk-section-heading">
               <div>
                 <span className="eyebrow">05 · RISK COMPARISON</span>
-                <h2 id="comparison-title">Current portfolio vs scenarios</h2>
+                <h2 id="comparison-title">Synthetic portfolio vs scenarios</h2>
                 <p>Compare value impact for the current sample portfolio and any scenario with a result.</p>
               </div>
               <span className="risk-source-chip">No scenario is a forecast</span>
@@ -1351,7 +1438,7 @@ export function PortfolioRiskWorkspace() {
               </div>
               <div className="risk-table-scroll">
                 <table className="risk-table risk-comparison-table">
-                  <caption className="sr-only">Current portfolio and selected hypothetical stress scenarios</caption>
+                  <caption className="sr-only">Synthetic portfolio and selected hypothetical stress scenarios</caption>
                   <thead>
                     <tr>
                       <th scope="col">Portfolio / scenario</th>
@@ -1365,9 +1452,9 @@ export function PortfolioRiskWorkspace() {
                     <tr className="risk-baseline-row">
                       <th scope="row">
                         <span className="risk-instrument-name">Current portfolio</span>
-                        <span className="risk-instrument-symbol">Illustrative baseline</span>
+                        <span className="risk-instrument-symbol">Synthetic baseline</span>
                       </th>
-                      <td>{formatCurrency(DEMO_PORTFOLIO.marketValueTzs)}</td>
+                      <td>{formatCurrency(activePortfolio.marketValueTzs)}</td>
                       <td>—</td>
                       <td>0.00%</td>
                       <td><span className="risk-result-tag baseline">Baseline</span></td>
@@ -1417,7 +1504,7 @@ export function PortfolioRiskWorkspace() {
               <p>
                 {selectedChartDataset
                   ? "Performance and drawdown charts compound weighted simple returns, reapplying your supplied weights each observation. The source and calendar dates are not independently verified. All other portfolio statistics, holdings and scenario data remain fictional demonstration fixtures."
-                  : "Charts and portfolio statistics are fixed fictional demonstration data. Enter and calculate aligned return inputs to use your own series in the performance and drawdown charts."}{" "}
+                  : "Portfolio metrics, holdings, sector exposure, correlation, performance and drawdown are calculated from the selected synthetic portfolio price histories."}{" "}
                 Scenarios are hypothetical, user-editable one-period simple-return shocks, not historical crisis reconstructions or forecasts. Scenario results are a weighted application of the specified asset shocks to the sample portfolio value. Real portfolio analysis requires dated, reviewed prices, verified weights, aligned returns, a documented benchmark and explicit currency and instrument assumptions.
               </p>
               <p>
