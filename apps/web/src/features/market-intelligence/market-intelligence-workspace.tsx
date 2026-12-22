@@ -192,7 +192,7 @@ export function MarketIntelligenceWorkspace() {
         ) : (
           <>
             <section className="market-metrics">
-              <article><span>REGISTERED SOURCES</span><strong>{sources.length}</strong></article>
+              <article><span>REGISTERED SOURCES</span><strong>{access.can_manage_market_data ? sources.length : "—"}</strong></article>
               <article><span>COVERAGE SERIES</span><strong>{coverage.length}</strong></article>
               <article><span>LIVE / LATEST QUOTES</span><strong>{quotes.length}</strong></article>
               <article><span>OBSERVATIONS LOADED</span><strong>{bars.length}</strong></article>
@@ -238,6 +238,12 @@ export function MarketIntelligenceWorkspace() {
                 </div>
               ) : null}
             </section>
+            <section className="market-card">
+              <div className="market-kicker">DATA COVERAGE</div><h2>Available series</h2>
+              {coverage.length ? <div className="market-table-wrap"><table><thead><tr><th>Series</th><th>Code</th><th>First date</th><th>Latest date</th><th>Records</th></tr></thead><tbody>
+                {coverage.map((item, index) => <tr key={`${display(item.source_code)}-${display(item.series_type)}-${index}`}><td>{display(item.series_type)}</td><td>{display(item.series_code)}</td><td>{display(item.first_trade_date)}</td><td>{display(item.last_trade_date)}</td><td>{display(item.observation_count)}</td></tr>)}
+              </tbody></table></div> : <p className="market-empty">No imported coverage is available yet. This is a data-availability status, not a market value of zero.</p>}
+            </section>
             {access.can_manage_market_data ? <>
             <section className="market-card">
               <div className="market-section-title"><div><div className="market-kicker">ADMIN · SOURCE REGISTER</div><h2>Data providers and permissions</h2></div>
@@ -245,12 +251,6 @@ export function MarketIntelligenceWorkspace() {
               {sources.length ? <div className="market-table-wrap"><table><thead><tr><th>Source</th><th>Rights status</th><th>Permitted uses</th></tr></thead><tbody>
                 {sources.map((source, index) => <tr key={`${source.source_code}-${index}`}><td><strong>{source.source_code}</strong><small>{display(source.display_name)}</small></td><td>{display(source.rights_status ?? "unassessed")}</td><td>{Array.isArray(source.permitted_uses) ? source.permitted_uses.join(", ") : "Not specified"}</td></tr>)}
               </tbody></table></div> : <p className="market-empty">No registered sources were returned for this account.</p>}
-            </section>
-            <section className="market-card">
-              <div className="market-kicker">DATA COVERAGE</div><h2>Available series</h2>
-              {coverage.length ? <div className="market-table-wrap"><table><thead><tr><th>Series</th><th>Code</th><th>First date</th><th>Latest date</th><th>Records</th></tr></thead><tbody>
-                {coverage.map((item, index) => <tr key={`${display(item.source_code)}-${display(item.series_type)}-${index}`}><td>{display(item.series_type)}</td><td>{display(item.series_code)}</td><td>{display(item.first_trade_date)}</td><td>{display(item.last_trade_date)}</td><td>{display(item.observation_count)}</td></tr>)}
-              </tbody></table></div> : <p className="market-empty">No imported coverage is available yet. This is a data-availability status, not a market value of zero.</p>}
             </section>
             <section className="market-card">
               <div className="market-kicker">INGESTION STATUS</div><h2>Scheduled and manual runs</h2>
