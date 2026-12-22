@@ -140,6 +140,31 @@ export function DashboardWorkspace() {
           </article>
         </section>
 
+        <section className="tei-dashboard-feature-ticker" aria-label="Explore TEI features">
+          <div className="tei-dashboard-feature-ticker-heading">
+            <span className="tei-dashboard-section-kicker">TEI FEATURE BELT</span>
+            <strong>Explore what you can do</strong>
+          </div>
+          <div className="tei-dashboard-feature-track">
+            <div className="tei-dashboard-feature-items">
+              {[
+                ["Market Intelligence", "/market-intelligence"],
+                ["Portfolio Risk", "/portfolio-risk"],
+                ["Buy / Hold / Sell Signals", "/recommendations"],
+                ["Equity Valuation", "/equity-valuation"],
+                ["Fixed Income", "/fixed-income"],
+                ["Equity Screener", "/equity-screener"],
+                ["Issuer Reports", "/issuer-reports"],
+                ["Learning Centre", "/academic-research"],
+              ].map(([label, href]) => (
+                <Link href={href} className="tei-dashboard-feature-pill" key={href}>
+                  <span aria-hidden="true">↗</span>{label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
         <section className="tei-dashboard-workspaces">
           <div className="tei-dashboard-section-heading"><div><span className="tei-dashboard-section-kicker">YOUR TEI WORKSPACE</span><h2>Explore the platform</h2><p>Move from market observation to analysis, portfolio work and research.</p></div><span>CONNECTED WORKSPACES</span></div>
           <div className="tei-dashboard-workspace-grid">
