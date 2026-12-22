@@ -1,6 +1,6 @@
 "use client";
 
-import { AreaSeries, LineSeries, createChart, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
+import { AreaSeries, CrosshairMode, LineSeries, LineStyle, createChart, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -88,47 +88,59 @@ export function TEILineChart({
       height,
       layout: {
         background: { color: "#ffffff" },
-        textColor: "#6f8184",
-        fontFamily: "Cascadia Code, Consolas, monospace",
-        fontSize: 10,
+        textColor: "#53666d",
+        fontFamily: "Inter, Segoe UI, sans-serif",
+        fontSize: 11,
         // The licence-required TradingView credit is shown as text in the
         // application shell and the NOTICE file instead of a logo on each chart.
         attributionLogo: false,
       },
       grid: {
-        vertLines: { color: "#eef2f0" },
-        horzLines: { color: "#eef2f0" },
+        vertLines: { color: "#f0f3f5", style: LineStyle.Solid },
+        horzLines: { color: "#e8edf0", style: LineStyle.Solid },
       },
       rightPriceScale: {
-        borderColor: "#e5ebeb",
+        borderColor: "#dfe6ea",
+        scaleMargins: { top: 0.12, bottom: 0.12 },
+        entireTextOnly: true,
       },
       timeScale: {
-        borderColor: "#e5ebeb",
+        borderColor: "#dfe6ea",
         timeVisible: false,
         secondsVisible: false,
-        rightOffset: 2,
+        rightOffset: 3,
+        barSpacing: 7,
+        minBarSpacing: 2,
       },
       crosshair: {
-        vertLine: { color: "#9db9b2", labelBackgroundColor: "#177c71" },
-        horzLine: { color: "#9db9b2", labelBackgroundColor: "#177c71" },
+        mode: CrosshairMode.Magnet,
+        vertLine: { color: "#81949c", style: LineStyle.Dashed, width: 1, labelBackgroundColor: "#243f4a" },
+        horzLine: { color: "#81949c", style: LineStyle.Dashed, width: 1, labelBackgroundColor: "#243f4a" },
       },
+      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+      handleScale: { axisPressedMouseMove: true, mouseWheel: true, pinch: true },
     });
 
     const series = chart.addSeries(AreaSeries, {
-      lineColor: "rgba(0, 0, 0, 0)",
-      lineVisible: false,
-      lineWidth: 2,
-      topColor: "rgba(23, 124, 113, 0.16)",
-      bottomColor: "rgba(23, 124, 113, 0.02)",
-      crosshairMarkerRadius: 4,
+      lineColor,
+      lineVisible: true,
+      lineWidth: 1,
+      topColor: "rgba(20, 125, 117, 0.22)",
+      bottomColor: "rgba(20, 125, 117, 0.015)",
+      crosshairMarkerRadius: 0,
       priceLineVisible: false,
-      lastValueVisible: true,
+      lastValueVisible: false,
     });
     const trendLine = chart.addSeries(LineSeries, {
       color: lineColor,
-      lineWidth: 2,
-      crosshairMarkerRadius: 4,
-      priceLineVisible: false,
+      lineWidth: 3,
+      crosshairMarkerRadius: 5,
+      crosshairMarkerBorderColor: "#ffffff",
+      crosshairMarkerBackgroundColor: lineColor,
+      priceLineVisible: true,
+      priceLineColor: lineColor,
+      priceLineWidth: 1,
+      priceLineStyle: LineStyle.Dashed,
       lastValueVisible: true,
     });
     chartRef.current = chart;
