@@ -25,7 +25,9 @@ import "./dashboard-workspace.css";
 const snapshot = buildSyntheticDashboardSnapshot();
 const number = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 0 });
 const price = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 2 });
-const money = (value: number) => `TZS ${number.format(value)}`;
+const money = (value: number) => `TZS ${Number.isInteger(value)
+  ? number.format(value)
+  : new Intl.NumberFormat("en-TZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value)}`;
 const percent = (value: number) => `${value >= 0 ? "+" : ""}${(value * 100).toFixed(2)}%`;
 const dateLabel = (value: string) => new Intl.DateTimeFormat("en-GB", {
   day: "2-digit", month: "short", year: "numeric", timeZone: "UTC",
