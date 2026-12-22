@@ -31,7 +31,6 @@ import { runStressTest } from "./api";
 import {
   CORRELATION_MATRIX,
   DEMO_PORTFOLIO,
-  DEMO_STRESS_RESULT,
   HOLDINGS,
   PERFORMANCE_SERIES,
   SCENARIO_PRESETS,
@@ -74,14 +73,6 @@ const NAVIGATION = [
   { label: "Portfolio analytics", href: "/portfolio-analytics", icon: BarChart3 },
   { label: "Money-weighted return", href: "/portfolio-returns", icon: Activity },
 ];
-
-const initialDemoResult: StressScenarioResult = {
-  ...DEMO_STRESS_RESULT,
-  assetContributions: DEMO_STRESS_RESULT.assetContributions.map((item) => ({
-    assetId: item.assetId,
-    estimatedImpactTzs: item.estimatedImpactTzs,
-  })),
-};
 
 function isScenarioKind(value: unknown): value is ScenarioKind {
   return (
@@ -613,10 +604,10 @@ export function PortfolioRiskWorkspace() {
   const [portfolioWeights, setPortfolioWeights] = useState<Record<string, string>>(
     () => Object.fromEntries(activeHoldings.map((holding) => [holding.id, String(holding.weight * 100)])),
   );
-  const [comparisonIds, setComparisonIds] = useState<string[]>([DEMO_STRESS_RESULT.scenarioId]);
+  const [comparisonIds, setComparisonIds] = useState<string[]>([SCENARIO_PRESETS[0].id]);
   const [scenarioResults, setScenarioResults] = useState<
     Record<string, StressScenarioResult>
-  >({ [initialDemoResult.scenarioId]: initialDemoResult });
+  >({});
   useEffect(() => {
     setPortfolioWeights(Object.fromEntries(activeHoldings.map((holding) => [holding.id, String(holding.weight * 100)])));
     setScenarioResults({});
@@ -863,7 +854,7 @@ export function PortfolioRiskWorkspace() {
           <div className="topbar-actions">
             <div className="environment-pill">
               <span />
-              {chartSource === "user" ? "USER CHARTS · DEMO FIXTURES" : "TEI SYNTHETIC DEMO"}
+              "TEI SYNTHETIC DEMO · NOT DSE DATA"
             </div>
             <div className="avatar" aria-label="Guest workspace">G</div>
           </div>
@@ -881,17 +872,17 @@ export function PortfolioRiskWorkspace() {
             <div className="risk-asof">
               <span>PORTFOLIO</span>
               <strong>{activePortfolio.name}</strong>
-              <small>Illustrative data · TZS</small>
+              <small>Synthetic data · TZS</small>
             </div>
           </section>
 
           <section className="risk-integrity-banner" aria-label="Sample data notice">
             <div className="risk-integrity-icon"><LockKeyhole size={17} /></div>
             <div>
-              <strong>Demonstration portfolio · no live or verified DSE data</strong>
+              <strong>Synthetic demonstration portfolio · no live DSE data</strong>
               <p>{activePortfolio.sampleNotice}</p>
             </div>
-            <span className="risk-integrity-status"><ShieldCheck size={14} /> EXAMPLE ONLY</span>
+            <span className="risk-integrity-status"><ShieldCheck size={14} /> SYNTHETIC ONLY</span>
           </section>
 
           <PortfolioRiskValidationWorkbench
@@ -1505,7 +1496,7 @@ export function PortfolioRiskWorkspace() {
               <h2 id="method-notes-title">Assumptions, provenance &amp; limitations</h2>
               <p>
                 {selectedChartDataset
-                  ? "Performance and drawdown charts compound weighted simple returns, reapplying your supplied weights each observation. The source and calendar dates are not independently verified. All other portfolio statistics, holdings and scenario data remain fictional demonstration fixtures."
+                  ? "Portfolio holdings, values, weights, exposure, performance, drawdown and correlation are calculated from the same aligned TEI_SYNTHETIC_DEMO price histories. The scenario laboratory applies your explicit shocks to these synthetic holdings."
                   : "Portfolio metrics, holdings, sector exposure, correlation, performance and drawdown are calculated from the selected synthetic portfolio price histories."}{" "}
                 Scenarios are hypothetical, user-editable one-period simple-return shocks, not historical crisis reconstructions or forecasts. Scenario results are a weighted application of the specified asset shocks to the sample portfolio value. Real portfolio analysis requires dated, reviewed prices, verified weights, aligned returns, a documented benchmark and explicit currency and instrument assumptions.
               </p>
