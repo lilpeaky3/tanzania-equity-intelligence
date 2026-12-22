@@ -14,9 +14,9 @@ export async function POST(request: NextRequest) {
     typeof body.email !== "string" ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim()) ||
     typeof body.password !== "string" ||
-    body.password.length < 12 || body.password.length > 256
+    body.password.length < 1 || body.password.length > 256
   ) {
-    return NextResponse.json({ detail: "Use a valid email and a password between 12 and 256 characters." }, { status: 400 });
+    return NextResponse.json({ detail: "Use a valid email and a password between 1 and 256 characters." }, { status: 400 });
   }
 
   try {
