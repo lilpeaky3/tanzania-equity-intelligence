@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import {
   marketApi,
   type IngestionRun,
+  type MarketAccess,
   type MarketBar,
   type MarketCoverage,
   type MarketImportResult,
@@ -31,7 +32,9 @@ function display(value: unknown) {
 
 export function MarketIntelligenceWorkspace() {
   const [user, setUser] = useState<MarketUser | null>(null);
+  const [access, setAccess] = useState<MarketAccess | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
+  const [accessLoading, setAccessLoading] = useState(false);
   const [sources, setSources] = useState<MarketSource[]>([]);
   const [coverage, setCoverage] = useState<MarketCoverage[]>([]);
   const [overview, setOverview] = useState<MarketOverview | null>(null);
@@ -84,10 +87,20 @@ export function MarketIntelligenceWorkspace() {
         const payload = await response.json() as { user?: MarketUser | null };
         return payload.user ?? null;
       })
-      .then(nextUser => {
-        if (active) {
-          setUser(nextUser);
-          if (nextUser) void refresh().catch(cause => setError(cause instanceof Error ? cause.message : "Could not load market data."));
+      .then(async nextUser => {
+        if (!active) return;
+        setUser(nextUser);
+        if (!nextUser) return;
+        setAccessLoading(true);
+        try {
+          const capabilities = await marketApi.access();
+          if (!active) return;
+          setAccess(capabilities);
+          if (capabilities.can_read_market_data) await refresh();
+        } catch (cause) {
+          if (active) setError(cause instanceof Error ? cause.message : "Could not verify your market-data permissions.");
+        } finally {
+          if (active) setAccessLoading(false);
         }
       })
       .catch(cause => { if (active) setError(cause instanceof Error ? cause.message : "Could not verify your session."); })
@@ -129,6 +142,7 @@ export function MarketIntelligenceWorkspace() {
       const response = await fetch("/api/research-auth/logout", { method: "POST" });
       if (!response.ok) throw new Error("Could not sign out. Try again.");
       setUser(null);
+      setAccess(null);
       setSources([]);
       setCoverage([]);
       setBars([]);
@@ -162,11 +176,18 @@ export function MarketIntelligenceWorkspace() {
         </section>
         {error ? <p className="market-error" role="alert">{error}</p> : null}
         {notice ? <p className="market-notice" role="status">{notice}</p> : null}
-        {authLoading ? <p className="market-empty" role="status">Checking your TEI sign-in session…</p> : !user ? (
+        {authLoading || (user && accessLoading) ? <p className="market-empty" role="status">Checking your TEI sign-in and market-data permissions…</p> : !user ? (
           <section className="market-card market-signin">
             <div className="market-kicker">SECURE ACCESS</div><h2>Sign in to view market data</h2>
             <p>Use your TEI account. Access requires an assigned market-data reader, analyst, validator, reviewer or data-admin role.</p>
             <Link className="market-signin-link" href="/login">Continue to TEI sign in</Link>
+          </section>
+        ) : !access?.can_read_market_data ? (
+          <section className="market-card market-signin">
+            <div className="market-kicker">MARKET-DATA ACCESS</div>
+            <h2>Market-data access is not assigned</h2>
+            <p>Your TEI account is signed in, but it does not have an active market-data reader, analyst, validator, reviewer or data-admin role. Contact a TEI administrator if you need access.</p>
+            <Link className="market-signin-link" href="/">Return to workspace overview</Link>
           </section>
         ) : (
           <>
@@ -217,8 +238,9 @@ export function MarketIntelligenceWorkspace() {
                 </div>
               ) : null}
             </section>
+            {access.can_manage_market_data ? <>
             <section className="market-card">
-              <div className="market-section-title"><div><div className="market-kicker">SOURCE REGISTER</div><h2>Data providers and permissions</h2></div>
+              <div className="market-section-title"><div><div className="market-kicker">ADMIN · SOURCE REGISTER</div><h2>Data providers and permissions</h2></div>
                 <button className="market-quiet" onClick={() => { setBusy(true); refresh().then(() => setNotice("Source register refreshed.")).catch(cause => setError(cause instanceof Error ? cause.message : "Refresh failed.")).finally(() => setBusy(false)); }} disabled={busy}>Refresh</button></div>
               {sources.length ? <div className="market-table-wrap"><table><thead><tr><th>Source</th><th>Rights status</th><th>Permitted uses</th></tr></thead><tbody>
                 {sources.map((source, index) => <tr key={`${source.source_code}-${index}`}><td><strong>{source.source_code}</strong><small>{display(source.display_name)}</small></td><td>{display(source.rights_status ?? "unassessed")}</td><td>{Array.isArray(source.permitted_uses) ? source.permitted_uses.join(", ") : "Not specified"}</td></tr>)}
@@ -268,6 +290,7 @@ export function MarketIntelligenceWorkspace() {
                 </tbody></table></div> : <p className="market-empty">No rows were quarantined.</p>}
               </div> : null}
             </section>
+            </> : null}
             <section className="market-card">
               <div className="market-kicker">CONNECTED MARKET-DATA WORKFLOW</div><h2>Daily price history</h2><p>Start with SYNTH01 and the populated sample period to query the 10,000 observations stored in TEI. Results are read from the same permitted-analytics API used by the platform, not generated in this page.</p>
               <form className="market-query" onSubmit={loadBars}>
