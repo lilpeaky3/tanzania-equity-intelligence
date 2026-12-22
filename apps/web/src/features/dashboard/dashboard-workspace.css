@@ -80,3 +80,13 @@
 @media(max-width:820px){.tei-dashboard-content{padding:20px 18px}.tei-dashboard-hero-mark{width:140px}.tei-dashboard-workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tei-dashboard-data-ribbon a{margin-left:0}}
 @media(max-width:560px){.tei-dashboard-content{padding:14px 12px}.tei-dashboard-hero{padding:20px 17px}.tei-dashboard-hero-mark{display:none}.tei-dashboard-hero h1{font-size:32px}.tei-dashboard-metrics{grid-template-columns:1fr 1fr;gap:8px}.tei-dashboard-metric{align-items:flex-start;flex-direction:column;gap:8px;padding:11px;min-height:128px}.tei-dashboard-metric strong{font-size:19px}.tei-dashboard-market-grid{grid-template-columns:minmax(0,1fr)}.tei-dashboard-panel{padding:13px}.tei-dashboard-workspace-grid{grid-template-columns:1fr}.tei-dashboard-section-heading{align-items:flex-start;flex-direction:column}.tei-dashboard-integrity{align-items:flex-start;flex-direction:column}.tei-dashboard-integrity>a{margin-left:29px}.tei-dashboard-footer{align-items:flex-start;flex-direction:column}.tei-dashboard-data-ribbon{align-items:flex-start}.tei-dashboard-data-ribbon>i{display:none}.tei-dashboard-movers-labels,.tei-dashboard-mover{grid-template-columns:minmax(65px,1fr) minmax(70px,1fr) minmax(78px,.9fr);gap:5px}}
 @media(prefers-reduced-motion:reduce){.tei-dashboard-workspace-card{transition:none}.tei-dashboard-workspace-card:hover{transform:none}}
+
+.tei-dashboard-feature-ticker { display:grid; grid-template-columns:190px minmax(0,1fr); align-items:center; gap:16px; margin:0 0 22px; padding:13px 15px; overflow:hidden; border:1px solid #dce9e4; border-radius:9px; background:linear-gradient(100deg,#eaf4ef,#fff 70%); }
+.tei-dashboard-feature-ticker-heading { display:flex; flex-direction:column; gap:5px; }
+.tei-dashboard-feature-ticker-heading strong { color:#29434b; font-size:12px; }
+.tei-dashboard-feature-track { min-width:0; overflow-x:auto; scrollbar-width:thin; }
+.tei-dashboard-feature-items { display:flex; align-items:center; gap:9px; width:max-content; }
+.tei-dashboard-feature-pill { display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:0 12px; border:1px solid #d9e8e1; border-radius:999px; background:#fff; color:#286b59; font-size:11px; font-weight:650; white-space:nowrap; transition:background .15s ease,border-color .15s ease; }
+.tei-dashboard-feature-pill:hover { border-color:#9fc8b7; background:#f3faf6; }
+.tei-dashboard-feature-pill > span { color:#b58b43; font-size:13px; }
+@media(max-width:560px){.tei-dashboard-feature-ticker{grid-template-columns:1fr;gap:10px;margin-bottom:18px;padding:12px}.tei-dashboard-feature-track{margin-inline:-2px}}
