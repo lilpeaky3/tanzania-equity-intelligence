@@ -319,7 +319,7 @@ function SyntheticMarketTicker() {
   useEffect(() => {
     const timer = window.setInterval(() => {
       setStep((current) => (current + 1) % 250);
-    }, 2400);
+    }, 4000);
     return () => window.clearInterval(timer);
   }, []);
 
