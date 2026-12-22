@@ -121,3 +121,12 @@
 .tei-dashboard-hero-mark { color:#fff; }
 .tei-dashboard-hero-mark small { color:rgba(255,255,255,.76); }
 @media(max-width:700px){.tei-dashboard-hero{background-position:center,58% center;padding:23px 20px}.tei-dashboard-hero-mark{display:none}}
+
+/* Two independent, sequential vertical sample-mover tickers */
+.tei-dashboard-movers-viewport { height:170px; overflow:hidden; position:relative; }
+.tei-dashboard-movers-belt { display:flex; flex-direction:column; width:100%; animation:tei-movers-scroll 18s linear infinite; will-change:transform; }
+.tei-dashboard-movers-viewport:hover .tei-dashboard-movers-belt { animation-play-state:paused; }
+.tei-dashboard-movers-belt .tei-dashboard-movers-list { flex:0 0 auto; }
+.tei-dashboard-movers-divider { padding:10px 8px 6px; color:#879691; font:9px var(--mono); letter-spacing:.06em; }
+@keyframes tei-movers-scroll { from { transform:translateY(0); } to { transform:translateY(-50%); } }
+@media(prefers-reduced-motion:reduce){.tei-dashboard-movers-belt{animation:none}}
