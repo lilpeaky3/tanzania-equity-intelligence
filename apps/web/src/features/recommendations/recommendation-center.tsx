@@ -10,7 +10,7 @@ import {
   issuerReportApi,
   type IssuerReportRecord,
 } from "@/features/issuer-reports/issuer-report-api";
-import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE } from "@/features/market-data-sandbox/synthetic-market-constants";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
 import { consumeRecommendationHandoff } from "./recommendation-handoff";
 import {
   clearEvidence,
@@ -157,7 +157,15 @@ export function RecommendationCenter() {
         }
         if (active) {
           const choices = [...latestByIssuer.values()].sort((a, b) => a.issuer_code.localeCompare(b.issuer_code));
-          if (simulationCode && !choices.some(report => report.issuer_code === simulationCode)) {
+          if (demoInstrument) {
+            // In demo mode expose the complete synthetic DSE-style watchlist, not only
+            // the instrument that opened this page. Each selection gets its own evidence package.
+            for (const ticker of SANDBOX_TICKERS) {
+              if (!choices.some(report => report.issuer_code === ticker)) {
+                choices.push(syntheticSubjectReport(ticker, SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE));
+              }
+            }
+          } else if (simulationCode && !choices.some(report => report.issuer_code === simulationCode)) {
             choices.push(syntheticSubjectReport(simulationCode, SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE));
           }
           setReports(choices);
@@ -193,12 +201,32 @@ export function RecommendationCenter() {
     }
   }
 
-  function changeIssuer(reportId: string) {
+  async function changeIssuer(reportId: string) {
     const target = reports.find(report => report.id === reportId);
     setSelectedReportId(reportId);
     if (!target) return;
     const boundTo = draftIssuerCode(draft);
-    if (boundTo && boundTo !== target.issuer_code && hasEvidence(draft)) {
+    const changingSubject = Boolean(boundTo && boundTo !== target.issuer_code && hasEvidence(draft));
+    if (isSyntheticInstrumentCode(target.issuer_code) && syntheticDemo) {
+      setBusy(true);
+      setError("");
+      setSubmitProblems([]);
+      try {
+        const { buildSyntheticRecommendationHandoff } = await import("@/features/market-data-sandbox/synthetic-recommendation");
+        const handoff = await buildSyntheticRecommendationHandoff(target.issuer_code);
+        const cleared = clearEvidence(draft);
+        const next = draftFromHandoff(cleared, handoff);
+        setDraft(next);
+        setNotice(`Loaded a fresh synthetic DSE-style evidence package for ${target.issuer_code}. Previous issuer inputs were not reused.`);
+        window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(next));
+      } catch (cause) {
+        setError(cause instanceof Error ? cause.message : `Could not load the simulation package for ${target.issuer_code}.`);
+      } finally {
+        setBusy(false);
+      }
+      return;
+    }
+    if (changingSubject) {
       const cleared = clearEvidence(draft);
       setDraft(cleared);
       setNotice(`Inputs prepared for ${boundTo} were cleared so they cannot be used for ${target.issuer_code}.`);
