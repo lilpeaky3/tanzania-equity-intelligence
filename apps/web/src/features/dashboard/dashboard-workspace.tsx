@@ -162,6 +162,22 @@ export function DashboardWorkspace() {
                 </Link>
               ))}
             </div>
+            <div className="tei-dashboard-feature-items" aria-hidden="true">
+              {[
+                ["Market Intelligence", "/market-intelligence"],
+                ["Portfolio Risk", "/portfolio-risk"],
+                ["Buy / Hold / Sell Signals", "/recommendations"],
+                ["Equity Valuation", "/equity-valuation"],
+                ["Fixed Income", "/fixed-income"],
+                ["Equity Screener", "/equity-screener"],
+                ["Issuer Reports", "/issuer-reports"],
+                ["Learning Centre", "/academic-research"],
+              ].map(([label, href]) => (
+                <span className="tei-dashboard-feature-pill" key={href}>
+                  <span aria-hidden="true">↗</span>{label}
+                </span>
+              ))}
+            </div>
           </div>
         </section>
 
