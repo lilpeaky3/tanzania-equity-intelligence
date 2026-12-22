@@ -28,6 +28,7 @@ export interface MarketBar {
   turnover?: string | number | null;
   [key: string]: unknown;
 }
+export interface MarketAccess { roles: string[]; can_read_market_data: boolean; can_manage_market_data: boolean }
 export interface MarketUser { id: string; email?: string | null }
 export type MarketSeriesType =
   | "equity_daily_bar"
@@ -115,6 +116,7 @@ async function marketPost<T>(path: string, body: BodyInit, contentType: string):
   return response.json() as Promise<T>;
 }
 export const marketApi = {
+  access: () => marketGet<MarketAccess>("/access"),
   sources: () => marketGet<{ sources: MarketSource[] }>("/sources"),
   coverage: () => marketGet<{ coverage: MarketCoverage[]; analytics_rule: string }>("/coverage"),
   overview: () => marketGet<MarketOverview>("/overview"),
