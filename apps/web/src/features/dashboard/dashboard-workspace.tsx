@@ -66,10 +66,9 @@ export function DashboardWorkspace() {
 
         <section className="tei-dashboard-data-ribbon" aria-label="Data status">
           <span className="tei-dashboard-live-dot" />
-          <strong>SIMULATED MARKET SNAPSHOT</strong>
-          <span>{snapshot.instrumentCount} sample instruments</span>
-          <i />
-          <span>{snapshot.tradingDays} weekday observations</span>
+          <strong className="tei-dashboard-synthetic-label">SYNTHETIC DATA · NOT LIVE DSE</strong>
+          <span>{snapshot.instrumentCount} generated instruments</span>
+          <span>{snapshot.tradingDays} simulated trading days</span>
           <i />
           <span>{dateLabel(snapshot.firstDate)} – {dateLabel(snapshot.lastDate)}</span>
           <Link href="/market-data-sandbox">View methodology <ArrowUpRight size={13} /></Link>
@@ -146,6 +145,7 @@ export function DashboardWorkspace() {
             <strong>Explore what you can do</strong>
           </div>
           <div className="tei-dashboard-feature-track">
+            <div className="tei-dashboard-feature-belt">
             <div className="tei-dashboard-feature-items">
               {[
                 ["Market Intelligence", "/market-intelligence"],
@@ -177,6 +177,7 @@ export function DashboardWorkspace() {
                   <span aria-hidden="true">↗</span>{label}
                 </span>
               ))}
+            </div>
             </div>
           </div>
         </section>
