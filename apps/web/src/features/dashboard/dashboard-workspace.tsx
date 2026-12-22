@@ -17,7 +17,7 @@ import {
   Wallet,
 } from "lucide-react";
 
-import { TEILineChart } from "@/components/tei-line-chart";
+import { DashboardMarketTrend } from "./dashboard-market-trend";
 import { buildSyntheticDashboardSnapshot } from "./synthetic-dashboard-data";
 
 import "./dashboard-workspace.css";
@@ -94,23 +94,13 @@ export function DashboardWorkspace() {
         </section>
 
         <section className="tei-dashboard-market-grid">
-          <article className="tei-dashboard-panel tei-dashboard-chart-panel">
-            <div className="tei-dashboard-panel-heading">
-              <div><span className="tei-dashboard-section-kicker">MARKET PERFORMANCE</span><h2>Sample market trend</h2><p>Equal-weighted index, rebased to 100 at the start of the sample period.</p></div>
-              <span className="tei-dashboard-period">250D · DAILY</span>
-            </div>
-            <div className="tei-dashboard-chart">
-              <TEILineChart
-                ariaLabel="Equal-weighted synthetic sample market index over 250 trading days"
-                data={snapshot.chart}
-                height={270}
-                lineColor="#147d75"
-                valueFormatter={(value) => price.format(value)}
-              />
-            </div>
-            <div className="tei-dashboard-chart-foot"><span>Sample start <strong>{dateLabel(snapshot.firstDate)}</strong></span><span>Latest observation <strong>{dateLabel(snapshot.lastDate)}</strong></span></div>
-          </article>
-
+          <DashboardMarketTrend
+            marketData={snapshot.chart}
+            firstDate={snapshot.firstDate}
+            lastDate={snapshot.lastDate}
+            dateLabel={dateLabel}
+            priceFormatter={(value) => price.format(value)}
+          />
           <article className="tei-dashboard-panel tei-dashboard-movers-panel">
             <div className="tei-dashboard-panel-heading">
               <div><span className="tei-dashboard-section-kicker">SESSION ACTIVITY</span><h2>Sample movers</h2><p>Top and bottom simulated movers · scrolling sample session.</p></div>
