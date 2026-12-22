@@ -54,18 +54,20 @@ export function composeSyntheticHandoff(
   const fundamentals = syntheticFundamentals(ticker);
   const market = marketTrendRecommendationHandoff(ticker, syntheticBars(ticker));
   const sessions = syntheticSessions(ticker);
+  // Liquidity is calculated now, but its evidence date is the final synthetic
+  // trading session—not the wall-clock calculation time. Using the session date
+  // keeps it at or before the recommendation as-of date.
+  const series = seriesFor(ticker);
+  const observedAt = new Date(`${series[series.length - 1].tradeDate}T23:59:59.000Z`).toISOString();
   const liquidityHandoff = liquidityRecommendationHandoff(
     liquidity.result,
     sessions,
-    liquidity.calculatedAt,
+    observedAt,
     ticker,
     false,
     `sources ${SANDBOX_SOURCE_CODE}`,
   );
   if (!fundamentals || !market || !liquidityHandoff) return null;
-
-  const series = seriesFor(ticker);
-  const observedAt = new Date(`${series[series.length - 1].tradeDate}T23:59:59.000Z`).toISOString();
   return {
     ...market,
     ...liquidityHandoff,
