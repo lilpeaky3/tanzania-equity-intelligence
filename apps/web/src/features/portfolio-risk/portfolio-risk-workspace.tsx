@@ -30,7 +30,7 @@ import { SerialNumberedInputTable } from "../../components/spreadsheet-import-co
 import { runStressTest } from "./api";
 import {
   CORRELATION_MATRIX,
-  activePortfolio,
+  DEMO_PORTFOLIO,
   DEMO_STRESS_RESULT,
   HOLDINGS,
   PERFORMANCE_SERIES,
@@ -344,17 +344,19 @@ function PerformanceChart({
   range,
   onRangeChange,
   series,
+  fallbackSeries,
 }: {
   range: (typeof RANGE_OPTIONS)[number];
   onRangeChange: (range: (typeof RANGE_OPTIONS)[number]) => void;
   series: ReturnType<typeof observationSeries> | null;
+  fallbackSeries: Array<{ date: string; value: number; drawdown: number }>;
 }) {
   const actualPoints = series
     ? series.slice(
         -observationRangeLength(range, series.length - 1) - 1,
       )
     : null;
-  const samplePoints = actualPoints ? null : activePerformanceSeries.slice(-RANGE_LENGTH[range]);
+  const samplePoints = actualPoints ? null : fallbackSeries.slice(-RANGE_LENGTH[range]);
   const chartData = actualPoints
     ? []
     : (samplePoints ?? []).map((point) => ({
@@ -405,9 +407,11 @@ function PerformanceChart({
 function DrawdownChart({
   range,
   series,
+  fallbackSeries,
 }: {
   range: (typeof RANGE_OPTIONS)[number];
   series: ReturnType<typeof observationSeries> | null;
+  fallbackSeries: Array<{ date: string; value: number; drawdown: number }>;
 }) {
   const actualPoints = series
     ? series.slice(
@@ -424,7 +428,7 @@ function DrawdownChart({
       </figure>
     );
   }
-  const points = activePerformanceSeries.slice(-RANGE_LENGTH[range]);
+  const points = fallbackSeries.slice(-RANGE_LENGTH[range]);
   const values = points.map((point) => point.drawdown);
   const coordinates = chartCoordinates(values, 760, 150, -10, 0);
   const path = coordinates
@@ -534,7 +538,7 @@ export function PortfolioRiskWorkspace() {
     () => buildPortfolioAnalytics(syntheticHoldingsInput, 1800, 0.05),
     [syntheticHoldingsInput],
   );
-  const activeHoldings = useMemo(() => syntheticAnalytics?.holdings.map((holding, index) => ({
+  const activeHoldings = useMemo(() => syntheticAnalytics?.holdings.map((holding) => ({
     id: holding.ticker,
     name: holding.ticker,
     symbol: holding.ticker,
@@ -548,7 +552,7 @@ export function PortfolioRiskWorkspace() {
       : 0,
   })) ?? [...HOLDINGS], [syntheticAnalytics]);
   const activePortfolio = useMemo(() => {
-    if (!syntheticAnalytics) return activePortfolio;
+    if (!syntheticAnalytics) return DEMO_PORTFOLIO;
     const marketValueTzs = syntheticAnalytics.holdings.reduce((sum, item) => sum + item.marketValue, 0);
     const averagePairwiseCorrelation = syntheticAnalytics.correlations.reduce((sum, row, rowIndex) =>
       sum + row.reduce((inner, value, columnIndex) => inner + (columnIndex > rowIndex ? value : 0), 0), 0) /
@@ -609,14 +613,14 @@ export function PortfolioRiskWorkspace() {
   const [portfolioWeights, setPortfolioWeights] = useState<Record<string, string>>(
     () => Object.fromEntries(activeHoldings.map((holding) => [holding.id, String(holding.weight * 100)])),
   );
-  useEffect(() => {
-    setPortfolioWeights(Object.fromEntries(activeHoldings.map((holding) => [holding.id, String(holding.weight * 100)])));
-    setScenarioResults({});
-  }, [activeHoldings]);
   const [comparisonIds, setComparisonIds] = useState<string[]>([DEMO_STRESS_RESULT.scenarioId]);
   const [scenarioResults, setScenarioResults] = useState<
     Record<string, StressScenarioResult>
   >({ [initialDemoResult.scenarioId]: initialDemoResult });
+  useEffect(() => {
+    setPortfolioWeights(Object.fromEntries(activeHoldings.map((holding) => [holding.id, String(holding.weight * 100)])));
+    setScenarioResults({});
+  }, [activeHoldings]);
   const [isRunning, setIsRunning] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
   const [storageMessage, setStorageMessage] = useState<string | null>(null);
@@ -1104,7 +1108,7 @@ export function PortfolioRiskWorkspace() {
                     </tr>
                   </thead>
                   <tbody>
-                    {HOLDINGS.map((holding, rowIndex) => (
+                    {activeHoldings.map((holding, rowIndex) => (
                       <tr key={holding.id}>
                         <th scope="row">{holding.symbol.split(" ")[0]}</th>
                         {activeCorrelationMatrix[rowIndex].map((correlation, columnIndex) => (
@@ -1173,6 +1177,7 @@ export function PortfolioRiskWorkspace() {
                 </div>
                 <PerformanceChart
                   series={selectedChartSeries}
+                  fallbackSeries={activePerformanceSeries}
                   range={range}
                   onRangeChange={setRange}
                 />
@@ -1186,7 +1191,7 @@ export function PortfolioRiskWorkspace() {
                   </div>
                   <ArrowDownRight size={17} />
                 </div>
-                <DrawdownChart series={selectedChartSeries} range={range} />
+                <DrawdownChart series={selectedChartSeries} fallbackSeries={activePerformanceSeries} range={range} />
                 <div className="risk-peak-summary">
                   <div><span>Maximum drawdown</span><strong>{selectedDrawdownSummary.maximumDrawdown}</strong></div>
                   <div><span>Peak</span><strong>{selectedDrawdownSummary.peak}</strong></div>
