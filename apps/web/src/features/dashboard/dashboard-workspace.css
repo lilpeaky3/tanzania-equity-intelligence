@@ -130,3 +130,13 @@
 .tei-dashboard-movers-divider { padding:10px 8px 6px; color:#879691; font:9px var(--mono); letter-spacing:.06em; }
 @keyframes tei-movers-scroll { from { transform:translateY(0); } to { transform:translateY(-50%); } }
 @media(prefers-reduced-motion:reduce){.tei-dashboard-movers-belt{animation:none}}
+
+/* Selectable dashboard Market Trend controls */
+.tei-dashboard-trend-heading { align-items:flex-start; }
+.tei-dashboard-trend-controls { display:grid; grid-template-columns:auto minmax(130px,170px); align-items:center; gap:6px 9px; flex:0 0 auto; }
+.tei-dashboard-trend-controls label { color:#75878b; font-size:10px; font-weight:650; }
+.tei-dashboard-trend-controls select { min-width:0; min-height:31px; padding:5px 27px 5px 9px; border:1px solid #dce5e9; border-radius:6px; background:#fff; color:#294650; font:600 11px var(--mono); }
+.tei-dashboard-trend-controls select:focus-visible { outline:2px solid #16866e; outline-offset:2px; }
+.tei-dashboard-trend-controls select:disabled { color:#7a8b8e; background:#f4f7f6; cursor:not-allowed; }
+.tei-dashboard-trend-source { margin:8px 0 0; color:#927342; font:9px var(--mono); letter-spacing:.05em; }
+@media(max-width:700px){.tei-dashboard-trend-heading{flex-direction:column}.tei-dashboard-trend-controls{width:100%;grid-template-columns:82px minmax(0,1fr)}}
