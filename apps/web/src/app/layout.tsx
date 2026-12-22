@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   },
   description:
     "An evidence-first academic financial intelligence platform for Tanzania's capital markets.",
+  icons: { icon: "/icon.svg", shortcut: "/icon.svg", apple: "/icon.svg" },
 };
 
 export default function RootLayout({
