@@ -71,7 +71,7 @@
 .market-ticker-heading>span{display:flex;align-items:center;gap:7px;font-size:12px;letter-spacing:.1em;color:#9eb8b6}
 .market-ticker-heading i{width:7px;height:7px;border-radius:50%;background:#e8b65c;display:inline-block}
 .market-ticker-window{overflow:hidden;position:relative}
-.market-ticker-track{display:flex;width:max-content;animation:market-ticker-scroll 85s linear infinite;will-change:transform}
+.market-ticker-track{display:flex;width:max-content;animation:market-ticker-scroll 150s linear infinite;will-change:transform}
 .market-ticker-window:hover .market-ticker-track{animation-play-state:paused}
 .market-ticker-item{display:flex;align-items:center;gap:12px;min-width:185px;padding:13px 18px;border-right:1px solid rgba(255,255,255,.1);font-variant-numeric:tabular-nums}
 .market-ticker-item>strong{font-size:12px;letter-spacing:.04em;color:#eaf2ef}
