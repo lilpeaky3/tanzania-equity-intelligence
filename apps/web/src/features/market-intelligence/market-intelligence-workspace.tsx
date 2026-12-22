@@ -185,8 +185,10 @@ export function MarketIntelligenceWorkspace() {
         ) : !access?.can_read_market_data ? (
           <section className="market-card market-signin">
             <div className="market-kicker">MARKET-DATA ACCESS</div>
-            <h2>Market-data access is not assigned</h2>
-            <p>Your TEI account is signed in, but it does not have an active market-data reader, analyst, validator, reviewer or data-admin role. Contact a TEI administrator if you need access.</p>
+            <h2>{access ? "Market-data access is not assigned" : "Market-data permissions could not be verified"}</h2>
+            <p>{access
+              ? "Your TEI account is signed in, but it does not have an active market-data reader, analyst, validator, reviewer or data-admin role. Contact a TEI administrator if you need access."
+              : "TEI could not confirm your market-data permissions because the access service is unavailable. Reload the page and try again."}</p>
             <Link className="market-signin-link" href="/">Return to workspace overview</Link>
           </section>
         ) : (
