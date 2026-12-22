@@ -140,3 +140,28 @@
 .tei-dashboard-trend-controls select:disabled { color:#7a8b8e; background:#f4f7f6; cursor:not-allowed; }
 .tei-dashboard-trend-source { margin:8px 0 0; color:#927342; font:9px var(--mono); letter-spacing:.05em; }
 @media(max-width:700px){.tei-dashboard-trend-heading{flex-direction:column}.tei-dashboard-trend-controls{width:100%;grid-template-columns:82px minmax(0,1fr)}}
+
+/* Improve visibility of the top-mover section labels and full turnover value */
+.tei-dashboard-movers-divider {
+  display:block;
+  margin-top:5px;
+  padding:9px 10px 7px;
+  border-left:3px solid #23845e;
+  border-radius:3px;
+  background:#edf5f1;
+  color:#365b50;
+  font:700 10px/1.35 var(--mono);
+  letter-spacing:.075em;
+}
+.tei-dashboard-turnover-metric strong {
+  overflow:visible;
+  text-overflow:clip;
+  white-space:nowrap;
+  font-size:clamp(11px,1.25vw,18px);
+  letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:560px) {
+  .tei-dashboard-turnover-metric strong { font-size:11px; letter-spacing:-.055em; }
+  .tei-dashboard-movers-divider { font-size:9.5px; }
+}
