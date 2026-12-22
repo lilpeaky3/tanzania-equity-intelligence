@@ -190,7 +190,7 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
         <div className="tei-sidebar-footer">
           <div><ShieldCheck size={17} /><span><strong>Evidence first</strong><small>Traceable research data</small></span></div>
           <footer><span>TEI FOUNDATION</span><span>v0.1.0 · DEVELOPMENT</span></footer>
-          <a className="tei-chart-credit" href="https://www.tradingview.com/" rel="noopener noreferrer" target="_blank">Charts: TradingView Lightweight Charts™</a>
+          
         </div>
       </aside>
 
