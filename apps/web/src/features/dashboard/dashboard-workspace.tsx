@@ -51,7 +51,7 @@ export function DashboardWorkspace() {
           <div className="tei-dashboard-hero-copy">
             <span className="tei-dashboard-eyebrow"><i /> TANZANIA CAPITAL MARKETS · INTELLIGENCE WORKSPACE</span>
             <h1>Tanzania Equity <em>Intelligence</em></h1>
-            <p>One clear view of market activity, portfolio context and financial research — built around evidence, not guesswork.</p>
+            <p>Follow the market, see how your portfolio is doing, and take a closer look at the companies behind the numbers.</p>
             <div className="tei-dashboard-hero-actions">
               <Link href="/market-intelligence" className="tei-dashboard-primary">Explore market intelligence <ArrowRight size={16} /></Link>
               <Link href="/market-data-sandbox" className="tei-dashboard-secondary">Open data sandbox <ArrowUpRight size={15} /></Link>
