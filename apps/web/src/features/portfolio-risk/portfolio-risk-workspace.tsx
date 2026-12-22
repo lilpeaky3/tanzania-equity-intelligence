@@ -533,7 +533,7 @@ export function PortfolioRiskWorkspace() {
     () => holdingsFromTransactions(syntheticTransactions, syntheticPortfolioName),
     [syntheticTransactions, syntheticPortfolioName],
   );
-  const syntheticHoldingsInput = savedSyntheticHoldings.length >= 2 ? savedSyntheticHoldings : makeEqualWeightSample();
+  const syntheticHoldingsInput = useMemo(() => savedSyntheticHoldings.length >= 2 ? savedSyntheticHoldings : makeEqualWeightSample(), [savedSyntheticHoldings]);
   const syntheticAnalytics = useMemo(
     () => buildPortfolioAnalytics(syntheticHoldingsInput, 1800, 0.05),
     [syntheticHoldingsInput],
@@ -564,8 +564,8 @@ export function PortfolioRiskWorkspace() {
       ...DEMO_PORTFOLIO,
       name: savedSyntheticHoldings.length >= 2 ? `Saved synthetic portfolio · ${syntheticPortfolioName}` : "Synthetic sample portfolio",
       marketValueTzs,
-      investedCapitalTzs: marketValueTzs / Math.max(0.000001, 1 + syntheticAnalytics.annualReturn),
-      totalReturnPercent: syntheticAnalytics.annualReturn * 100,
+      investedCapitalTzs: marketValueTzs / Math.max(0.000001, (syntheticAnalytics.indexedPerformance.at(-1)?.value ?? 100) / 100),
+      totalReturnPercent: (syntheticAnalytics.indexedPerformance.at(-1)?.value ?? 100) - 100,
       dailyReturnPercent: (syntheticAnalytics.portfolioReturns.at(-1) ?? 0) * 100,
       annualisedVolatilityPercent: syntheticAnalytics.volatility * 100,
       maximumDrawdownPercent: syntheticAnalytics.maxDrawdown * 100,
@@ -914,12 +914,12 @@ export function PortfolioRiskWorkspace() {
               <div>
                 <span className="risk-overline">EXAMPLE PORTFOLIO VALUE</span>
                 <strong>{formatCurrency(activePortfolio.marketValueTzs)}</strong>
-                <span className="risk-value-sub">Starting example capital {formatCurrency(activePortfolio.investedCapitalTzs)}</span>
+                <span className="risk-value-sub">Starting synthetic capital {formatCurrency(activePortfolio.investedCapitalTzs)}</span>
               </div>
               <div className="risk-value-return">
                 <span>Total return</span>
                 <strong><ArrowUpRight size={17} /> {formatPercent(activePortfolio.totalReturnPercent)}</strong>
-                <small>Fictional example period</small>
+                <small>Synthetic observation period</small>
               </div>
               <div className="risk-value-composition">
                 <div className="risk-overline">CAPITAL ALLOCATION</div>
@@ -953,14 +953,14 @@ export function PortfolioRiskWorkspace() {
               />
               <MetricCard
                 description="One-period portfolio return from the fictional latest sample observation."
-                detail="Illustrative daily move"
+                detail="Latest synthetic daily move"
                 label="Daily return"
                 tone="positive"
                 value={formatPercent(activePortfolio.dailyReturnPercent, 2)}
               />
               <MetricCard
                 description="Annualised dispersion of sample returns. The annualisation frequency and observation schedule must be verified for real data."
-                detail="Sample annualisation"
+                detail="Annualised synthetic observations"
                 label="Annualised volatility"
                 value={formatPercent(activePortfolio.annualisedVolatilityPercent)}
               />
@@ -1048,8 +1048,8 @@ export function PortfolioRiskWorkspace() {
             <article className="risk-panel risk-holdings-panel">
               <div className="risk-panel-heading">
                 <div>
-                  <h3>Instrument concentration &amp; risk contribution</h3>
-                  <p>Synthetic holdings and calculated weight-based risk contribution estimates.</p>
+                  <h3>Instrument concentration &amp; weight contribution</h3>
+                  <p>Synthetic holdings and portfolio-weight contribution proxy; not marginal volatility attribution.</p>
                 </div>
                 <BarChart3 size={17} />
               </div>
@@ -1062,7 +1062,7 @@ export function PortfolioRiskWorkspace() {
                       <th scope="col">Sector / class</th>
                       <th scope="col">Weight</th>
                       <th scope="col">Market value</th>
-                      <th scope="col">Risk contribution</th>
+                      <th scope="col">Weight contribution proxy</th>
                     </tr>
                   </thead>
                   <tbody>
