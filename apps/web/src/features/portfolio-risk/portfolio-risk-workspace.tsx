@@ -912,7 +912,7 @@ export function PortfolioRiskWorkspace() {
 
             <div className="risk-value-card">
               <div>
-                <span className="risk-overline">EXAMPLE PORTFOLIO VALUE</span>
+                <span className="risk-overline">SYNTHETIC PORTFOLIO VALUE</span>
                 <strong>{formatCurrency(activePortfolio.marketValueTzs)}</strong>
                 <span className="risk-value-sub">Starting synthetic capital {formatCurrency(activePortfolio.investedCapitalTzs)}</span>
               </div>
@@ -924,42 +924,39 @@ export function PortfolioRiskWorkspace() {
               <div className="risk-value-composition">
                 <div className="risk-overline">CAPITAL ALLOCATION</div>
                 <div
-                  aria-label="Fictional portfolio composition: 73 percent equity, 17 percent fixed income, and 10 percent cash"
+                  aria-label="Synthetic portfolio allocation"
                   className="risk-allocation-bar"
                   role="img"
                 >
-                  {activeSectorExposures.filter((item) => item.sector !== "Cash" && item.sector !== "Fixed income")
-                    .map((item) => (
-                      <span key={item.sector} style={{ width: `${item.weightPercent}%`, backgroundColor: item.color }} />
-                    ))}
-                  <span className="fixed-income" />
-                  <span className="cash" />
+                  {activeSectorExposures.map((item) => (
+                    <span key={item.sector} style={{ width: `${item.weightPercent}%`, backgroundColor: item.color }} />
+                  ))}
                 </div>
                 <div className="risk-allocation-legend">
-                  <span><i className="equity" /> Equity 73%</span>
-                  <span><i className="fixed-income" /> Fixed income 17%</span>
-                  <span><i className="cash" /> Cash 10%</span>
+                  {activeSectorExposures.map((item) => (
+                    <span key={item.sector}><i style={{ backgroundColor: item.color }} /> {item.sector} {item.weightPercent.toFixed(1)}%</span>
+                  ))}
                 </div>
               </div>
             </div>
 
             <div className="risk-metric-grid">
               <MetricCard
-                description="Change in the sample portfolio value over its stated demonstration period."
-                detail="Fictional sample period"
+                description="Cumulative change in the selected synthetic portfolio over its generated observation history."
+                detail="Synthetic observation period"
                 label="Total return"
                 tone="positive"
                 value={formatPercent(activePortfolio.totalReturnPercent)}
               />
               <MetricCard
-                description="One-period portfolio return from the fictional latest sample observation."
+                description="Latest weighted return from the selected synthetic portfolio."
                 detail="Latest synthetic daily move"
                 label="Daily return"
                 tone="positive"
                 value={formatPercent(activePortfolio.dailyReturnPercent, 2)}
               />
               <MetricCard
-                description="Annualised dispersion of sample returns. The annualisation frequency and observation schedule must be verified for real data."
+                description="Annualised dispersion of the generated daily synthetic portfolio returns."
                 detail="Annualised synthetic observations"
                 label="Annualised volatility"
                 value={formatPercent(activePortfolio.annualisedVolatilityPercent)}
@@ -986,7 +983,7 @@ export function PortfolioRiskWorkspace() {
             </div>
             <p className="risk-overview-insight">
               <Info size={15} />
-              In this fictional example, value is above starting capital, but the portfolio still experienced an 8.6% peak-to-trough decline and had not recovered by the sample end. These figures are teaching examples, not current holdings or market history.
+              The portfolio value, return, volatility and drawdown above are recalculated from the selected synthetic instrument histories. Synthetic observations are for product testing and teaching, not official DSE market history.
             </p>
           </section>
 
