@@ -33,8 +33,8 @@ export function DashboardMarketTrend({
   const current = chartData.at(-1)?.value;
   const previous = chartData.at(-2)?.value;
   const change = current !== undefined && previous ? current / previous - 1 : 0;
-  const start = selectedTicker ? chartData[0]?.time : firstDate;
-  const end = selectedTicker ? chartData.at(-1)?.time : lastDate;
+  const start = selectedTicker ? String(chartData[0]?.time ?? firstDate) : firstDate;
+  const end = selectedTicker ? String(chartData.at(-1)?.time ?? lastDate) : lastDate;
 
   return (
     <article className="tei-dashboard-panel tei-dashboard-chart-panel">
@@ -75,7 +75,7 @@ export function DashboardMarketTrend({
           data={chartData}
           height={270}
           lineColor="#147d75"
-          valueFormatter={(value) => selectedTicker ? priceFormatter(value) : priceFormatter(value)}
+          valueFormatter={priceFormatter}
         />
       </div>
       <div className="tei-dashboard-chart-foot">
