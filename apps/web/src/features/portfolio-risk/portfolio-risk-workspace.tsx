@@ -854,7 +854,7 @@ export function PortfolioRiskWorkspace() {
           <div className="topbar-actions">
             <div className="environment-pill">
               <span />
-              "TEI SYNTHETIC DEMO · NOT DSE DATA"
+              TEI SYNTHETIC DEMO · NOT DSE DATA
             </div>
             <div className="avatar" aria-label="Guest workspace">G</div>
           </div>
