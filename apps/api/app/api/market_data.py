@@ -77,6 +77,10 @@ def _require_market_reader(actor: ActorContext) -> None:
     if not (actor.roles & allowed):
         raise HTTPException(status_code=403, detail="A global market-data reader role is required.")
 
+def _require_market_admin(actor: ActorContext) -> None:
+    if Role.DATA_ADMIN not in actor.roles:
+        raise HTTPException(status_code=403, detail="A global data_admin role is required.")
+
 
 @router.get("/sources")
 @router.get("/access")
@@ -96,7 +100,7 @@ def list_market_sources(
     actor: ActorContext = Depends(authenticated_issuer_actor),
     store: PostgresMarketDataImportStore = Depends(get_market_store),
 ):
-    _require_market_reader(actor)
+    _require_market_admin(actor)
     return {"sources": store.list_sources()}
 
 
@@ -214,7 +218,7 @@ def get_ingestion_status(
     actor: ActorContext = Depends(authenticated_issuer_actor),
     store: PostgresMarketDataImportStore = Depends(get_market_store),
 ):
-    _require_market_reader(actor)
+    _require_market_admin(actor)
     return {"runs": store.list_ingestion_runs()}
 
 
