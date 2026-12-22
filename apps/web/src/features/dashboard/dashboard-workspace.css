@@ -90,3 +90,9 @@
 .tei-dashboard-feature-pill:hover { border-color:#9fc8b7; background:#f3faf6; }
 .tei-dashboard-feature-pill > span { color:#b58b43; font-size:13px; }
 @media(max-width:560px){.tei-dashboard-feature-ticker{grid-template-columns:1fr;gap:10px;margin-bottom:18px;padding:12px}.tei-dashboard-feature-track{margin-inline:-2px}}
+
+.tei-dashboard-feature-track { display:flex; width:max-content; overflow:visible; animation:tei-feature-belt 42s linear infinite; }
+.tei-dashboard-feature-track:hover { animation-play-state:paused; }
+.tei-dashboard-feature-items { padding-right:9px; }
+@keyframes tei-feature-belt { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+@media(prefers-reduced-motion:reduce){.tei-dashboard-feature-track{animation:none;overflow-x:auto;width:auto}}
