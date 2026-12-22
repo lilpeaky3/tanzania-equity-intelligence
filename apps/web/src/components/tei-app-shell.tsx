@@ -153,7 +153,14 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
 
       <aside className={mobileOpen ? "tei-sidebar tei-sidebar-open" : "tei-sidebar"}>
         <Link className="tei-brand" href="/" aria-label="TEI home" onClick={() => setMobileOpen(false)}>
-          <span className="tei-brand-mark" aria-hidden="true"><i /><i /><i /></span>
+          <svg className="tei-brand-mark" viewBox="0 0 48 48" role="img" aria-label="TEI rising market logo">
+            <path d="M5 39h38" fill="none" stroke="#dbeafe" strokeWidth="2.5" strokeLinecap="round" />
+            <path d="M9 36V26h7v10z" fill="#3b82f6" />
+            <path d="M21 36V19h7v17z" fill="#2563eb" />
+            <path d="M33 36V12h7v24z" fill="#16a34a" />
+            <path d="m6 22 13-8 9 3L41 5" fill="none" stroke="#22c55e" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
+            <path d="m32 5 9 0-1 9" fill="none" stroke="#22c55e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
           <span><strong>TEI</strong><small>TANZANIA EQUITY INTELLIGENCE</small></span>
         </Link>
 
