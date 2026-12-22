@@ -41,8 +41,8 @@ const workspaces = [
 ];
 
 export function DashboardWorkspace() {
-  const topMovers = snapshot.movers.slice(0, 10);
-  const bottomMovers = snapshot.movers.slice(-10).reverse();
+  const topMovers = snapshot.movers.slice(0, 5);
+  const bottomMovers = snapshot.movers.slice(-5).reverse();
 
   return (
     <main className="tei-market-dashboard">
@@ -113,28 +113,41 @@ export function DashboardWorkspace() {
 
           <article className="tei-dashboard-panel tei-dashboard-movers-panel">
             <div className="tei-dashboard-panel-heading">
-              <div><span className="tei-dashboard-section-kicker">SESSION ACTIVITY</span><h2>Sample movers</h2><p>Top and bottom 10 simulated one-session price changes.</p></div>
+              <div><span className="tei-dashboard-section-kicker">SESSION ACTIVITY</span><h2>Sample movers</h2><p>Top and bottom simulated movers · scrolling sample session.</p></div>
               <Link href="/market-data-sandbox">All instruments <ArrowUpRight size={13} /></Link>
             </div>
             <div className="tei-dashboard-movers-labels"><span>Instrument</span><span>Close (TZS)</span><span>Change</span></div>
-            <div className="tei-dashboard-movers-list">
-              {topMovers.map((mover) => (
-                <div className="tei-dashboard-mover" key={mover.ticker}>
-                  <strong>{mover.ticker}</strong>
-                  <span>{price.format(mover.close)}</span>
-                  <span className={mover.changePct >= 0 ? "is-positive" : "is-negative"}>{mover.changePct >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}{percent(mover.changePct)}</span>
-                </div>
-              ))}
+            <div className="tei-dashboard-movers-divider">TOP GAINERS · SAMPLE SESSION</div>
+            <div className="tei-dashboard-movers-viewport" aria-label="Scrolling top five sample gainers">
+              <div className="tei-dashboard-movers-belt">
+                {[0, 1].map((copy) => (
+                  <div className="tei-dashboard-movers-list" key={copy} aria-hidden={copy === 1}>
+                    {topMovers.map((mover) => (
+                      <div className="tei-dashboard-mover" key={mover.ticker}>
+                        <strong>{mover.ticker}</strong>
+                        <span>{price.format(mover.close)}</span>
+                        <span className={mover.changePct >= 0 ? "is-positive" : "is-negative"}>{mover.changePct >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}{percent(mover.changePct)}</span>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
-            <div className="tei-dashboard-movers-divider">BOTTOM 10 · SAME SAMPLE SESSION</div>
-            <div className="tei-dashboard-movers-list is-losers">
-              {bottomMovers.map((mover) => (
-                <div className="tei-dashboard-mover" key={mover.ticker}>
-                  <strong>{mover.ticker}</strong>
-                  <span>{price.format(mover.close)}</span>
-                  <span className={mover.changePct >= 0 ? "is-positive" : "is-negative"}>{mover.changePct >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}{percent(mover.changePct)}</span>
-                </div>
-              ))}
+            <div className="tei-dashboard-movers-divider">TOP DECLINERS · SAME SAMPLE SESSION</div>
+            <div className="tei-dashboard-movers-viewport" aria-label="Scrolling bottom five sample decliners">
+              <div className="tei-dashboard-movers-belt is-reversed">
+                {[0, 1].map((copy) => (
+                  <div className="tei-dashboard-movers-list is-losers" key={copy} aria-hidden={copy === 1}>
+                    {bottomMovers.map((mover) => (
+                      <div className="tei-dashboard-mover" key={mover.ticker}>
+                        <strong>{mover.ticker}</strong>
+                        <span>{price.format(mover.close)}</span>
+                        <span className={mover.changePct >= 0 ? "is-positive" : "is-negative"}>{mover.changePct >= 0 ? <ArrowUpRight size={13} /> : <ArrowDownRight size={13} />}{percent(mover.changePct)}</span>
+                      </div>
+                    ))}
+                  </div>
+                ))}
+              </div>
             </div>
           </article>
         </section>
