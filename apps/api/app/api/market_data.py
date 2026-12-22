@@ -79,6 +79,19 @@ def _require_market_reader(actor: ActorContext) -> None:
 
 
 @router.get("/sources")
+@router.get("/access")
+def get_market_data_access(
+    actor: ActorContext = Depends(authenticated_issuer_actor),
+):
+    """Expose server-resolved market roles for safe workspace presentation."""
+    allowed_read_roles = {Role.READER, Role.ANALYST, Role.VALIDATOR, Role.REVIEWER, Role.DATA_ADMIN}
+    return {
+        "roles": list(actor.role_labels),
+        "can_read_market_data": bool(actor.roles & allowed_read_roles),
+        "can_manage_market_data": Role.DATA_ADMIN in actor.roles,
+    }
+
+
 def list_market_sources(
     actor: ActorContext = Depends(authenticated_issuer_actor),
     store: PostgresMarketDataImportStore = Depends(get_market_store),
