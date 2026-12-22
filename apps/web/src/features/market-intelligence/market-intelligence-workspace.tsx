@@ -64,13 +64,13 @@ export function MarketIntelligenceWorkspace() {
     }
   }
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (isDataAdmin: boolean) => {
     const [sourceResult, coverageResult, overviewResult, quotesResult, ingestionResult] = await Promise.all([
-      marketApi.sources(),
+      isDataAdmin ? marketApi.sources() : Promise.resolve({ sources: [] as MarketSource[] }),
       marketApi.coverage(),
       marketApi.overview(),
       marketApi.quotes(),
-      marketApi.ingestionStatus(),
+      isDataAdmin ? marketApi.ingestionStatus() : Promise.resolve({ runs: [] as IngestionRun[] }),
     ]);
     setSources(sourceResult.sources);
     setCoverage(coverageResult.coverage);
@@ -96,7 +96,7 @@ export function MarketIntelligenceWorkspace() {
           const capabilities = await marketApi.access();
           if (!active) return;
           setAccess(capabilities);
-          if (capabilities.can_read_market_data) await refresh();
+          if (capabilities.can_read_market_data) await refresh(capabilities.can_manage_market_data);
         } catch (cause) {
           if (active) setError(cause instanceof Error ? cause.message : "Could not verify your market-data permissions.");
         } finally {
@@ -131,7 +131,7 @@ export function MarketIntelligenceWorkspace() {
       setNotice(`Import ${result.batch.status}: ${result.batch.accepted_count} accepted, ${result.batch.quarantined_count} quarantined, ${result.batch.duplicate_count} duplicate rows.`);
       setCsvFile(null);
       setFileInputKey(key => key + 1);
-      await refresh();
+      await refresh(access?.can_manage_market_data ?? false);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not import this CSV.");
     } finally { setBusy(false); }
@@ -241,7 +241,7 @@ export function MarketIntelligenceWorkspace() {
             {access.can_manage_market_data ? <>
             <section className="market-card">
               <div className="market-section-title"><div><div className="market-kicker">ADMIN · SOURCE REGISTER</div><h2>Data providers and permissions</h2></div>
-                <button className="market-quiet" onClick={() => { setBusy(true); refresh().then(() => setNotice("Source register refreshed.")).catch(cause => setError(cause instanceof Error ? cause.message : "Refresh failed.")).finally(() => setBusy(false)); }} disabled={busy}>Refresh</button></div>
+                <button className="market-quiet" onClick={() => { setBusy(true); refresh(access?.can_manage_market_data ?? false).then(() => setNotice("Market data refreshed.")).catch(cause => setError(cause instanceof Error ? cause.message : "Refresh failed.")).finally(() => setBusy(false)); }} disabled={busy}>Refresh</button></div>
               {sources.length ? <div className="market-table-wrap"><table><thead><tr><th>Source</th><th>Rights status</th><th>Permitted uses</th></tr></thead><tbody>
                 {sources.map((source, index) => <tr key={`${source.source_code}-${index}`}><td><strong>{source.source_code}</strong><small>{display(source.display_name)}</small></td><td>{display(source.rights_status ?? "unassessed")}</td><td>{Array.isArray(source.permitted_uses) ? source.permitted_uses.join(", ") : "Not specified"}</td></tr>)}
               </tbody></table></div> : <p className="market-empty">No registered sources were returned for this account.</p>}
