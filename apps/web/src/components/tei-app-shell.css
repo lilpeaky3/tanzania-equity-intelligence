@@ -117,3 +117,7 @@
   margin-left: 0;
   min-width: 0;
 }
+
+/* Logo tile: the artwork has a white background, so it sits on a white rounded tile */
+.tei-brand .tei-brand-mark { width: 42px; height: 42px; padding: 2px; border: 0; border-radius: 10px; background: #fff; display: grid; place-items: center; overflow: hidden; }
+.tei-brand .tei-brand-mark img { display: block; width: 100%; height: 100%; object-fit: contain; }

@@ -31,6 +31,9 @@ export function AuthWorkspace({ mode }: { mode: AuthMode }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).get("reason") === "idle") setNotice("You were signed out after 10 minutes of inactivity. Sign in again to continue.");
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -154,6 +157,7 @@ export function AuthWorkspace({ mode }: { mode: AuthMode }) {
   return (
     <main className="tei-auth-page">
       <section className="tei-auth-card">
+        <img className="tei-auth-logo" src="/tei-logo.webp" alt="Tanzania Equity Intelligence" width={112} height={112} />
         <Link className="tei-auth-back" href="/">← TEI workspace</Link>
         <span className="tei-auth-eyebrow">SECURE ACCOUNT ACCESS</span>
         <h1>{title}</h1>

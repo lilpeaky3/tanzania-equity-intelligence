@@ -18,6 +18,7 @@ import {
   Wallet,
   X,
 } from "lucide-react";
+import { KEEP_ALIVE_INTERVAL_MS, isIdle, shouldKeepAlive } from "@/lib/idle-timeout";
 import "./tei-app-shell.css";
 
 const navigationGroups = [
@@ -109,6 +110,40 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
+
+  // Sign out after ten minutes without activity; while the user is active, renew the server session.
+  const signedIn = Boolean(user);
+  useEffect(() => {
+    if (!signedIn) return;
+    let lastActivity = Date.now();
+    let lastPing = Date.now();
+    const markActive = () => { lastActivity = Date.now(); };
+    const events: Array<keyof WindowEventMap> = ["mousemove", "mousedown", "keydown", "scroll", "touchstart", "click"];
+    events.forEach(name => window.addEventListener(name, markActive, { passive: true }));
+    const timer = window.setInterval(async () => {
+      const now = Date.now();
+      if (isIdle(now, lastActivity)) {
+        window.clearInterval(timer);
+        try { await fetch("/api/research-auth/logout", { method: "POST" }); } catch { /* the cookie also expires by itself */ }
+        setUser(null);
+        window.dispatchEvent(new CustomEvent("tei-auth-change", { detail: null }));
+        router.push("/login?reason=idle");
+        return;
+      }
+      if (shouldKeepAlive(now, lastPing, lastActivity)) {
+        lastPing = now;
+        try {
+          const response = await fetch("/api/research-auth/session", { cache: "no-store" });
+          if (response.status === 401) { setUser(null); window.dispatchEvent(new CustomEvent("tei-auth-change", { detail: null })); }
+        } catch { /* try again on the next tick */ }
+      }
+    }, Math.min(15_000, KEEP_ALIVE_INTERVAL_MS));
+    return () => {
+      window.clearInterval(timer);
+      events.forEach(name => window.removeEventListener(name, markActive));
+    };
+  }, [signedIn, router]);
+
   async function signOut() {
     setAccountError("");
     try {
@@ -153,7 +188,7 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
 
       <aside className={mobileOpen ? "tei-sidebar tei-sidebar-open" : "tei-sidebar"}>
         <Link className="tei-brand" href="/" aria-label="TEI home" onClick={() => setMobileOpen(false)}>
-          <span className="tei-brand-mark" aria-hidden="true"><i /><i /><i /></span>
+          <span className="tei-brand-mark" aria-hidden="true"><img src="/tei-logo.webp" alt="" width={40} height={40} /></span>
           <span><strong>TEI</strong><small>TANZANIA EQUITY INTELLIGENCE</small></span>
         </Link>
 

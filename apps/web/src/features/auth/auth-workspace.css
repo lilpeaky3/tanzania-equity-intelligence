@@ -18,3 +18,5 @@
 .tei-auth-links { display:flex; flex-wrap:wrap; justify-content:space-between; gap:12px; margin-top:19px; }
 .tei-auth-links a { color:#318175; font-size:12px; text-decoration:underline; text-underline-offset:2px; }
 @media(max-width:560px) { .tei-auth-page { min-height:calc(100vh - 56px); padding:18px 12px; } .tei-auth-card { padding:22px 18px; } .tei-auth-back { margin-bottom:24px; } }
+
+.tei-auth-logo { display:block; width:112px; height:112px; margin:0 auto 14px; object-fit:contain; }

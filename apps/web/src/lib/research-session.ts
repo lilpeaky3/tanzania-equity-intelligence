@@ -1,8 +1,8 @@
 import { cookies } from "next/headers";
+import { IDLE_TIMEOUT_SECONDS, sessionCookieSeconds } from "./idle-timeout";
 
 const ACCESS_COOKIE = "tei_research_access";
 const REFRESH_COOKIE = "tei_research_refresh";
-const SESSION_MAX_AGE = 60 * 60 * 24 * 30;
 
 export interface ResearchUser {
   id: string;
@@ -24,8 +24,9 @@ function cookieOptions(maxAge: number) {
 export async function storeResearchSession(session: { access_token: string; refresh_token: string; expires_in?: number }) {
   if (!session.access_token || !session.refresh_token) throw new Error("Supabase returned an incomplete session.");
   const store = await cookies();
-  store.set(ACCESS_COOKIE, session.access_token, cookieOptions(session.expires_in ?? 3600));
-  store.set(REFRESH_COOKIE, session.refresh_token, cookieOptions(SESSION_MAX_AGE));
+  // Both cookies expire after ten idle minutes; every authenticated request renews them (see getResearchSession).
+  store.set(ACCESS_COOKIE, session.access_token, cookieOptions(sessionCookieSeconds(session.expires_in)));
+  store.set(REFRESH_COOKIE, session.refresh_token, cookieOptions(IDLE_TIMEOUT_SECONDS));
 }
 
 export async function clearResearchSession() {
@@ -38,6 +39,7 @@ export async function getResearchSession(): Promise<{ user: ResearchUser; access
   const store = await cookies();
   let accessToken = store.get(ACCESS_COOKIE)?.value;
   const refreshToken = store.get(REFRESH_COOKIE)?.value;
+  let activeRefreshToken = refreshToken;
   if (!accessToken && !refreshToken) return null;
 
   const { url, key } = supabaseConfig();
@@ -64,6 +66,7 @@ export async function getResearchSession(): Promise<{ user: ResearchUser; access
           expires_in: typeof session.expires_in === "number" ? session.expires_in : undefined,
         });
         accessToken = session.access_token;
+        activeRefreshToken = session.refresh_token;
         response = await userRequest(accessToken);
       }
     }
@@ -72,6 +75,9 @@ export async function getResearchSession(): Promise<{ user: ResearchUser; access
   if (!response?.ok || !accessToken) { await clearResearchSession(); return null; }
   const user = await response.json() as { id?: unknown; email?: unknown; user_metadata?: { display_name?: unknown } };
   if (typeof user.id !== "string") { await clearResearchSession(); return null; }
+  // Sliding idle window: this request counts as activity, so push the expiry out another ten minutes.
+  store.set(ACCESS_COOKIE, accessToken, cookieOptions(IDLE_TIMEOUT_SECONDS));
+  if (activeRefreshToken) store.set(REFRESH_COOKIE, activeRefreshToken, cookieOptions(IDLE_TIMEOUT_SECONDS));
   return { user: { id: user.id, email: typeof user.email === "string" ? user.email : null, displayName: typeof user.user_metadata?.display_name === "string" ? user.user_metadata.display_name : null }, accessToken };
 }
 

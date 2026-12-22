@@ -300,3 +300,7 @@ h1 em { color: var(--teal); font-style: normal; }
   .home-primary-action:hover,.home-tool-card:hover,.home-tool-card:focus-visible,
   .home-tool-card:hover .home-tool-link svg,.home-tool-card:focus-visible .home-tool-link svg { transform: none; }
 }
+
+/* Standalone workspace headers: show the TEI logo in place of the bar-chart glyph */
+.brand .brand-mark { width: 42px; height: 42px; padding: 0; border: 0; border-radius: 10px; background: #fff url("/tei-logo.webp") center / contain no-repeat; }
+.brand .brand-mark > * { display: none; }
