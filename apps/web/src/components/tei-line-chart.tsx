@@ -1,6 +1,6 @@
 "use client";
 
-import { AreaSeries, createChart, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
+import { AreaSeries, LineSeries, createChart, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -53,6 +53,7 @@ export function TEILineChart({
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<ISeriesApi<"Area"> | null>(null);
+  const trendLineRef = useRef<ISeriesApi<"Line"> | null>(null);
   const [range, setRange] = useState<TimeRange>("ALL");
   const [granularity, setGranularity] = useState<Granularity>("daily");
 
@@ -114,16 +115,25 @@ export function TEILineChart({
     });
 
     const series = chart.addSeries(AreaSeries, {
-      lineColor,
+      lineColor: "rgba(0, 0, 0, 0)",
+      lineVisible: false,
       lineWidth: 2,
-      topColor: "rgba(23, 124, 113, 0.24)",
+      topColor: "rgba(23, 124, 113, 0.16)",
       bottomColor: "rgba(23, 124, 113, 0.02)",
+      crosshairMarkerRadius: 4,
+      priceLineVisible: false,
+      lastValueVisible: true,
+    });
+    const trendLine = chart.addSeries(LineSeries, {
+      color: lineColor,
+      lineWidth: 2,
       crosshairMarkerRadius: 4,
       priceLineVisible: false,
       lastValueVisible: true,
     });
     chartRef.current = chart;
     seriesRef.current = series;
+    trendLineRef.current = trendLine;
 
     const resizeObserver = new ResizeObserver(() => {
       chart.applyOptions({ width: container.clientWidth });
@@ -135,6 +145,7 @@ export function TEILineChart({
       chart.remove();
       chartRef.current = null;
       seriesRef.current = null;
+      trendLineRef.current = null;
     };
   }, [hasData, height, lineColor]);
 
@@ -153,8 +164,19 @@ export function TEILineChart({
   }, [hasData, height, lineColor, timeFormatter, valueFormatter]);
 
   useEffect(() => {
-    if (!seriesRef.current || !chartRef.current) return;
+    if (!seriesRef.current || !trendLineRef.current || !chartRef.current) return;
     seriesRef.current.setData(visible.map((point) => ({ time: point.time, value: point.value })));
+    trendLineRef.current.setData(visible.map((point, index) => {
+      const previous = visible[index - 1];
+      const next = visible[index + 1];
+      const comparison = previous ?? next;
+      const direction = comparison ? point.value - comparison.value : 0;
+      return {
+        time: point.time,
+        value: point.value,
+        color: direction > 0 ? "#23845e" : direction < 0 ? "#c44747" : "#8a9693",
+      };
+    }));
     chartRef.current.timeScale().fitContent();
   }, [hasData, height, lineColor, visible]);
 
