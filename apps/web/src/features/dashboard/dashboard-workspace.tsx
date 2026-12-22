@@ -41,8 +41,8 @@ const workspaces = [
 ];
 
 export function DashboardWorkspace() {
-  const topMovers = snapshot.movers.slice(0, 5);
-  const bottomMovers = [...snapshot.movers].reverse().slice(0, 5);
+  const topMovers = snapshot.movers.slice(0, 10);
+  const bottomMovers = snapshot.movers.slice(-10).reverse();
 
   return (
     <main className="tei-market-dashboard">
@@ -113,7 +113,7 @@ export function DashboardWorkspace() {
 
           <article className="tei-dashboard-panel tei-dashboard-movers-panel">
             <div className="tei-dashboard-panel-heading">
-              <div><span className="tei-dashboard-section-kicker">SESSION ACTIVITY</span><h2>Sample movers</h2><p>Largest simulated one-session price changes.</p></div>
+              <div><span className="tei-dashboard-section-kicker">SESSION ACTIVITY</span><h2>Sample movers</h2><p>Top and bottom 10 simulated one-session price changes.</p></div>
               <Link href="/market-data-sandbox">All instruments <ArrowUpRight size={13} /></Link>
             </div>
             <div className="tei-dashboard-movers-labels"><span>Instrument</span><span>Close (TZS)</span><span>Change</span></div>
@@ -126,7 +126,7 @@ export function DashboardWorkspace() {
                 </div>
               ))}
             </div>
-            <div className="tei-dashboard-movers-divider">LOWEST FIVE · SAME SAMPLE SESSION</div>
+            <div className="tei-dashboard-movers-divider">BOTTOM 10 · SAME SAMPLE SESSION</div>
             <div className="tei-dashboard-movers-list is-losers">
               {bottomMovers.map((mover) => (
                 <div className="tei-dashboard-mover" key={mover.ticker}>
