@@ -349,7 +349,7 @@ function PerformanceChart({
   range: (typeof RANGE_OPTIONS)[number];
   onRangeChange: (range: (typeof RANGE_OPTIONS)[number]) => void;
   series: ReturnType<typeof observationSeries> | null;
-  fallbackSeries: Array<{ date: string; value: number; drawdown: number }>;
+  fallbackSeries: ReadonlyArray<{ date: string; value: number; drawdown: number }>;
 }) {
   const actualPoints = series
     ? series.slice(
@@ -411,7 +411,7 @@ function DrawdownChart({
 }: {
   range: (typeof RANGE_OPTIONS)[number];
   series: ReturnType<typeof observationSeries> | null;
-  fallbackSeries: Array<{ date: string; value: number; drawdown: number }>;
+  fallbackSeries: ReadonlyArray<{ date: string; value: number; drawdown: number }>;
 }) {
   const actualPoints = series
     ? series.slice(
