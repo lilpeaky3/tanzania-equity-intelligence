@@ -8,3 +8,15 @@
 .tei-chart-segment button:disabled { color: #b4c0bd; cursor: not-allowed; }
 .tei-chart-segment button:focus-visible { outline: 2px solid #177c71; outline-offset: -2px; }
 .tei-chart-status { margin: 6px 0 0; font-size:12px; color: #82938f; }
+
+
+/* Trading-terminal chart presentation */
+.tei-chart-frame { min-width:0; }
+.tei-chart-toolbar { align-items:center; margin:2px 0 10px; }
+.tei-chart-segment { border-color:#dce5e9; border-radius:7px; background:#f8fafb; box-shadow:0 1px 2px rgba(22,48,59,.04); }
+.tei-chart-segment button { padding:6px 11px; color:#647780; font-size:11px; font-weight:650; transition:background .12s ease,color .12s ease; }
+.tei-chart-segment button[aria-pressed="true"] { background:#173f4b; color:#fff; }
+.tei-chart-segment button:hover:not(:disabled):not([aria-pressed="true"]) { background:#eaf1f3; color:#274a55; }
+.tei-chart-segment button:focus-visible { outline:2px solid #16866e; outline-offset:-2px; }
+.tei-line-chart { overflow:hidden; border-radius:5px; }
+.tei-chart-status { margin-top:8px; color:#74868e; font-size:10px; font-variant-numeric:tabular-nums; }
