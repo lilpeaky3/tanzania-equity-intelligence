@@ -10,7 +10,6 @@ import {
   BookOpen,
   Building2,
   ChartNoAxesCombined,
-  FlaskConical,
   GraduationCap,
   Landmark,
   ShieldCheck,
