@@ -67,13 +67,18 @@ export function PortfolioAllocationChart({
       </div>
       {slices.length ? (
         <svg className="ps-allocation-chart" viewBox="0 0 400 224" role="img" aria-label={`Portfolio allocation chart using ${sourceLabel}, latest observation ${asOf}`}>
-          {slices.map((slice, index) => (
+          {slices.length === 1 ? (
+            <circle cx="200" cy="112" r="88" fill={slices[0].color} stroke="#ffffff" strokeWidth="2">
+              <title>{slices[0].name}: {slices[0].percent.toFixed(1)}% · {new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(slices[0].value)}</title>
+            </circle>
+          ) : slices.map((slice, index) => (
             <path key={slice.name + index} d={slice.path} fill={slice.color} stroke="#ffffff" strokeWidth="2">
               <title>{slice.name}: {slice.percent.toFixed(1)}% · {new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(slice.value)}</title>
             </path>
           ))}
           {style === "donut" ? (
             <g textAnchor="middle">
+              {slices.length === 1 ? <circle cx="200" cy="112" r="49" fill="#ffffff" /> : null}
               <text x="200" y="108" fill="#668087" fontSize="10">TOTAL VALUE</text>
               <text x="200" y="126" fill="#173d48" fontSize="12" fontWeight="700">{new Intl.NumberFormat("en-TZ", { notation: "compact", maximumFractionDigits: 1 }).format(total)} TZS</text>
             </g>
