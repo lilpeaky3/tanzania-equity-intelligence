@@ -13,6 +13,8 @@ import {
   FlaskConical,
   Landmark,
   Menu,
+  PanelLeftClose,
+  PanelLeftOpen,
   Search,
   ShieldCheck,
   Wallet,
@@ -213,12 +215,15 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
       <section className="tei-main">
         <header className="tei-topbar">
           <button
+            type="button"
             className="tei-nav-toggle"
-            aria-label="Toggle navigation"
+            aria-label={isNarrowScreen() ? (mobileOpen ? "Close navigation" : "Open navigation") : (desktopNavHidden ? "Expand navigation" : "Minimize navigation")}
+            title={isNarrowScreen() ? (mobileOpen ? "Close navigation" : "Open navigation") : (desktopNavHidden ? "Expand navigation" : "Minimize navigation")}
             aria-expanded={isNarrowScreen() ? mobileOpen : !desktopNavHidden}
             onClick={() => (isNarrowScreen() ? setMobileOpen(value => !value) : setDesktopNavHidden(value => !value))}
           >
-            <Menu size={20} />
+            {isNarrowScreen() ? <Menu size={19} /> : desktopNavHidden ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            <span>{isNarrowScreen() ? (mobileOpen ? "Close menu" : "Menu") : (desktopNavHidden ? "Show navigation" : "Hide navigation")}</span>
           </button>
           <div className="tei-topbar-actions">
             <span className="tei-environment"><i /> DEVELOPMENT</span>
