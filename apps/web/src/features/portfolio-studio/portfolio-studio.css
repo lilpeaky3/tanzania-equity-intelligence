@@ -756,3 +756,12 @@
 .ps-allocation-chart-note{margin:0;color:#7b8e87;font-size:10px;line-height:1.55}
 @media(max-width:560px){.ps-allocation-visual{padding:13px}.ps-allocation-visual-head{align-items:flex-start;flex-direction:column}.ps-allocation-chart{height:190px}}
 @media(prefers-reduced-motion:reduce){.ps-allocation-track span{transition:none}}
+
+.ps-allocation-legend{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:6px;margin:2px 0 10px}
+.ps-allocation-legend-item{display:grid;grid-template-columns:10px minmax(0,1fr) auto;align-items:center;gap:7px;padding:7px 8px;border:1px solid #e3ebe6;border-radius:7px;background:#fff;color:#415b50;text-align:left;cursor:pointer}
+.ps-allocation-legend-item i{width:9px;height:9px;border-radius:3px}
+.ps-allocation-legend-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+.ps-allocation-legend-item strong{font-size:11px;color:#17624e}
+.ps-allocation-legend-item small{grid-column:2/-1;color:#718078;font-size:10px}
+.ps-allocation-legend-item:hover,.ps-allocation-legend-item.is-selected{border-color:#78ad8d;background:#f0f8f3}
+.ps-allocation-legend-item:focus-visible,.ps-allocation-chart [role=button]:focus-visible{outline:3px solid #d5a443;outline-offset:2px}
