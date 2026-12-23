@@ -49,6 +49,13 @@ export function DashboardWorkspace() {
   return (
     <main className="tei-market-dashboard">
       <div className="tei-dashboard-content">
+        <header className="tei-public-dashboard-header">
+          <Link href="/" className="tei-public-brand" aria-label="Tanzania Equity Intelligence home">
+            <span className="tei-public-brand-mark">TEI</span>
+            <span><strong>Tanzania Equity Intelligence</strong><small>Evidence-led market insight</small></span>
+          </Link>
+          <Link href="/login" className="tei-public-login">Sign in <ArrowUpRight size={15} /></Link>
+        </header>
         <section className="tei-dashboard-hero">
           <div className="tei-dashboard-hero-copy">
             <span className="tei-dashboard-eyebrow"><i /> TANZANIA CAPITAL MARKETS · INTELLIGENCE WORKSPACE</span>
