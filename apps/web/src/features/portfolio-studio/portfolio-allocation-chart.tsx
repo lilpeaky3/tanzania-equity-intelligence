@@ -35,8 +35,13 @@ export function PortfolioAllocationChart({
         color: ["#087f68", "#2563a6", "#67b8a7", "#80a9d2", "#b7d8cd", "#a7b7c9"],
         tooltip: {
           trigger: "item",
-          formatter: (params: { name: string; value: number; percent: number }) =>
-            `${params.name}<br/>${new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(params.value)}<br/>${params.percent.toFixed(1)}%`,
+          formatter: (params: unknown) => {
+            const point = Array.isArray(params) ? params[0] : params;
+            if (!point || typeof point !== "object") return "";
+            const item = point as { name?: string; value?: unknown; percent?: number };
+            const value = Number(item.value);
+            return `${item.name ?? "Asset"}<br/>${new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(Number.isFinite(value) ? value : 0)}<br/>${(item.percent ?? 0).toFixed(1)}%`;
+          },
         },
         series: [{
           name: "Portfolio allocation",
