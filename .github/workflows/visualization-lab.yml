@@ -1,0 +1,30 @@
+name: Visualization laboratory checks
+
+on:
+  pull_request:
+    paths:
+      - "apps/web/src/app/visualization-lab/**"
+      - "apps/web/src/features/visualization-lab/**"
+      - "apps/web/package.json"
+      - "package-lock.json"
+      - ".github/workflows/visualization-lab.yml"
+  push:
+    branches:
+      - "feat/visualization-lab"
+
+jobs:
+  visualization-lab:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck --workspace @tei/web
+      - run: npm run build --workspace @tei/web
+      - run: npx vitest run src/features/visualization-lab/data.test.ts
+        working-directory: apps/web
+      - run: npx eslint src/app/visualization-lab src/features/visualization-lab
+        working-directory: apps/web
