@@ -142,10 +142,10 @@
   .tei-main-collapsed { margin-left:0; }
   .tei-sidebar-collapsed .tei-brand { justify-content:flex-start; padding:0 9px 29px; }
   .tei-sidebar-collapsed .tei-brand > span:last-child,
-  .tei-sidebar-collapsed .tei-workspace > span:last-child,
-  .tei-sidebar-collapsed .tei-nav-label,
-  .tei-sidebar-collapsed .tei-nav-item > span,
-  .tei-sidebar-collapsed .tei-sidebar-footer { display:initial; }
+  .tei-sidebar-collapsed .tei-workspace > span:last-child { display:flex; }
+  .tei-sidebar-collapsed .tei-nav-label { display:block; }
+  .tei-sidebar-collapsed .tei-nav-item > span { display:inline; }
+  .tei-sidebar-collapsed .tei-sidebar-footer { display:block; }
   .tei-sidebar-collapsed .tei-workspace { justify-content:flex-start; padding:12px 11px; margin:0 2px 29px; }
   .tei-sidebar-collapsed .tei-nav-item { justify-content:flex-start; padding:0 12px; }
   .tei-sidebar-collapsed .tei-nav-item i { display:block; }
