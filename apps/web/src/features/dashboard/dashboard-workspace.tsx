@@ -10,7 +10,6 @@ import {
   BookOpen,
   Building2,
   ChartNoAxesCombined,
-  FlaskConical,
   GraduationCap,
   Landmark,
   ShieldCheck,
@@ -112,7 +111,7 @@ export function DashboardWorkspace() {
           <article className="tei-dashboard-panel tei-dashboard-movers-panel">
             <div className="tei-dashboard-panel-heading">
               <div><span className="tei-dashboard-section-kicker">SESSION ACTIVITY</span><h2>Sample movers</h2><p>Top and bottom simulated movers · scrolling sample session.</p></div>
-              <Link href="/market-data-sandbox">All instruments <ArrowUpRight size={13} /></Link>
+              <Link href="/market-intelligence">Market details <ArrowUpRight size={13} /></Link>
             </div>
             <div className="tei-dashboard-movers-labels"><span>Instrument</span><span>Close (TZS)</span><span>Change</span></div>
             <div className="tei-dashboard-movers-divider">TOP GAINERS · SAMPLE SESSION</div>
@@ -209,7 +208,7 @@ export function DashboardWorkspace() {
           <Link href="/market-intelligence">Explore market intelligence <ArrowRight size={14} /></Link>
         </section>
 
-        <footer className="tei-dashboard-footer"><span>© 2026 Tanzania Equity Intelligence</span><span><BookOpen size={13} /> Evidence-led · Transparent · Tanzania-focused</span><Link href="/issuer-reports">Issuer research <ArrowUpRight size={13} /></Link></footer>
+        <footer className="tei-dashboard-footer"><span>© 2026 Tanzania Equity Intelligence</span><span><BookOpen size={13} /> Evidence-led · Transparent · Tanzania-focused</span><Link href="/academic-research">Research workspace <ArrowUpRight size={13} /></Link></footer>
       </div>
     </main>
   );
