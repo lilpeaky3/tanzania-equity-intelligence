@@ -78,9 +78,16 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [query, setQuery] = useState("");
   const [user, setUser] = useState<{ id: string; email: string | null; displayName: string | null } | null>(null);
   const [accountError, setAccountError] = useState("");
+
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setMobileOpen(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -151,7 +158,7 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
         />
       ) : null}
 
-      <aside className={mobileOpen ? "tei-sidebar tei-sidebar-open" : "tei-sidebar"}>
+      <aside className={`tei-sidebar${mobileOpen ? " tei-sidebar-open" : ""}${sidebarCollapsed ? " tei-sidebar-collapsed" : ""}`} aria-label="TEI workspace sidebar">
         <Link className="tei-brand" href="/" aria-label="TEI home" onClick={() => setMobileOpen(false)}>
           <svg className="tei-brand-mark" viewBox="0 0 48 48" role="img" aria-label="TEI rising market logo">
             <path d="M5 39h38" fill="none" stroke="#dbeafe" strokeWidth="2.5" strokeLinecap="round" />
@@ -169,7 +176,7 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
           <span><strong>Research workspace</strong><small>Academic edition</small></span>
         </div>
 
-        <nav className="tei-nav" aria-label="Main navigation">
+        <nav id="tei-primary-navigation" className="tei-nav" aria-label="Main navigation">
           {navigationGroups.map(group => (
             <div className="tei-nav-group" key={group.label}>
               <span className="tei-nav-label">{group.label}</span>
@@ -180,6 +187,8 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-label={item.label}
+                    title={item.label}
                     className={active ? "tei-nav-item tei-nav-active" : "tei-nav-item"}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMobileOpen(false)}
@@ -201,12 +210,23 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <section className="tei-main">
+      <section className={sidebarCollapsed ? "tei-main tei-main-collapsed" : "tei-main"}>
         <header className="tei-topbar">
+          <button
+            className="tei-sidebar-toggle"
+            aria-label={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"}
+            aria-expanded={!sidebarCollapsed}
+            aria-controls="tei-primary-navigation"
+            onClick={() => setSidebarCollapsed(value => !value)}
+            title={sidebarCollapsed ? "Expand navigation" : "Collapse navigation"}
+          >
+            <Menu size={19} />
+          </button>
           <button
             className="tei-mobile-toggle"
             aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
             aria-expanded={mobileOpen}
+            aria-controls="tei-primary-navigation"
             onClick={() => setMobileOpen(value => !value)}
           >
             {mobileOpen ? <X size={19} /> : <Menu size={19} />}
