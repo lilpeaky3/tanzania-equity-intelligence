@@ -126,8 +126,13 @@ function subscribeToPortfolioStudioStorage(onChange: () => void): () => void {
   const onStorage = (event: StorageEvent) => {
     if (event.key === "tei.portfolio-studio.v1") onChange();
   };
+  const onPortfolioChange = () => onChange();
   window.addEventListener("storage", onStorage);
-  return () => window.removeEventListener("storage", onStorage);
+  window.addEventListener("tei:portfolio-studio-change", onPortfolioChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("tei:portfolio-studio-change", onPortfolioChange);
+  };
 }
 
 function subscribeToScenarioStorage(onChange: () => void): () => void {
