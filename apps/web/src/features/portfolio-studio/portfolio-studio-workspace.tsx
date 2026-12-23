@@ -34,9 +34,6 @@ export function PortfolioStudioWorkspace(){
  const [showPortfolioManager,setShowPortfolioManager]=useState(false);
  const [searchQuery,setSearchQuery]=useState("");
  const [workspaceNavOpen,setWorkspaceNavOpen]=useState(true);
- const normalizedSearch=searchQuery.trim().toLowerCase();
- const filteredTransactions=useMemo(()=>[...visible].filter(t=>!normalizedSearch||`${t.portfolio} ${t.assetId} ${t.kind} ${t.note}`.toLowerCase().includes(normalizedSearch)).reverse(),[visible,normalizedSearch]);
- const filteredHoldings=useMemo(()=>holdingsWithWeights.filter(h=>!normalizedSearch||`${h.portfolio} ${h.assetId}`.toLowerCase().includes(normalizedSearch)),[holdingsWithWeights,normalizedSearch]);
  useEffect(() => {
   let active = true;
   queueMicrotask(() => {
@@ -97,6 +94,9 @@ export function PortfolioStudioWorkspace(){
  const allocation=useMemo(()=>calculateAssetWeights(allocationBase),[allocationBase]);
  const weightedHoldings=allocation.holdings;
  const holdingsWithWeights=holdings.map(h=>({...h,weightPercent:h.shares>0&&allocation.totalMarketValue!==null&&allocation.totalMarketValue>0&&h.marketValue!==null?(h.marketValue/allocation.totalMarketValue)*100:null}));
+ const normalizedSearch=searchQuery.trim().toLowerCase();
+ const filteredTransactions=useMemo(()=>[...visible].filter(t=>!normalizedSearch||`${t.portfolio} ${t.assetId} ${t.kind} ${t.note}`.toLowerCase().includes(normalizedSearch)).reverse(),[visible,normalizedSearch]);
+ const filteredHoldings=useMemo(()=>holdingsWithWeights.filter(h=>!normalizedSearch||`${h.portfolio} ${h.assetId}`.toLowerCase().includes(normalizedSearch)),[holdingsWithWeights,normalizedSearch]);
  const totals=useMemo(()=>({invested:holdings.reduce((s,h)=>s+h.netCapital,0),dividends:holdings.reduce((s,h)=>s+h.dividends,0),marketValue:allocation.totalMarketValue,realized:holdings.reduce((s,h)=>s+h.sellProceeds,0)}),[holdings,allocation.totalMarketValue]);
  const portfolios=useMemo(()=>names.map(name=>{const rows=transactions.filter(t=>t.portfolio===name);const dividends=rows.filter(t=>t.kind==="DIVIDEND").reduce((s,t)=>s+t.price,0);const buys=rows.filter(t=>t.kind==="BUY").reduce((s,t)=>s+t.quantity*t.price+t.fees,0);const sells=rows.filter(t=>t.kind==="SELL").reduce((s,t)=>s+t.quantity*t.price-t.fees,0);return{name,transactions:rows.length,assetCount:new Set(rows.map(t=>t.assetId)).size,netInvested:buys-sells,dividends};}),[names,transactions]);
  function addTransaction(e:FormEvent){e.preventDefault();setError("");setMessage("");const q=Number(form.quantity),p=Number(form.price),fees=Number(form.fees),assetId=form.assetId.trim().toUpperCase();if(!assetId||!form.date||!Number.isFinite(q)||!Number.isFinite(p)||!Number.isFinite(fees)||q<0||p<0||fees<0){setError("Enter a valid asset ID, date, quantity, price/amount and non-negative fees.");return;}if(form.kind!=="DIVIDEND"&&(q<=0||p<=0)){setError("Buy and sell transactions require positive quantity and price.");return;}if(form.kind==="DIVIDEND"&&p<=0){setError("Dividend amount must be positive.");return;}if(form.kind==="SELL"){const available=transactions.filter(t=>t.portfolio===form.portfolio&&t.assetId===assetId).reduce((s,t)=>s+(t.kind==="BUY"?t.quantity:t.kind==="SELL"?-t.quantity:0),0);if(q>available){setError("Sale quantity exceeds recorded holdings for this asset ID. Add or correct purchase records first.");return;}}
