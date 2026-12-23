@@ -117,3 +117,15 @@
   margin-left: 0;
   min-width: 0;
 }
+
+/* Desktop navigation can be tucked away to give workspaces more room. */
+.tei-nav-toggle { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:7px; background:transparent; color:#718188; cursor:pointer; }
+.tei-nav-toggle:hover,.tei-mobile-toggle:hover { background:#edf4f1; color:#236e64; }
+.tei-app-shell-nav-hidden .tei-sidebar { transform:translateX(-105%); }
+.tei-app-shell-nav-hidden .tei-main { margin-left:0; }
+@media(max-width:820px) {
+  .tei-nav-toggle { display:none; }
+}
+@media(min-width:821px) {
+  .tei-mobile-toggle { display:none; }
+}
