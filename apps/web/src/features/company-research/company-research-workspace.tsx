@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ApprovedObservationRecord, IssuerReportRecord } from "@/features/issuer-reports/issuer-report-api";
 import "./company-research.css";
 import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE } from "@/features/market-data-sandbox/synthetic-market-constants";
+import { getTeiResearchSession } from "@/lib/research-session-client";
 
 type ScreenRow = { report: IssuerReportRecord; observation: ApprovedObservationRecord };
 type ResearchUser = { id: string; email: string | null };
@@ -70,12 +71,7 @@ export function CompanyResearchWorkspace({ mode = "profile" }: { mode?: "profile
       setBusy(true);
       setError("");
       try {
-        const sessionResponse = await fetch("/api/research-auth/session", { cache: "no-store" });
-        if (!sessionResponse.ok) {
-          if (active) setUser(null);
-          return;
-        }
-        const session = await sessionResponse.json() as { user?: ResearchUser | null };
+        const session = await getTeiResearchSession();
         if (!session.user) {
           if (active) setUser(null);
           return;
