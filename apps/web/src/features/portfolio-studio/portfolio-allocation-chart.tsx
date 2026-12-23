@@ -1,9 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { EChartsType } from "echarts";
+import { useMemo, useState } from "react";
 
 type AllocationPoint = { name: string; value: number };
+
+const COLORS = ["#087f68", "#2563a6", "#67b8a7", "#80a9d2", "#b7d8cd", "#a7b7c9", "#4f8f82", "#6b86a8"];
+
+function pointOnCircle(cx: number, cy: number, radius: number, angle: number) {
+  return { x: cx + radius * Math.cos(angle), y: cy + radius * Math.sin(angle) };
+}
+
+function slicePath(start: number, end: number, outerRadius: number, innerRadius: number) {
+  const cx = 200;
+  const cy = 112;
+  const startOuter = pointOnCircle(cx, cy, outerRadius, start);
+  const endOuter = pointOnCircle(cx, cy, outerRadius, end);
+  const largeArc = end - start > Math.PI ? 1 : 0;
+
+  if (innerRadius === 0) {
+    return `M ${cx} ${cy} L ${startOuter.x} ${startOuter.y} A ${outerRadius} ${outerRadius} 0 ${largeArc} 1 ${endOuter.x} ${endOuter.y} Z`;
+  }
+
+  const endInner = pointOnCircle(cx, cy, innerRadius, end);
+  const startInner = pointOnCircle(cx, cy, innerRadius, start);
+  return `M ${startOuter.x} ${startOuter.y} A ${outerRadius} ${outerRadius} 0 ${largeArc} 1 ${endOuter.x} ${endOuter.y} L ${endInner.x} ${endInner.y} A ${innerRadius} ${innerRadius} 0 ${largeArc} 0 ${startInner.x} ${startInner.y} Z`;
+}
 
 export function PortfolioAllocationChart({
   data,
@@ -14,59 +35,23 @@ export function PortfolioAllocationChart({
   sourceLabel: string;
   asOf: string;
 }) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const chartRef = useRef<EChartsType | null>(null);
   const [style, setStyle] = useState<"donut" | "pie">("donut");
-
-  useEffect(() => {
-    let active = true;
-    let observer: ResizeObserver | undefined;
-
-    if (!data.length) return;
-
-    void import("echarts").then(({ init }) => {
-      if (!active || !containerRef.current) return;
-      const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      const chart = init(containerRef.current, undefined, { renderer: "canvas" });
-      chartRef.current = chart;
-      chart.setOption({
-        animation: !reducedMotion,
-        animationDuration: reducedMotion ? 0 : 650,
-        color: ["#087f68", "#2563a6", "#67b8a7", "#80a9d2", "#b7d8cd", "#a7b7c9"],
-        tooltip: {
-          trigger: "item",
-          formatter: (params: unknown) => {
-            const point = Array.isArray(params) ? params[0] : params;
-            if (!point || typeof point !== "object") return "";
-            const item = point as { name?: string; value?: unknown; percent?: number };
-            const value = Number(item.value);
-            return `${item.name ?? "Asset"}<br/>${new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(Number.isFinite(value) ? value : 0)}<br/>${(item.percent ?? 0).toFixed(1)}%`;
-          },
-        },
-        series: [{
-          name: "Portfolio allocation",
-          type: "pie",
-          radius: style === "donut" ? ["48%", "76%"] : "76%",
-          center: ["50%", "50%"],
-          avoidLabelOverlap: true,
-          itemStyle: { borderColor: "#ffffff", borderWidth: 3, borderRadius: 5 },
-          label: { show: true, color: "#34534b", fontSize: 11, formatter: "{b}  {d}%" },
-          labelLine: { length: 12, length2: 9, lineStyle: { color: "#9aada6" } },
-          emphasis: { scale: true, scaleSize: 7, itemStyle: { shadowBlur: 16, shadowColor: "#173d4822" } },
-          data,
-        }],
-      });
-      observer = new ResizeObserver(() => chart.resize());
-      observer.observe(containerRef.current);
+  const total = useMemo(() => data.reduce((sum, item) => sum + item.value, 0), [data]);
+  const slices = useMemo(() => {
+    if (total <= 0) return [];
+    let angle = -Math.PI / 2;
+    return data.filter(item => item.value > 0).map((item, index) => {
+      const next = angle + (item.value / total) * Math.PI * 2;
+      const slice = {
+        ...item,
+        color: COLORS[index % COLORS.length],
+        path: slicePath(angle, next, 88, style === "donut" ? 49 : 0),
+        percent: (item.value / total) * 100,
+      };
+      angle = next;
+      return slice;
     });
-
-    return () => {
-      active = false;
-      observer?.disconnect();
-      chartRef.current?.dispose();
-      chartRef.current = null;
-    };
-  }, [data, style]);
+  }, [data, style, total]);
 
   return (
     <div className="ps-allocation-visual">
@@ -80,8 +65,20 @@ export function PortfolioAllocationChart({
           <button type="button" aria-pressed={style === "pie"} onClick={() => setStyle("pie")}>Pie</button>
         </div>
       </div>
-      {data.length ? (
-        <div ref={containerRef} className="ps-allocation-chart" role="img" aria-label={`Portfolio allocation chart using ${sourceLabel}, latest observation ${asOf}`} />
+      {slices.length ? (
+        <svg className="ps-allocation-chart" viewBox="0 0 400 224" role="img" aria-label={`Portfolio allocation chart using ${sourceLabel}, latest observation ${asOf}`}>
+          {slices.map((slice, index) => (
+            <path key={slice.name + index} d={slice.path} fill={slice.color} stroke="#ffffff" strokeWidth="2">
+              <title>{slice.name}: {slice.percent.toFixed(1)}% · {new Intl.NumberFormat("en-TZ", { style: "currency", currency: "TZS", maximumFractionDigits: 0 }).format(slice.value)}</title>
+            </path>
+          ))}
+          {style === "donut" ? (
+            <g textAnchor="middle">
+              <text x="200" y="108" fill="#668087" fontSize="10">TOTAL VALUE</text>
+              <text x="200" y="126" fill="#173d48" fontSize="12" fontWeight="700">{new Intl.NumberFormat("en-TZ", { notation: "compact", maximumFractionDigits: 1 }).format(total)} TZS</text>
+            </g>
+          ) : null}
+        </svg>
       ) : (
         <p className="ps-empty">A complete valued allocation is required before the chart can be displayed. Add permitted prices for current holdings.</p>
       )}
