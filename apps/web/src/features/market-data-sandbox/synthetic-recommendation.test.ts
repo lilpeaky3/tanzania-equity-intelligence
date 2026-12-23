@@ -146,6 +146,8 @@ describe("contract fixture for the API", () => {
     // Time-zone independent: as_of comes from a local datetime-local string.
     const stored = JSON.parse(readFileSync(fixturePath, "utf8")) as Array<Record<string, string>>;
     const fresh = JSON.parse(serialise()) as Array<Record<string, string>>;
-    expect(stored.map(r => ({ ...r, as_of: undefined }))).toEqual(fresh.map(r => ({ ...r, as_of: undefined })));
+    // These timestamps describe the request/calculation observation moment, not the stable synthetic market inputs.
+    const stableFields = (rows: Array<Record<string, string>>) => rows.map(r => ({ ...r, as_of: undefined, liquidity_observed_at: undefined }));
+    expect(stableFields(stored)).toEqual(stableFields(fresh));
   });
 });
