@@ -150,7 +150,7 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
   if (pathname === "/" && (!sessionChecked || !user)) return <>{children}</>;
 
   return (
-    <div className={desktopNavHidden ? "tei-app-shell tei-app-shell-nav-hidden" : "tei-app-shell">
+    <div className={desktopNavHidden ? "tei-app-shell tei-app-shell-nav-hidden" : "tei-app-shell"}>
       {mobileOpen ? (
         <button
           className="tei-nav-backdrop"
