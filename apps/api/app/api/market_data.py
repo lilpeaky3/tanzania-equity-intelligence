@@ -82,7 +82,6 @@ def _require_market_admin(actor: ActorContext) -> None:
         raise HTTPException(status_code=403, detail="A global data_admin role is required.")
 
 
-@router.get("/sources")
 @router.get("/access")
 def get_market_data_access(
     actor: ActorContext = Depends(authenticated_issuer_actor),
@@ -96,6 +95,7 @@ def get_market_data_access(
     }
 
 
+@router.get("/sources")
 def list_market_sources(
     actor: ActorContext = Depends(authenticated_issuer_actor),
     store: PostgresMarketDataImportStore = Depends(get_market_store),
