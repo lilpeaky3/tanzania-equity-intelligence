@@ -180,7 +180,6 @@ export function DashboardWorkspace() {
                 ["Equity Valuation", "/equity-valuation"],
                 ["Fixed Income", "/fixed-income"],
                 ["Equity Screener", "/equity-screener"],
-                ["Issuer Reports", "/issuer-reports"],
                 ["Learning Centre", "/academic-research"],
               ].map(([label, href]) => (
                 <span className="tei-dashboard-feature-pill" key={href}>
