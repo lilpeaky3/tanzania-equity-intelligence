@@ -961,3 +961,19 @@
 
 /* The single global TEI menu button controls the shared sidebar on this route too. */
 .tei-app-shell.tei-app-shell-nav-hidden:has(.ps-shell) > .tei-main { margin-left:0; }
+
+
+/* Portfolio Studio chart layer: shared TEI green/blue visualization language. */
+.ps-allocation-visual{margin:12px 0 16px;padding:11px 14px 9px;border:1px solid #dce9e3;border-radius:12px;background:linear-gradient(145deg,#fbfefd,#f5f9fc)}
+.ps-allocation-visual-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.ps-allocation-visual-head>div:first-child{display:grid;gap:5px}
+.ps-allocation-visual-head strong{color:#173d48;font-size:13px}
+.ps-allocation-visual-head span{color:#668087;font-size:11px}
+.ps-chart-switch{display:flex;gap:3px;padding:3px;border:1px solid #dce8e8;border-radius:9px;background:#fff}
+.ps-chart-switch button{padding:6px 10px;border:0;border-radius:6px;background:transparent;color:#668087;font-size:11px;cursor:pointer}
+.ps-chart-switch button[aria-pressed=true]{background:#e8f4ef;color:#087f68;font-weight:750}
+.ps-chart-switch button:focus-visible{outline:3px solid #d5a443;outline-offset:2px}
+.ps-allocation-chart{width:100%;height:220px;min-width:0}
+.ps-allocation-chart-note{margin:0;color:#7b8e87;font-size:10px;line-height:1.55}
+@media(max-width:560px){.ps-allocation-visual{padding:13px}.ps-allocation-visual-head{align-items:flex-start;flex-direction:column}.ps-allocation-chart{height:190px}}
+@media(prefers-reduced-motion:reduce){.ps-allocation-track span{transition:none}}
