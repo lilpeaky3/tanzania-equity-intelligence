@@ -153,6 +153,20 @@ export function PortfolioStudioWorkspace(){
    <button type="button" className="ps-manage-trigger" onClick={()=>setShowPortfolioManager(v=>!v)}>{showPortfolioManager?"Close manager":"＋ New or Manage"}</button>
    {showPortfolioManager?<form className="ps-sidebar-manager" onSubmit={e=>{e.preventDefault();const name=portfolioName.trim();if(name){setFilter(name);setForm(f=>({...f,portfolio:name}));setMessage("Portfolio selected. Add its transactions below.");setShowPortfolioManager(false);}}}><label>Portfolio name<input value={portfolioName} onChange={e=>setPortfolioName(e.target.value)} maxLength={60}/></label><button type="submit">Save / select</button></form>:null}
   </div>
+  <nav className="ps-module-nav" aria-label="TEI workspaces">
+   <span>TEI WORKSPACES</span>
+   <Link href="/">Dashboard</Link>
+   <Link href="/market-intelligence">Market Intelligence</Link>
+   <Link href="/market-data-sandbox">DSE Data Sandbox</Link>
+   <Link href="/equity-screener">Stock Screener</Link>
+   <Link href="/fixed-income">Fixed Income</Link>
+   <Link href="/issuer-reports">Issuer Reports</Link>
+   <Link href="/company-research">Company Analysis</Link>
+   <Link href="/recommendations">Recommendations</Link>
+   <Link href="/portfolio-risk">Portfolio Risk</Link>
+   <Link href="/valuation-studio">Valuation Studio</Link>
+   <Link href="/academic-research">Learning Centre</Link>
+  </nav>
   <nav className="ps-local-nav" aria-label="Portfolio workspace navigation" onClick={e=>{const target=e.target as HTMLElement;if(target.closest("a")&&window.matchMedia("(max-width: 820px)").matches)setWorkspaceNavOpen(false);}}>
    <a href="#sandbox" className={activeWorkspaceSection==="sandbox"?"is-current":""}>◈&nbsp; Sandbox Test Data</a>
    <a href="#transactions" className={activeWorkspaceSection==="transactions"?"is-current":""}>⇄&nbsp; Transaction Register</a>
