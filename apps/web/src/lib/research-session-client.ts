@@ -3,7 +3,7 @@
 export type TeiResearchUser = {
   id: string;
   email: string | null;
-  displayName?: string | null;
+  displayName: string | null;
 };
 
 type SessionPayload = { user: TeiResearchUser | null };
