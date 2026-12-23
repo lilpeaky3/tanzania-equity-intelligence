@@ -113,6 +113,28 @@ function getServerScenarioSnapshot(): null {
   return null;
 }
 
+function getPortfolioStudioSnapshot(): string | null {
+  try {
+    return typeof window === "undefined" ? null : window.localStorage.getItem("tei.portfolio-studio.v1");
+  } catch {
+    return null;
+  }
+}
+
+function subscribeToPortfolioStudioStorage(onChange: () => void): () => void {
+  if (typeof window === "undefined") return () => undefined;
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === "tei.portfolio-studio.v1") onChange();
+  };
+  const onPortfolioChange = () => onChange();
+  window.addEventListener("storage", onStorage);
+  window.addEventListener("tei:portfolio-studio-change", onPortfolioChange);
+  return () => {
+    window.removeEventListener("storage", onStorage);
+    window.removeEventListener("tei:portfolio-studio-change", onPortfolioChange);
+  };
+}
+
 function subscribeToScenarioStorage(onChange: () => void): () => void {
   if (typeof window === "undefined") {
     return () => undefined;
@@ -510,22 +532,28 @@ function MetricCard({
 
 export function PortfolioRiskWorkspace() {
   const [range, setRange] = useState<(typeof RANGE_OPTIONS)[number]>("1Y");
-  const [syntheticTransactions, setSyntheticTransactions] = useState<SavedTransaction[]>([]);
-  const [syntheticPortfolioName, setSyntheticPortfolioName] = useState("Main portfolio");
-  useEffect(() => {
+  const portfolioStudioSnapshot = useSyncExternalStore(
+    subscribeToPortfolioStudioStorage,
+    getPortfolioStudioSnapshot,
+    () => null,
+  );
+  const syntheticTransactions = useMemo(() => {
+    if (!portfolioStudioSnapshot) return [];
     try {
-      const raw = window.localStorage.getItem("tei.portfolio-studio.v1");
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as { transactions?: unknown };
-      if (!Array.isArray(parsed.transactions)) return;
-      const rows = parsed.transactions.filter((item): item is SavedTransaction => typeof item === "object" && item !== null);
-      setSyntheticTransactions(rows);
-      const names = [...new Set(rows.map((row) => typeof row.portfolio === "string" ? row.portfolio : "").filter(Boolean))].sort();
-      if (names.length) setSyntheticPortfolioName(names.includes("Main portfolio") ? "Main portfolio" : names[0]);
+      const parsed = JSON.parse(portfolioStudioSnapshot) as { transactions?: unknown };
+      return Array.isArray(parsed.transactions)
+        ? parsed.transactions.filter((item): item is SavedTransaction => typeof item === "object" && item !== null)
+        : [];
     } catch {
-      setSyntheticTransactions([]);
+      return [];
     }
-  }, []);
+  }, [portfolioStudioSnapshot]);
+  const syntheticPortfolioName = useMemo(() => {
+    const names = [...new Set(syntheticTransactions
+      .map((row) => typeof row.portfolio === "string" ? row.portfolio : "")
+      .filter(Boolean))].sort();
+    return names.includes("Main portfolio") ? "Main portfolio" : names[0] ?? "Main portfolio";
+  }, [syntheticTransactions]);
   const savedSyntheticHoldings = useMemo(
     () => holdingsFromTransactions(syntheticTransactions, syntheticPortfolioName),
     [syntheticTransactions, syntheticPortfolioName],
@@ -591,7 +619,12 @@ export function PortfolioRiskWorkspace() {
     : PERFORMANCE_SERIES;
   const [portfolioDataset, setPortfolioDataset] = useState<PortfolioRiskDataset | null>(null);
   const [chartSource, setChartSource] = useState<"demo" | "user">("user");
-  const selectedChartDataset = syntheticAnalytics ? { portfolioReturns: syntheticAnalytics.portfolioReturns } : (chartSource === "user" ? portfolioDataset : null);
+  const selectedChartDataset = useMemo(
+    () => syntheticAnalytics
+      ? { portfolioReturns: syntheticAnalytics.portfolioReturns }
+      : (chartSource === "user" ? portfolioDataset : null),
+    [syntheticAnalytics, chartSource, portfolioDataset],
+  );
   const selectedChartSeries = useMemo(
     () => selectedChartDataset ? observationSeries(selectedChartDataset) : null,
     [selectedChartDataset],
@@ -614,10 +647,13 @@ export function PortfolioRiskWorkspace() {
   const [scenarioResults, setScenarioResults] = useState<
     Record<string, StressScenarioResult>
   >({});
-  useEffect(() => {
+  const activeHoldingsKey = activeHoldings.map((holding) => holding.id + ":" + holding.weight).join("|");
+  const [portfolioWeightsHoldingsKey, setPortfolioWeightsHoldingsKey] = useState(activeHoldingsKey);
+  if (portfolioWeightsHoldingsKey !== activeHoldingsKey) {
+    setPortfolioWeightsHoldingsKey(activeHoldingsKey);
     setPortfolioWeights(Object.fromEntries(activeHoldings.map((holding) => [holding.id, String(holding.weight * 100)])));
     setScenarioResults({});
-  }, [activeHoldings]);
+  }
   const [isRunning, setIsRunning] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
   const [storageMessage, setStorageMessage] = useState<string | null>(null);
@@ -648,7 +684,13 @@ export function PortfolioRiskWorkspace() {
         recovery: activePortfolio.recovery,
         maximumDrawdown: formatPercent(activePortfolio.maximumDrawdownPercent),
       },
-    [selectedChartSeries],
+    [
+      selectedChartSeries,
+      activePortfolio.drawdownPeak,
+      activePortfolio.drawdownTrough,
+      activePortfolio.recovery,
+      activePortfolio.maximumDrawdownPercent,
+    ],
   );
 
   function updateScenarioList(
