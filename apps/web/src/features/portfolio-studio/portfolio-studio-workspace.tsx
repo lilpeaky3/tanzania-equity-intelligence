@@ -91,6 +91,10 @@ export function PortfolioStudioWorkspace(){
  },[holdings,filter]);
  const allocation=useMemo(()=>calculateAssetWeights(allocationBase),[allocationBase]);
  const weightedHoldings=allocation.holdings;
+ const allocationPriceRows=holdings.filter(h=>h.shares>0);
+ const allocationSourceLabel=allocationPriceRows.length>0&&allocationPriceRows.every(h=>h.priceSource==="TEI_SYNTHETIC_DEMO")?"Synthetic Demo Data":allocationPriceRows.every(h=>h.priceSource==="MANUAL_ENTRY")?"Manual / External Inputs":"Mixed Data Sources";
+ const allocationAsOf=allocationPriceRows.map(h=>h.asOf).filter((date):date is string=>Boolean(date)).sort().at(-1)??"Not available";
+ const allocationChartData=useMemo(()=>weightedHoldings.filter(h=>h.marketValue!==null&&h.marketValue>0).map(h=>({name:h.assetId,value:h.marketValue??0})),[weightedHoldings]);
  const holdingsWithWeights=holdings.map(h=>({...h,weightPercent:h.shares>0&&allocation.totalMarketValue!==null&&allocation.totalMarketValue>0&&h.marketValue!==null?(h.marketValue/allocation.totalMarketValue)*100:null}));
  const totals=useMemo(()=>({invested:holdings.reduce((s,h)=>s+h.netCapital,0),dividends:holdings.reduce((s,h)=>s+h.dividends,0),marketValue:allocation.totalMarketValue,realized:holdings.reduce((s,h)=>s+h.sellProceeds,0)}),[holdings,allocation.totalMarketValue]);
  const portfolios=useMemo(()=>names.map(name=>{const rows=transactions.filter(t=>t.portfolio===name);const dividends=rows.filter(t=>t.kind==="DIVIDEND").reduce((s,t)=>s+t.price,0);const buys=rows.filter(t=>t.kind==="BUY").reduce((s,t)=>s+t.quantity*t.price+t.fees,0);const sells=rows.filter(t=>t.kind==="SELL").reduce((s,t)=>s+t.quantity*t.price-t.fees,0);return{name,transactions:rows.length,assetCount:new Set(rows.map(t=>t.assetId)).size,netInvested:buys-sells,dividends};}),[names,transactions]);
