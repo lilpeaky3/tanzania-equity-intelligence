@@ -82,7 +82,7 @@ export function PortfolioStudioWorkspace(){
  }, []);
  useEffect(() => {
   if (!loaded) return;
-  try { localStorage.setItem(KEY, JSON.stringify({ transactions, prices })); } catch { /* Keep the in-memory portfolio usable if browser storage is full. */ }
+  try { localStorage.setItem(KEY, JSON.stringify({ transactions, prices })); window.dispatchEvent(new Event("tei:portfolio-studio-change")); } catch { /* Keep the in-memory portfolio usable if browser storage is full. */ }
  }, [transactions, prices, loaded]);
  const names=useMemo(()=>[...new Set([...transactions.map(t=>t.portfolio),...prices.map(p=>p.portfolio),portfolioName].filter(Boolean))].sort(),[transactions,prices,portfolioName]);
  const visible=filter==="All portfolios"?transactions:transactions.filter(t=>t.portfolio===filter);
