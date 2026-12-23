@@ -129,10 +129,10 @@ export function PortfolioStudioWorkspace(){
  function exportCsv(){const rows=[["portfolio","date","type","asset_id","quantity","price_or_dividend_tzs","fees_tzs","note","source"],...transactions.map(t=>[t.portfolio,t.date,t.kind,t.assetId,String(t.quantity),String(t.price),String(t.fees),t.note,t.sourceCode??""])];const csv=rows.map(r=>r.map(v=>'"'+String(v).replaceAll('"','""')+'"').join(",")).join("\n");const url=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="tei-portfolio-transactions.csv";a.click();URL.revokeObjectURL(url);}
  return <main className={workspaceNavOpen?"ps-shell":"ps-shell ps-nav-collapsed"}>
  <header className="ps-commandbar">
-  <div className="ps-command-brand"><button type="button" className="ps-nav-toggle" aria-label="Toggle portfolio navigation" aria-expanded={workspaceNavOpen} onClick={()=>setWorkspaceNavOpen(v=>!v)}><span/><span/><span/></button><span className="ps-brand-mark">▥</span><span><strong>Portfolio Management Studio | TEI</strong><small>Workspace&nbsp; / &nbsp;Portfolio Management</small></span></div>
+  <div className="ps-command-brand"><button type="button" className="ps-nav-toggle" aria-label={workspaceNavOpen?"Collapse portfolio navigation":"Expand portfolio navigation"} aria-controls="ps-workspace-sidebar" aria-expanded={workspaceNavOpen} onClick={()=>setWorkspaceNavOpen(v=>!v)}><span/><span/><span/></button><span className="ps-brand-mark">▥</span><span><strong>Portfolio Management Studio | TEI</strong><small>Workspace&nbsp; / &nbsp;Portfolio Management</small></span></div>
   <div className="ps-command-actions"><span className="ps-environment"><i/> DEVELOPMENT</span><label className="ps-global-search"><span>⌕</span><input aria-label="Search assets and transactions" placeholder="Search assets, transactions…" value={searchQuery} onChange={e=>setSearchQuery(e.target.value)}/>{searchQuery?<button type="button" className="ps-search-clear" aria-label="Clear search" onClick={()=>setSearchQuery("")}>×</button>:null}</label><span className="ps-command-avatar">D</span></div>
  </header>
- <aside className="ps-sidebar">
+ <aside id="ps-workspace-sidebar" className="ps-sidebar">
   <div className="ps-sidebar-section">
    <label htmlFor="ps-portfolio-select">PORTFOLIO SELECTOR</label>
    <select id="ps-portfolio-select" value={filter} onChange={e=>{setFilter(e.target.value);if(e.target.value!=="All portfolios"){setPortfolioName(e.target.value);setForm(f=>({...f,portfolio:e.target.value}));}}}>
@@ -141,7 +141,7 @@ export function PortfolioStudioWorkspace(){
    <button type="button" className="ps-manage-trigger" onClick={()=>setShowPortfolioManager(v=>!v)}>{showPortfolioManager?"Close manager":"＋ New or Manage"}</button>
    {showPortfolioManager?<form className="ps-sidebar-manager" onSubmit={e=>{e.preventDefault();const name=portfolioName.trim();if(name){setFilter(name);setForm(f=>({...f,portfolio:name}));setMessage("Portfolio selected. Add its transactions below.");setShowPortfolioManager(false);}}}><label>Portfolio name<input value={portfolioName} onChange={e=>setPortfolioName(e.target.value)} maxLength={60}/></label><button type="submit">Save / select</button></form>:null}
   </div>
-  <nav className="ps-local-nav" aria-label="Portfolio workspace navigation" onClick={e=>{const target=e.target as HTMLElement;if(target.closest("a"))setWorkspaceNavOpen(true);}}>
+  <nav className="ps-local-nav" aria-label="Portfolio workspace navigation" onClick={e=>{const target=e.target as HTMLElement;if(target.closest("a")&&window.matchMedia("(max-width: 820px)").matches)setWorkspaceNavOpen(false);}}>
    <a href="#sandbox" className="is-current">◈&nbsp; Sandbox Test Data</a>
    <a href="#transactions">⇄&nbsp; Transaction Register</a>
    <a href="#allocation">◉&nbsp; Asset Allocation</a>
