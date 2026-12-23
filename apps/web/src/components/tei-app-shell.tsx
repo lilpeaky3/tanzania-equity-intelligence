@@ -30,7 +30,6 @@ const navigationGroups = [
     label: "Markets",
     items: [
       { label: "Market Intelligence Centre", href: "/market-intelligence", icon: ChartNoAxesCombined },
-      { label: "DSE Data Sandbox", href: "/market-data-sandbox", icon: FlaskConical },
       { label: "Stock Screener", href: "/equity-screener", icon: Search },
       { label: "Bond calculation", href: "/fixed-income", icon: Landmark },
     ],
@@ -38,7 +37,6 @@ const navigationGroups = [
   {
     label: "Research",
     items: [
-      { label: "Issuer Reports", href: "/issuer-reports", icon: Building2 },
       { label: "Company Analysis", href: "/company-research", icon: Building2 },
       { label: "Investment Recommendations", href: "/recommendations", icon: ChartNoAxesCombined },
     ],
