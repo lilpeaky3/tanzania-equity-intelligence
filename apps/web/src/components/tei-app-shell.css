@@ -37,7 +37,7 @@
 .tei-topbar-actions { display:flex; align-items:center; gap:12px; }
 .tei-environment { border:1px solid #e3eae8; border-radius:20px; padding:6px 10px; color:#758a88; font:12px var(--mono); display:flex; align-items:center; gap:7px; }
 .tei-environment i { width:6px; height:6px; border-radius:50%; background:#c49b59; }
-.tei-search-toggle,.tei-mobile-toggle { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:7px; background:transparent; color:#718188; cursor:pointer; }
+.tei-search-toggle,.tei-nav-toggle { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:7px; background:transparent; color:#718188; cursor:pointer; }
 .tei-search-disclosure { position:relative; }
 .tei-search-disclosure summary { list-style:none; }
 .tei-search-disclosure summary::-webkit-details-marker { display:none; }
@@ -57,7 +57,7 @@
 .tei-search-results { max-height:220px; overflow:auto; display:flex; flex-direction:column; margin-top:8px; }
 .tei-search-results a,.tei-search-results span { padding:9px 8px; border-radius:6px; color:#41575b; font-size:12px; }
 .tei-search-results a:hover { background:#edf6f3; }
-.tei-mobile-toggle,.tei-nav-backdrop { display:none; }
+.tei-nav-backdrop { display:none; }
 
 .tei-content > main.app-shell,
 .tei-content > main.valuation-shell,
@@ -98,7 +98,6 @@
   .tei-sidebar-open { transform:translateX(0); }
   .tei-nav-backdrop { display:block; position:fixed; inset:0; z-index:29; border:0; background:rgba(9,24,31,.42); }
   .tei-main { margin-left:0; }
-  .tei-mobile-toggle { display:grid; }
   .tei-topbar { justify-content:flex-start; gap:13px; padding:0 22px; }
   .tei-topbar-actions { margin-left:auto; }
   .tei-search-panel { right:22px; }
@@ -116,4 +115,13 @@
 .tei-content > main.app-shell > .main-area {
   margin-left: 0;
   min-width: 0;
+}
+
+/* Desktop navigation can be tucked away to give workspaces more room. */
+.tei-nav-toggle { width:32px; height:32px; display:grid; place-items:center; border:0; border-radius:7px; background:transparent; color:#718188; cursor:pointer; }
+.tei-nav-toggle:hover { background:#edf4f1; color:#236e64; }
+.tei-app-shell-nav-hidden .tei-sidebar { transform:translateX(-105%); }
+.tei-app-shell-nav-hidden .tei-main { margin-left:0; }
+@media(max-width:820px) {
+  .tei-nav-toggle { margin-right:0; }
 }

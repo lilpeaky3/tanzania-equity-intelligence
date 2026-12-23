@@ -276,6 +276,10 @@ function ObservationChart({
   const py = (value: number) => project(value, yScale, H - M.bottom, M.top);
   const coordinates = values.map((value, index) => ({ x: px(index), y: py(value) }));
   const path = linePath(coordinates);
+  const trendSegments = coordinates.slice(1).map((point, index) => ({
+    d: `M ${coordinates[index].x.toFixed(2)} ${coordinates[index].y.toFixed(2)} L ${point.x.toFixed(2)} ${point.y.toFixed(2)}`,
+    color: values[index + 1] > values[index] ? "#23845e" : values[index + 1] < values[index] ? "#c44747" : "#8a9693",
+  }));
   const baselineY = kind === "drawdown" ? py(0) : H - M.bottom;
   const area = `${path} L ${px(points.length - 1).toFixed(2)} ${baselineY} L ${px(0).toFixed(2)} ${baselineY} Z`;
   const xTickCount = Math.min(points.length, 6);
@@ -311,9 +315,11 @@ function ObservationChart({
         <line className="risk-chart-baseline" x1={M.left} x2={W - M.right} y1={py(100)} y2={py(100)} />
       )}
       <path className={kind === "drawdown" ? "risk-drawdown-area" : "risk-chart-area"} d={area} />
-      <path className={lineClass} d={path} />
+      {trendSegments.map((segment, index) => (
+        <path className={lineClass} d={segment.d} key={`${points[index].period}-${points[index + 1].period}`} style={{ stroke: segment.color }} />
+      ))}
       {showDots && coordinates.map((point, index) => (
-        <circle className={dotClass} cx={point.x} cy={point.y} key={points[index].period} r="3">
+        <circle className={dotClass} cx={point.x} cy={point.y} key={points[index].period} r="3" style={{ stroke: index === 0 ? trendSegments[0]?.color : trendSegments[index - 1]?.color }}>
           <title>{`Observation ${points[index].period}: ${kind === "performance"
             ? `index ${points[index].value.toFixed(2)}`
             : `drawdown ${points[index].drawdown.toFixed(2)}%`}`}</title>

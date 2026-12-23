@@ -28,6 +28,7 @@ export interface MarketBar {
   turnover?: string | number | null;
   [key: string]: unknown;
 }
+export interface MarketAccess { roles: string[]; can_read_market_data: boolean; can_manage_market_data: boolean }
 export interface MarketUser { id: string; email?: string | null }
 export type MarketSeriesType =
   | "equity_daily_bar"
@@ -92,10 +93,15 @@ export interface IngestionRun {
   [key: string]: unknown;
 }
 async function errorMessage(response: Response) {
-  try {
-    const body = await response.json();
-    return typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail ?? body);
-  } catch { return `Request failed (HTTP ${response.status}).`; }
+  const status = response.status;
+  if (status === 401) return "Your TEI session has expired. Sign in again to continue.";
+  if (status === 403) return "Your account does not have permission to access this market-data feature.";
+  if (status === 404) return "The requested market-data service or record is unavailable.";
+  if (status === 409) return "This import conflicts with an existing recorded batch.";
+  if (status === 422) return "The request could not be processed. Check the selected instrument, dates and file.";
+  if (status === 429) return "The market-data service is receiving too many requests. Please wait and try again.";
+  if (status >= 500) return `The market-data service is temporarily unavailable (HTTP ${status}). Your request was not completed. Please try again later.`;
+  return `The market-data request could not be completed (HTTP ${status}).`;
 }
 async function marketGet<T>(path: string): Promise<T> {
   const response = await fetch(`/api/market-data${path}`, {
@@ -115,6 +121,7 @@ async function marketPost<T>(path: string, body: BodyInit, contentType: string):
   return response.json() as Promise<T>;
 }
 export const marketApi = {
+  access: () => marketGet<MarketAccess>("/access"),
   sources: () => marketGet<{ sources: MarketSource[] }>("/sources"),
   coverage: () => marketGet<{ coverage: MarketCoverage[]; analytics_rule: string }>("/coverage"),
   overview: () => marketGet<MarketOverview>("/overview"),

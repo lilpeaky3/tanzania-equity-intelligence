@@ -16,7 +16,6 @@ import {
   Search,
   ShieldCheck,
   Wallet,
-  X,
 } from "lucide-react";
 import "./tei-app-shell.css";
 
@@ -73,11 +72,18 @@ const navigationGroups = [
 
 const navigation = navigationGroups.flatMap(group => group.items);
 
+/** Matches the 820px breakpoint where the sidebar becomes a slide-over drawer. */
+function isNarrowScreen() {
+  return typeof window !== "undefined" && window.matchMedia("(max-width: 820px)").matches;
+}
+
 export function TeiAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [desktopNavHidden, setDesktopNavHidden] = useState(false);
+  const [sessionChecked, setSessionChecked] = useState(false);
   const [query, setQuery] = useState("");
   const [user, setUser] = useState<{ id: string; email: string | null; displayName: string | null } | null>(null);
   const [accountError, setAccountError] = useState("");
@@ -95,7 +101,8 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
           const payload = await response.json() as { user?: typeof user };
           if (active) setUser(payload.user ?? null);
         })
-        .catch(() => { if (active) setUser(null); });
+        .catch(() => { if (active) setUser(null); })
+        .finally(() => { if (active) setSessionChecked(true); });
     };
     const onAuthChange = (event: Event) => {
       const detail = (event as CustomEvent<typeof user>).detail;
@@ -139,10 +146,12 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
       ? searchParams.get("method") === expectedMethod
       : !searchParams.has("method");
   };
-  const current = navigation.find(isActive);
+
+  // Keep the public landing dashboard full-screen until a user signs in.
+  if (pathname === "/" && (!sessionChecked || !user)) return <>{children}</>;
 
   return (
-    <div className="tei-app-shell">
+    <div className={desktopNavHidden ? "tei-app-shell tei-app-shell-nav-hidden" : "tei-app-shell"}>
       {mobileOpen ? (
         <button
           className="tei-nav-backdrop"
@@ -204,16 +213,13 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
       <section className="tei-main">
         <header className="tei-topbar">
           <button
-            className="tei-mobile-toggle"
-            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(value => !value)}
+            className="tei-nav-toggle"
+            aria-label="Toggle navigation"
+            aria-expanded={isNarrowScreen() ? mobileOpen : !desktopNavHidden}
+            onClick={() => (isNarrowScreen() ? setMobileOpen(value => !value) : setDesktopNavHidden(value => !value))}
           >
-            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
+            <Menu size={20} />
           </button>
-          <div className="tei-breadcrumb">
-            <span>Workspace</span><b>/</b><strong>{current?.label ?? "Workspace"}</strong>
-          </div>
           <div className="tei-topbar-actions">
             <span className="tei-environment"><i /> DEVELOPMENT</span>
             <details className="tei-search-disclosure">
