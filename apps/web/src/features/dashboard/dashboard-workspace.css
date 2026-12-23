@@ -1,0 +1,186 @@
+.tei-market-dashboard { --dash-ink:#203a43; --dash-muted:#607479; --dash-soft:#71858a; --dash-line:#e3ebe8; --dash-teal:#147d75; --dash-green:#23845e; --dash-red:#b45b50; --dash-gold:#b58b43; min-height:calc(100vh - 66px); background:#f3f7f5; color:var(--dash-ink); }
+.tei-dashboard-content { width:100%; max-width:1600px; margin:0 auto; padding:26px 34px 24px; }
+.tei-dashboard-hero { min-height:190px; display:flex; align-items:center; justify-content:space-between; gap:24px; overflow:hidden; position:relative; padding:27px 32px; border:1px solid #dce9e4; border-radius:12px; background:linear-gradient(112deg,#fff 0%,#f4faf7 60%,#e4f1eb 100%); }
+.tei-dashboard-hero:after { content:""; position:absolute; width:360px; height:360px; right:-150px; top:-205px; border:28px solid rgba(20,125,117,.10); border-radius:50%; pointer-events:none; }
+.tei-dashboard-hero-copy { position:relative; z-index:1; max-width:760px; }
+.tei-dashboard-eyebrow,.tei-dashboard-section-kicker { display:flex; align-items:center; gap:8px; color:#26766a; font:600 10px var(--mono); letter-spacing:.12em; }
+.tei-dashboard-eyebrow i { width:7px; height:7px; border-radius:50%; background:#23845e; box-shadow:0 0 0 4px #e0f1e8; }
+.tei-dashboard-hero h1 { margin:13px 0 8px; color:#183748; font:750 clamp(30px,3.4vw,45px)/1.08 var(--display); letter-spacing:-.05em; }
+.tei-dashboard-hero h1 em { color:#17825e; font-style:normal; }
+.tei-dashboard-hero-copy > p { max-width:620px; margin:0; color:#5d7376; font-size:13px; line-height:1.7; }
+.tei-dashboard-hero-actions { display:flex; flex-wrap:wrap; align-items:center; gap:10px 18px; margin-top:18px; }
+.tei-dashboard-primary,.tei-dashboard-secondary { min-height:38px; display:inline-flex; align-items:center; justify-content:center; gap:8px; border-radius:7px; font-size:12px; font-weight:650; }
+.tei-dashboard-primary { padding:0 14px; color:#fff; background:#126b61; }
+.tei-dashboard-primary:hover { background:#0d574f; }
+.tei-dashboard-secondary { color:#236e64; }
+.tei-dashboard-secondary:hover { text-decoration:underline; text-underline-offset:3px; }
+.tei-dashboard-hero-mark { position:relative; z-index:1; width:190px; min-width:155px; height:132px; display:flex; flex-direction:column; justify-content:center; align-items:center; border-left:1px solid #d8e7e0; color:#147d75; }
+.tei-dashboard-mark-bars { height:53px; display:flex; align-items:end; gap:7px; padding-bottom:5px; border-bottom:2px solid #83b7a8; }
+.tei-dashboard-mark-bars i { width:15px; border-radius:3px 3px 0 0; background:#248b68; }
+.tei-dashboard-mark-bars i:nth-child(1){height:22px;opacity:.65}.tei-dashboard-mark-bars i:nth-child(2){height:33px;opacity:.8}.tei-dashboard-mark-bars i:nth-child(3){height:43px}.tei-dashboard-mark-bars i:nth-child(4){height:52px;background:#b58b43}
+.tei-dashboard-hero-mark > span { margin-top:4px; font:800 25px var(--display); letter-spacing:.08em; }
+.tei-dashboard-hero-mark small { color:#69857c; font:8px var(--mono); letter-spacing:.08em; }
+.tei-dashboard-data-ribbon { min-height:43px; display:flex; align-items:center; flex-wrap:wrap; gap:9px 13px; margin:12px 0; padding:9px 14px; border:1px solid #d7e6df; border-radius:8px; background:#eaf4ef; color:#4e6e65; font-size:11px; }
+.tei-dashboard-data-ribbon strong { color:#286b59; font-size:10px; letter-spacing:.06em; }
+.tei-dashboard-data-ribbon > i { width:3px; height:3px; border-radius:50%; background:#9bb9ac; }
+.tei-dashboard-live-dot { width:7px; height:7px; border-radius:50%; background:#c39a51; box-shadow:0 0 0 3px #f5ebd7; }
+.tei-dashboard-data-ribbon a { margin-left:auto; display:inline-flex; align-items:center; gap:4px; color:#26766a; font-weight:650; }
+.tei-dashboard-metrics { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin-bottom:13px; }
+.tei-dashboard-metric { min-width:0; min-height:105px; display:flex; align-items:center; gap:13px; padding:15px; border:1px solid var(--dash-line); border-radius:9px; background:#fff; box-shadow:0 2px 8px rgba(26,63,53,.025); }
+.tei-dashboard-metric-icon { width:38px; height:38px; flex:0 0 auto; display:grid; place-items:center; border-radius:9px; color:#21816b; background:#e8f4ee; }
+.tei-dashboard-metric-icon.is-gold { color:#a77d34; background:#f7f0e2; }
+.tei-dashboard-metric > div:last-child { display:flex; flex-direction:column; min-width:0; gap:4px; }
+.tei-dashboard-metric > div:last-child > span { color:#607479; font-size:11px; }
+.tei-dashboard-metric strong { color:#203d47; font:700 clamp(20px,2vw,26px) var(--display); letter-spacing:-.035em; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.tei-dashboard-metric small { color:#81918e; font-size:10px; }
+.is-positive { color:var(--dash-green)!important; }.is-negative { color:var(--dash-red)!important; }
+.tei-dashboard-market-grid { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(360px,.85fr); gap:13px; margin-bottom:23px; }
+.tei-dashboard-panel { min-width:0; padding:18px; border:1px solid var(--dash-line); border-radius:9px; background:#fff; box-shadow:0 2px 8px rgba(26,63,53,.025); }
+.tei-dashboard-panel-heading { min-height:48px; display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:9px; }
+.tei-dashboard-panel-heading h2,.tei-dashboard-section-heading h2 { margin:5px 0 4px; color:#233e48; font:700 18px var(--display); letter-spacing:-.025em; }
+.tei-dashboard-panel-heading p,.tei-dashboard-section-heading p { margin:0; color:#718388; font-size:11px; line-height:1.5; }
+.tei-dashboard-period { padding:5px 8px; border-radius:5px; background:#edf5f1; color:#3c7868; font:9px var(--mono); white-space:nowrap; }
+.tei-dashboard-chart { min-width:0; }
+.tei-dashboard-chart-foot { display:flex; justify-content:space-between; gap:10px; padding-top:8px; border-top:1px solid #edf1ef; color:#81918e; font-size:10px; }
+.tei-dashboard-chart-foot strong { color:#536c68; font-weight:650; }
+.tei-dashboard-panel-heading > a { display:inline-flex; align-items:center; gap:4px; color:#26766a; font-size:11px; font-weight:650; white-space:nowrap; }
+.tei-dashboard-movers-labels,.tei-dashboard-mover { display:grid; grid-template-columns:minmax(80px,1fr) minmax(80px,1fr) minmax(90px,.9fr); align-items:center; gap:8px; }
+.tei-dashboard-movers-labels { padding:9px 8px; border-radius:6px; background:#f2f6f4; color:#70817f; font-size:10px; }
+.tei-dashboard-movers-labels span:not(:first-child),.tei-dashboard-mover > span:not(:first-child) { text-align:right; }
+.tei-dashboard-mover { min-height:34px; padding:6px 8px; border-bottom:1px solid #edf1ef; font-size:11px; }
+.tei-dashboard-mover strong { color:#40585b; font-weight:650; }
+.tei-dashboard-mover > span:nth-child(2) { color:#42595d; font-variant-numeric:tabular-nums; }
+.tei-dashboard-mover > span:last-child { display:flex; align-items:center; justify-content:flex-end; gap:3px; font-variant-numeric:tabular-nums; }
+.tei-dashboard-movers-divider { padding:12px 8px 5px; color:#879691; font:9px var(--mono); letter-spacing:.06em; }
+.tei-dashboard-movers-list.is-losers .tei-dashboard-mover:last-child { border-bottom:0; }
+.tei-dashboard-workspaces { margin-bottom:17px; }
+.tei-dashboard-section-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:12px; }
+.tei-dashboard-section-heading > span { color:#879691; font:9px var(--mono); letter-spacing:.08em; }
+.tei-dashboard-workspace-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+.tei-dashboard-workspace-card { min-width:0; min-height:142px; display:flex; flex-direction:column; padding:14px; border:1px solid var(--dash-line); border-radius:8px; background:#fff; transition:border-color .15s ease,transform .15s ease,box-shadow .15s ease; }
+.tei-dashboard-workspace-card:hover { border-color:#a8cfc0; transform:translateY(-2px); box-shadow:0 7px 20px rgba(26,63,53,.06); }
+.tei-dashboard-workspace-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:11px; }
+.tei-dashboard-workspace-top > span { width:30px; height:30px; display:grid; place-items:center; border-radius:7px; background:#eaf4ef; color:#287b69; }
+.tei-dashboard-workspace-top small { color:#81918e; font:9px var(--mono); letter-spacing:.06em; }
+.tei-dashboard-workspace-card > strong { color:#29434b; font-size:12px; }
+.tei-dashboard-workspace-card > p { margin:5px 0 10px; color:#6b7e80; font-size:10px; line-height:1.5; }
+.tei-dashboard-workspace-link { display:flex; align-items:center; gap:4px; margin-top:auto; color:#287b69; font-size:10px; font-weight:650; }
+.tei-dashboard-integrity { display:flex; align-items:center; justify-content:space-between; gap:14px; padding:13px 15px; border:1px solid #e8e1cf; border-radius:8px; background:#faf8f1; }
+.tei-dashboard-integrity > div { display:flex; align-items:flex-start; gap:10px; min-width:0; }
+.tei-dashboard-integrity > div > svg { flex:0 0 auto; margin-top:1px; color:#927542; }
+.tei-dashboard-integrity span { display:flex; flex-direction:column; gap:4px; }
+.tei-dashboard-integrity strong { color:#5b503b; font-size:11px; }
+.tei-dashboard-integrity small { color:#746b57; font-size:10px; line-height:1.55; }
+.tei-dashboard-integrity > a { flex:0 0 auto; display:inline-flex; align-items:center; gap:5px; color:#75613a; font-size:10px; font-weight:650; }
+.tei-dashboard-footer { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:16px; padding-top:13px; border-top:1px solid #e3ebe8; color:#8a9996; font-size:10px; }
+.tei-dashboard-footer > span:nth-child(2),.tei-dashboard-footer > a { display:inline-flex; align-items:center; gap:5px; }
+.tei-dashboard-footer > a { color:#557e73; }
+.tei-market-dashboard a:focus-visible { outline:3px solid #147d75; outline-offset:3px; border-radius:5px; }
+@media(max-width:1180px){.tei-dashboard-content{padding-inline:24px}.tei-dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.tei-dashboard-market-grid{grid-template-columns:1fr}.tei-dashboard-movers-panel{display:grid;grid-template-columns:1fr;}}
+@media(max-width:820px){.tei-dashboard-content{padding:20px 18px}.tei-dashboard-hero-mark{width:140px}.tei-dashboard-workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.tei-dashboard-data-ribbon a{margin-left:0}}
+@media(max-width:560px){.tei-dashboard-content{padding:14px 12px}.tei-dashboard-hero{padding:20px 17px}.tei-dashboard-hero-mark{display:none}.tei-dashboard-hero h1{font-size:32px}.tei-dashboard-metrics{grid-template-columns:1fr 1fr;gap:8px}.tei-dashboard-metric{align-items:flex-start;flex-direction:column;gap:8px;padding:11px;min-height:128px}.tei-dashboard-metric strong{font-size:19px}.tei-dashboard-market-grid{grid-template-columns:minmax(0,1fr)}.tei-dashboard-panel{padding:13px}.tei-dashboard-workspace-grid{grid-template-columns:1fr}.tei-dashboard-section-heading{align-items:flex-start;flex-direction:column}.tei-dashboard-integrity{align-items:flex-start;flex-direction:column}.tei-dashboard-integrity>a{margin-left:29px}.tei-dashboard-footer{align-items:flex-start;flex-direction:column}.tei-dashboard-data-ribbon{align-items:flex-start}.tei-dashboard-data-ribbon>i{display:none}.tei-dashboard-movers-labels,.tei-dashboard-mover{grid-template-columns:minmax(65px,1fr) minmax(70px,1fr) minmax(78px,.9fr);gap:5px}}
+@media(prefers-reduced-motion:reduce){.tei-dashboard-workspace-card{transition:none}.tei-dashboard-workspace-card:hover{transform:none}}
+
+.tei-dashboard-feature-ticker { display:grid; grid-template-columns:190px minmax(0,1fr); align-items:center; gap:16px; margin:0 0 22px; padding:13px 15px; overflow:hidden; border:1px solid #dce9e4; border-radius:9px; background:linear-gradient(100deg,#eaf4ef,#fff 70%); }
+.tei-dashboard-feature-ticker-heading { display:flex; flex-direction:column; gap:5px; }
+.tei-dashboard-feature-ticker-heading strong { color:#29434b; font-size:12px; }
+ .tei-dashboard-feature-track { display:block; width:100%; min-width:0; overflow:hidden; position:relative; }
+.tei-dashboard-feature-belt { display:flex; width:max-content; align-items:center; animation:tei-feature-belt 48s linear infinite; }
+.tei-dashboard-feature-belt:hover { animation-play-state:paused; }
+.tei-dashboard-feature-items { display:flex; align-items:center; gap:9px; width:max-content; }
+.tei-dashboard-feature-pill { display:inline-flex; align-items:center; gap:7px; min-height:34px; padding:0 12px; border:1px solid #d9e8e1; border-radius:999px; background:#fff; color:#286b59; font-size:11px; font-weight:650; white-space:nowrap; transition:background .15s ease,border-color .15s ease; }
+.tei-dashboard-feature-pill:hover { border-color:#9fc8b7; background:#f3faf6; }
+.tei-dashboard-feature-pill > span { color:#b58b43; font-size:13px; }
+@media(max-width:560px){.tei-dashboard-feature-ticker{grid-template-columns:1fr;gap:10px;margin-bottom:18px;padding:12px}.tei-dashboard-feature-track{margin-inline:-2px}}
+
+ .tei-dashboard-feature-items { padding-right:9px; flex:0 0 auto; }
+@keyframes tei-feature-belt { from { transform:translateX(0); } to { transform:translateX(-50%); } }
+.tei-dashboard-synthetic-label { color:#805b1e!important; background:#fff1d6; border:1px solid #ead5a9; border-radius:999px; padding:5px 9px; font-size:9px!important; letter-spacing:.06em; }
+.tei-dashboard-data-ribbon { min-height:48px; border-color:#e4d5b4; background:#fbf6e9; color:#685a3f; }
+.tei-dashboard-data-ribbon strong { color:#795b27; }
+.tei-dashboard-live-dot { background:#c18b32; box-shadow:0 0 0 3px #f2e5c8; }
+@media(prefers-reduced-motion:reduce){.tei-dashboard-feature-belt{animation:none;overflow-x:auto;width:auto}.tei-dashboard-feature-track{overflow-x:auto}}
+
+/* Dar es Salaam harbour banner */
+.tei-dashboard-hero {
+  background-image:linear-gradient(90deg,rgba(7,31,43,.88) 0%,rgba(7,43,53,.72) 52%,rgba(7,43,53,.28) 100%),url("https://raw.githubusercontent.com/lilpeaky3/tanzania-equity-intelligence/feat/synthetic-market-dashboard/apps/web/public/Dar_Es_Salaam_Waterfront_%2834472394020%29.jpg");
+  background-position:center,center 48%;
+  background-size:cover;
+  border-color:#174e5b;
+  color:#fff;
+}
+.tei-dashboard-hero:after { border-color:rgba(255,255,255,.14); }
+.tei-dashboard-hero h1 { color:#fff; text-shadow:0 2px 16px rgba(0,0,0,.18); }
+.tei-dashboard-hero h1 em { color:#77d8b2; }
+.tei-dashboard-eyebrow,.tei-dashboard-section-kicker { color:#b8e8d9; }
+.tei-dashboard-eyebrow i { background:#7be0b3; box-shadow:0 0 0 4px rgba(123,224,179,.2); }
+.tei-dashboard-hero-copy > p { color:rgba(255,255,255,.88); }
+.tei-dashboard-primary { background:#16866e; }
+.tei-dashboard-primary:hover { background:#0e6b58; }
+.tei-dashboard-secondary { color:#fff; }
+.tei-dashboard-hero-mark { color:#fff; }
+.tei-dashboard-hero-mark small { color:rgba(255,255,255,.76); }
+@media(max-width:700px){.tei-dashboard-hero{background-position:center,58% center;padding:23px 20px}.tei-dashboard-hero-mark{display:none}}
+
+/* Two independent, sequential vertical sample-mover tickers */
+.tei-dashboard-movers-viewport { height:170px; overflow:hidden; position:relative; }
+.tei-dashboard-movers-belt { display:flex; flex-direction:column; width:100%; animation:tei-movers-scroll 18s linear infinite; will-change:transform; }
+.tei-dashboard-movers-viewport:hover .tei-dashboard-movers-belt { animation-play-state:paused; }
+.tei-dashboard-movers-belt .tei-dashboard-movers-list { flex:0 0 auto; }
+.tei-dashboard-movers-divider { padding:10px 8px 6px; color:#879691; font:9px var(--mono); letter-spacing:.06em; }
+@keyframes tei-movers-scroll { from { transform:translateY(0); } to { transform:translateY(-50%); } }
+@media(prefers-reduced-motion:reduce){.tei-dashboard-movers-belt{animation:none}}
+
+/* Selectable dashboard Market Trend controls */
+.tei-dashboard-trend-heading { align-items:flex-start; }
+.tei-dashboard-trend-controls { display:grid; grid-template-columns:auto minmax(130px,170px); align-items:center; gap:6px 9px; flex:0 0 auto; }
+.tei-dashboard-trend-controls label { color:#75878b; font-size:10px; font-weight:650; }
+.tei-dashboard-trend-controls select { min-width:0; min-height:31px; padding:5px 27px 5px 9px; border:1px solid #dce5e9; border-radius:6px; background:#fff; color:#294650; font:600 11px var(--mono); }
+.tei-dashboard-trend-controls select:focus-visible { outline:2px solid #16866e; outline-offset:2px; }
+.tei-dashboard-trend-controls select:disabled { color:#7a8b8e; background:#f4f7f6; cursor:not-allowed; }
+.tei-dashboard-trend-source { margin:8px 0 0; color:#927342; font:9px var(--mono); letter-spacing:.05em; }
+@media(max-width:700px){.tei-dashboard-trend-heading{flex-direction:column}.tei-dashboard-trend-controls{width:100%;grid-template-columns:82px minmax(0,1fr)}}
+
+/* Improve visibility of the top-mover section labels and full turnover value */
+.tei-dashboard-movers-divider {
+  display:block;
+  margin-top:5px;
+  padding:9px 10px 7px;
+  border-left:3px solid #23845e;
+  border-radius:3px;
+  background:#edf5f1;
+  color:#365b50;
+  font:700 10px/1.35 var(--mono);
+  letter-spacing:.075em;
+}
+.tei-dashboard-turnover-metric strong {
+  overflow:visible;
+  text-overflow:clip;
+  white-space:nowrap;
+  font-size:clamp(11px,1.25vw,18px);
+  letter-spacing:-.045em;
+  font-variant-numeric:tabular-nums;
+}
+@media(max-width:560px) {
+  .tei-dashboard-turnover-metric strong { font-size:11px; letter-spacing:-.055em; }
+  .tei-dashboard-movers-divider { font-size:9.5px; }
+}
+
+/* Public full-screen landing dashboard (shown before authentication). */
+.tei-market-dashboard { min-height:100vh; }
+.tei-dashboard-content { max-width:1720px; padding:20px clamp(16px,3vw,48px) 28px; }
+.tei-public-dashboard-header { min-height:54px; display:flex; align-items:center; justify-content:space-between; gap:18px; margin-bottom:15px; }
+.tei-public-brand { display:flex; align-items:center; gap:11px; color:#203d47; }
+.tei-public-brand-mark { width:39px; height:39px; display:grid; place-items:center; border-radius:9px; background:#153a49; color:#fff; font:800 13px var(--display); letter-spacing:.04em; box-shadow:inset 0 -3px 0 #16866e; }
+.tei-public-brand > span:last-child { display:flex; flex-direction:column; gap:3px; }
+.tei-public-brand strong { color:#203d47; font:750 13px var(--display); }
+.tei-public-brand small { color:#718388; font-size:10px; }
+.tei-public-login { min-height:37px; display:inline-flex; align-items:center; justify-content:center; gap:7px; padding:0 16px; border:1px solid #cfe0d9; border-radius:7px; background:#fff; color:#176b5d; font-size:12px; font-weight:700; box-shadow:0 2px 7px rgba(26,63,53,.04); }
+.tei-public-login:hover { border-color:#8bbcac; background:#f2faf6; }
+.tei-public-brand:focus-visible,.tei-public-login:focus-visible { outline:3px solid #147d75; outline-offset:3px; }
+@media(max-width:560px) {
+  .tei-dashboard-content { padding:10px 12px 22px; }
+  .tei-public-dashboard-header { min-height:48px; margin-bottom:10px; }
+  .tei-public-brand-mark { width:35px; height:35px; }
+  .tei-public-brand strong { font-size:12px; }
+}
