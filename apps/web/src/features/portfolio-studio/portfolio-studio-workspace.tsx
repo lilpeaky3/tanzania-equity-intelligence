@@ -34,6 +34,18 @@ export function PortfolioStudioWorkspace(){
  const [showPortfolioManager,setShowPortfolioManager]=useState(false);
  const [searchQuery,setSearchQuery]=useState("");
  const [workspaceNavOpen,setWorkspaceNavOpen]=useState(true);
+ const [activeWorkspaceSection,setActiveWorkspaceSection]=useState("sandbox");
+ useEffect(()=>{
+  const ids=["sandbox","transactions","valuation","holdings","allocation","comparison","audit"];
+  const nodes=ids.map(id=>document.getElementById(id)).filter((node):node is HTMLElement=>node instanceof HTMLElement);
+  if(!nodes.length)return;
+  const observer=new IntersectionObserver(entries=>{
+   const visibleEntries=entries.filter(entry=>entry.isIntersecting).sort((a,b)=>b.intersectionRatio-a.intersectionRatio);
+   if(visibleEntries[0])setActiveWorkspaceSection(visibleEntries[0].target.id);
+  },{rootMargin:"-12% 0px -72% 0px",threshold:[0,.15,.35,.6]});
+  nodes.forEach(node=>observer.observe(node));
+  return()=>observer.disconnect();
+ },[]);
  useEffect(() => {
   let active = true;
   queueMicrotask(() => {
@@ -142,12 +154,12 @@ export function PortfolioStudioWorkspace(){
    {showPortfolioManager?<form className="ps-sidebar-manager" onSubmit={e=>{e.preventDefault();const name=portfolioName.trim();if(name){setFilter(name);setForm(f=>({...f,portfolio:name}));setMessage("Portfolio selected. Add its transactions below.");setShowPortfolioManager(false);}}}><label>Portfolio name<input value={portfolioName} onChange={e=>setPortfolioName(e.target.value)} maxLength={60}/></label><button type="submit">Save / select</button></form>:null}
   </div>
   <nav className="ps-local-nav" aria-label="Portfolio workspace navigation" onClick={e=>{const target=e.target as HTMLElement;if(target.closest("a")&&window.matchMedia("(max-width: 820px)").matches)setWorkspaceNavOpen(false);}}>
-   <a href="#sandbox" className="is-current">◈&nbsp; Sandbox Test Data</a>
-   <a href="#transactions">⇄&nbsp; Transaction Register</a>
-   <a href="#allocation">◉&nbsp; Asset Allocation</a>
-   <a href="#holdings">▤&nbsp; Holdings &amp; Performance</a>
-   <a href="#comparison">⚖&nbsp; Compare Portfolio Records</a>
-   <a href="#audit">▧&nbsp; Auditable Register</a>
+   <a href="#sandbox" className={activeWorkspaceSection==="sandbox"?"is-current":""}>◈&nbsp; Sandbox Test Data</a>
+   <a href="#transactions" className={activeWorkspaceSection==="transactions"?"is-current":""}>⇄&nbsp; Transaction Register</a>
+   <a href="#allocation" className={activeWorkspaceSection==="allocation"?"is-current":""}>◉&nbsp; Asset Allocation</a>
+   <a href="#holdings" className={activeWorkspaceSection==="holdings"?"is-current":""}>▤&nbsp; Holdings &amp; Performance</a>
+   <a href="#comparison" className={activeWorkspaceSection==="comparison"?"is-current":""}>⚖&nbsp; Compare Portfolio Records</a>
+   <a href="#audit" className={activeWorkspaceSection==="audit"?"is-current":""}>▧&nbsp; Auditable Register</a>
   </nav>
   <div className="ps-sidebar-footer"><a href="#audit">↓&nbsp; Export CSV</a><a href="#valuation">⚙&nbsp; Valuation Settings</a></div>
  </aside>
