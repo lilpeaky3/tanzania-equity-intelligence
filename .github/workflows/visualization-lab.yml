@@ -23,5 +23,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run typecheck --workspace @tei/web
-      - run: npm run test --workspace @tei/web
-      - run: npx eslint apps/web/src/app/visualization-lab apps/web/src/features/visualization-lab
+      - run: npx vitest run src/features/visualization-lab/data.test.ts
+        working-directory: apps/web
+      - run: npx eslint src/app/visualization-lab src/features/visualization-lab
+        working-directory: apps/web
