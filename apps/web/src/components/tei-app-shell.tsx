@@ -13,12 +13,9 @@ import {
   FlaskConical,
   Landmark,
   Menu,
-  PanelLeftClose,
-  PanelLeftOpen,
   Search,
   ShieldCheck,
   Wallet,
-  X,
 } from "lucide-react";
 import "./tei-app-shell.css";
 
@@ -74,6 +71,11 @@ const navigationGroups = [
 ];
 
 const navigation = navigationGroups.flatMap(group => group.items);
+
+/** Matches the 820px breakpoint where the sidebar becomes a slide-over drawer. */
+function isNarrowScreen() {
+  return typeof window !== "undefined" && window.matchMedia("(max-width: 820px)").matches;
+}
 
 export function TeiAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -144,7 +146,6 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
       ? searchParams.get("method") === expectedMethod
       : !searchParams.has("method");
   };
-  const current = navigation.find(isActive);
 
   // Keep the public landing dashboard full-screen until a user signs in.
   if (pathname === "/" && (!sessionChecked || !user)) return <>{children}</>;
@@ -213,23 +214,12 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
         <header className="tei-topbar">
           <button
             className="tei-nav-toggle"
-            aria-label={desktopNavHidden ? "Show navigation" : "Hide navigation"}
-            aria-expanded={!desktopNavHidden}
-            onClick={() => setDesktopNavHidden(value => !value)}
+            aria-label="Toggle navigation"
+            aria-expanded={isNarrowScreen() ? mobileOpen : !desktopNavHidden}
+            onClick={() => (isNarrowScreen() ? setMobileOpen(value => !value) : setDesktopNavHidden(value => !value))}
           >
-            {desktopNavHidden ? <PanelLeftOpen size={18} /> : <PanelLeftClose size={18} />}
+            <Menu size={20} />
           </button>
-          <button
-            className="tei-mobile-toggle"
-            aria-label={mobileOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={mobileOpen}
-            onClick={() => setMobileOpen(value => !value)}
-          >
-            {mobileOpen ? <X size={19} /> : <Menu size={19} />}
-          </button>
-          <div className="tei-breadcrumb">
-            <span>Workspace</span><b>/</b><strong>{current?.label ?? "Workspace"}</strong>
-          </div>
           <div className="tei-topbar-actions">
             <span className="tei-environment"><i /> DEVELOPMENT</span>
             <details className="tei-search-disclosure">
