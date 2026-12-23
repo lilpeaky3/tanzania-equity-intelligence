@@ -10,7 +10,6 @@ import {
   BookOpen,
   Building2,
   ChartNoAxesCombined,
-  FlaskConical,
   GraduationCap,
   Landmark,
   ShieldCheck,
@@ -35,7 +34,6 @@ const dateLabel = (value: string) => new Intl.DateTimeFormat("en-GB", {
 
 const workspaces = [
   { title: "Market Intelligence", description: "Explore market coverage, price history and source availability.", href: "/market-intelligence", icon: ChartNoAxesCombined, label: "MARKETS" },
-  { title: "DSE Data Sandbox", description: "Inspect deterministic sample instruments and historical observations.", href: "/market-data-sandbox", icon: FlaskConical, label: "SIMULATION" },
   { title: "Portfolio Studio", description: "Build a portfolio and test valuation inputs.", href: "/portfolio-studio", icon: Wallet, label: "PORTFOLIO" },
   { title: "Portfolio Analytics", description: "Study diversification, correlation and simulated risk.", href: "/portfolio-analytics", icon: BarChart3, label: "ANALYTICS" },
   { title: "Company Analysis", description: "Review issuer statements, financial facts and peer context.", href: "/company-research", icon: Building2, label: "RESEARCH" },
@@ -63,7 +61,6 @@ export function DashboardWorkspace() {
             <p>Follow the market, see how your portfolio is doing, and take a closer look at the companies behind the numbers.</p>
             <div className="tei-dashboard-hero-actions">
               <Link href="/market-intelligence" className="tei-dashboard-primary">Explore market intelligence <ArrowRight size={16} /></Link>
-              <Link href="/market-data-sandbox" className="tei-dashboard-secondary">Open data sandbox <ArrowUpRight size={15} /></Link>
             </div>
           </div>
           <div className="tei-dashboard-hero-mark" aria-hidden="true">
@@ -80,7 +77,7 @@ export function DashboardWorkspace() {
           <span>{snapshot.tradingDays} simulated trading days</span>
           <i />
           <span>{dateLabel(snapshot.firstDate)} – {dateLabel(snapshot.lastDate)}</span>
-          <Link href="/market-data-sandbox">View methodology <ArrowUpRight size={13} /></Link>
+          <Link href="/market-intelligence">Explore market data <ArrowUpRight size={13} /></Link>
         </section>
 
         <section className="tei-dashboard-metrics" aria-label="Synthetic market summary">
@@ -113,7 +110,7 @@ export function DashboardWorkspace() {
           <article className="tei-dashboard-panel tei-dashboard-movers-panel">
             <div className="tei-dashboard-panel-heading">
               <div><span className="tei-dashboard-section-kicker">SESSION ACTIVITY</span><h2>Sample movers</h2><p>Top and bottom simulated movers · scrolling sample session.</p></div>
-              <Link href="/market-data-sandbox">All instruments <ArrowUpRight size={13} /></Link>
+              <Link href="/market-intelligence">All instruments <ArrowUpRight size={13} /></Link>
             </div>
             <div className="tei-dashboard-movers-labels"><span>Instrument</span><span>Close (TZS)</span><span>Change</span></div>
             <div className="tei-dashboard-movers-divider">TOP GAINERS · SAMPLE SESSION</div>
@@ -166,7 +163,6 @@ export function DashboardWorkspace() {
                 ["Equity Valuation", "/equity-valuation"],
                 ["Fixed Income", "/fixed-income"],
                 ["Equity Screener", "/equity-screener"],
-                ["Issuer Reports", "/issuer-reports"],
                 ["Learning Centre", "/academic-research"],
               ].map(([label, href]) => (
                 <Link href={href} className="tei-dashboard-feature-pill" key={href}>
@@ -182,7 +178,6 @@ export function DashboardWorkspace() {
                 ["Equity Valuation", "/equity-valuation"],
                 ["Fixed Income", "/fixed-income"],
                 ["Equity Screener", "/equity-screener"],
-                ["Issuer Reports", "/issuer-reports"],
                 ["Learning Centre", "/academic-research"],
               ].map(([label, href]) => (
                 <span className="tei-dashboard-feature-pill" key={href}>
@@ -209,10 +204,10 @@ export function DashboardWorkspace() {
 
         <section className="tei-dashboard-integrity">
           <div><ShieldCheck size={19} /><span><strong>Simulation data is clearly separated from official market information</strong><small>Source: {snapshot.sourceCode}. These generated observations are for interface testing and financial-model exploration only — not DSE quotes, issuer disclosures, market-capitalisation figures or investment signals. They will be replaced by licensed, rights-cleared market data when the production feed is connected.</small></span></div>
-          <Link href="/market-data-sandbox">Read data methodology <ArrowRight size={14} /></Link>
+          <Link href="/market-intelligence">Explore market methodology <ArrowRight size={14} /></Link>
         </section>
 
-        <footer className="tei-dashboard-footer"><span>© 2026 Tanzania Equity Intelligence</span><span><BookOpen size={13} /> Evidence-led · Transparent · Tanzania-focused</span><Link href="/issuer-reports">Issuer research <ArrowUpRight size={13} /></Link></footer>
+        <footer className="tei-dashboard-footer"><span>© 2026 Tanzania Equity Intelligence</span><span><BookOpen size={13} /> Evidence-led · Transparent · Tanzania-focused</span></footer>
       </div>
     </main>
   );

@@ -14,6 +14,8 @@ import {
   type TimeRange,
 } from "@/lib/time-series";
 
+import { TEI_CHART_THEME } from "@/components/tei-chart-theme";
+
 import "./tei-line-chart.css";
 
 export interface TEILineChartPoint {
@@ -42,9 +44,9 @@ const MIN_SPAN_DAYS_FOR_CONTROLS = 45;
 
 export function TEILineChart({
   data,
-  height = 230,
+  height = TEI_CHART_THEME.sizing.defaultHeight,
   ariaLabel,
-  lineColor = "#177c71",
+  lineColor = TEI_CHART_THEME.colors.teal,
   valueFormatter,
   timeFormatter,
   unavailableMessage = "Chart data unavailable",
@@ -87,20 +89,20 @@ export function TEILineChart({
       width: container.clientWidth,
       height,
       layout: {
-        background: { color: "#ffffff" },
-        textColor: "#53666d",
-        fontFamily: "Inter, Segoe UI, sans-serif",
-        fontSize: 11,
+        background: { color: TEI_CHART_THEME.colors.canvas },
+        textColor: TEI_CHART_THEME.colors.muted,
+        fontFamily: TEI_CHART_THEME.typography.fontFamily,
+        fontSize: TEI_CHART_THEME.typography.fontSize,
         // The licence-required TradingView credit is shown as text in the
         // application shell and the NOTICE file instead of a logo on each chart.
         attributionLogo: false,
       },
       grid: {
-        vertLines: { color: "#f0f3f5", style: LineStyle.Solid },
-        horzLines: { color: "#e8edf0", style: LineStyle.Solid },
+        vertLines: { color: TEI_CHART_THEME.colors.gridSubtle, style: LineStyle.Solid },
+        horzLines: { color: TEI_CHART_THEME.colors.grid, style: LineStyle.Solid },
       },
       rightPriceScale: {
-        borderColor: "#dfe6ea",
+        borderColor: TEI_CHART_THEME.colors.border,
         scaleMargins: { top: 0.12, bottom: 0.12 },
         entireTextOnly: true,
       },
@@ -114,7 +116,7 @@ export function TEILineChart({
       },
       crosshair: {
         mode: CrosshairMode.Magnet,
-        vertLine: { color: "#81949c", style: LineStyle.Dashed, width: 1, labelBackgroundColor: "#243f4a" },
+        vertLine: { color: TEI_CHART_THEME.colors.crosshair, style: LineStyle.Dashed, width: 1, labelBackgroundColor: TEI_CHART_THEME.colors.navy },
         horzLine: { color: "#81949c", style: LineStyle.Dashed, width: 1, labelBackgroundColor: "#243f4a" },
       },
       handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
@@ -125,8 +127,8 @@ export function TEILineChart({
       lineColor,
       lineVisible: true,
       lineWidth: 1,
-      topColor: "rgba(20, 125, 117, 0.22)",
-      bottomColor: "rgba(20, 125, 117, 0.015)",
+      topColor: TEI_CHART_THEME.colors.tealFillTop,
+      bottomColor: TEI_CHART_THEME.colors.tealFillBottom,
       crosshairMarkerRadius: 0,
       priceLineVisible: false,
       lastValueVisible: false,
@@ -186,7 +188,7 @@ export function TEILineChart({
       return {
         time: point.time,
         value: point.value,
-        color: direction > 0 ? "#23845e" : direction < 0 ? "#c44747" : "#8a9693",
+        color: direction > 0 ? TEI_CHART_THEME.colors.positive : direction < 0 ? TEI_CHART_THEME.colors.negative : TEI_CHART_THEME.colors.neutral,
       };
     }));
     chartRef.current.timeScale().fitContent();

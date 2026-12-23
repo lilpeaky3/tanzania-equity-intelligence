@@ -23,6 +23,7 @@ import {
 import { assessRecommendationIntegrity, type LineageRow } from "./recommendation-integrity";
 import { prepareSubmission } from "./recommendation-submission";
 import { isSyntheticInstrumentCode, syntheticSubjectReport } from "./synthetic-subject";
+import { getTeiResearchSession } from "@/lib/research-session-client";
 
 type User = { id: string; email: string | null };
 type SavedRecommendation = {
@@ -99,9 +100,7 @@ export function RecommendationCenter() {
         : "";
       if (demoInstrument) setSyntheticDemo(true);
       try {
-        const sessionResponse = await fetch("/api/research-auth/session", { cache: "no-store" });
-        if (!sessionResponse.ok) return;
-        const session = await sessionResponse.json() as { user?: User | null };
+        const session = await getTeiResearchSession();
         if (!session.user) return;
         if (!active) return;
         setUser(session.user);

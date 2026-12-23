@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Wallet,
 } from "lucide-react";
+import { getTeiResearchSession } from "@/lib/research-session-client";
 import "./tei-app-shell.css";
 
 const navigationGroups = [
@@ -30,7 +31,6 @@ const navigationGroups = [
     label: "Markets",
     items: [
       { label: "Market Intelligence Centre", href: "/market-intelligence", icon: ChartNoAxesCombined },
-      { label: "DSE Data Sandbox", href: "/market-data-sandbox", icon: FlaskConical },
       { label: "Stock Screener", href: "/equity-screener", icon: Search },
       { label: "Bond calculation", href: "/fixed-income", icon: Landmark },
     ],
@@ -38,7 +38,6 @@ const navigationGroups = [
   {
     label: "Research",
     items: [
-      { label: "Issuer Reports", href: "/issuer-reports", icon: Building2 },
       { label: "Company Analysis", href: "/company-research", icon: Building2 },
       { label: "Investment Recommendations", href: "/recommendations", icon: ChartNoAxesCombined },
     ],
@@ -91,16 +90,8 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     const loadSession = () => {
-      fetch("/api/research-auth/session", { cache: "no-store" })
-        .then(async response => {
-          if (!active) return;
-          if (!response.ok) {
-            setUser(null);
-            return;
-          }
-          const payload = await response.json() as { user?: typeof user };
-          if (active) setUser(payload.user ?? null);
-        })
+      getTeiResearchSession()
+        .then(payload => { if (active) setUser(payload.user); })
         .catch(() => { if (active) setUser(null); })
         .finally(() => { if (active) setSessionChecked(true); });
     };
@@ -213,12 +204,14 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
       <section className="tei-main">
         <header className="tei-topbar">
           <button
+            type="button"
             className="tei-nav-toggle"
-            aria-label="Toggle navigation"
+            aria-label={isNarrowScreen() ? (mobileOpen ? "Close navigation" : "Open navigation") : (desktopNavHidden ? "Expand navigation" : "Minimize navigation")}
+            title={isNarrowScreen() ? (mobileOpen ? "Close navigation" : "Open navigation") : (desktopNavHidden ? "Expand navigation" : "Minimize navigation")}
             aria-expanded={isNarrowScreen() ? mobileOpen : !desktopNavHidden}
             onClick={() => (isNarrowScreen() ? setMobileOpen(value => !value) : setDesktopNavHidden(value => !value))}
           >
-            <Menu size={20} />
+            <Menu size={21} strokeWidth={2.2} aria-hidden="true" />
           </button>
           <div className="tei-topbar-actions">
             <span className="tei-environment"><i /> DEVELOPMENT</span>

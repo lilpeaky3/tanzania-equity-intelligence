@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { postCalculation, type CalculationPath } from "@/lib/calculation-api";
+import { getTeiResearchSession } from "@/lib/research-session-client";
 import {
   getSpreadsheetValue,
   type SpreadsheetRecord,
@@ -127,12 +128,9 @@ export function AcademicResearchWorkspace() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/research-auth/session", { cache: "no-store" })
-      .then(async (response) => {
-        if (!active) return;
-        if (!response.ok) { setAuthUser(null); return; }
-        const payload = await response.json() as { user?: ResearchUser | null };
-        if (active) setAuthUser(payload.user ?? null);
+    getTeiResearchSession()
+      .then((payload) => {
+        if (active) setAuthUser(payload.user);
       })
       .catch(() => { if (active) setAuthUser(null); })
       .finally(() => { if (active) setAuthLoading(false); });
