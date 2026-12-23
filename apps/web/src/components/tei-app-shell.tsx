@@ -187,6 +187,8 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
+                    aria-label={item.label}
+                    title={item.label}
                     className={active ? "tei-nav-item tei-nav-active" : "tei-nav-item"}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMobileOpen(false)}
