@@ -103,7 +103,7 @@
 
 /* Dar es Salaam harbour banner */
 .tei-dashboard-hero {
-  background-image:linear-gradient(90deg,rgba(7,31,43,.88) 0%,rgba(7,43,53,.72) 52%,rgba(7,43,53,.28) 100%),url("https://raw.githubusercontent.com/lilpeaky3/tanzania-equity-intelligence/feat/synthetic-market-dashboard/apps/web/public/Dar_Es_Salaam_Waterfront_%2834472394020%29.jpg");
+  background-image:linear-gradient(90deg,rgba(7,31,43,.88) 0%,rgba(7,43,53,.72) 52%,rgba(7,43,53,.28) 100%),url("https://raw.githubusercontent.com/lilpeaky3/tanzania-equity-intelligence/6fce8c23f4515fa92e993f5859093e681528511e/apps/web/public/Dar_Es_Salaam_Waterfront_%2834472394020%29.jpg");
   background-position:center,center 48%;
   background-size:cover;
   border-color:#174e5b;
