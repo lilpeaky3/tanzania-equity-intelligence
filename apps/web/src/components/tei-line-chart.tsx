@@ -15,6 +15,7 @@ import {
 } from "@/lib/time-series";
 
 import "./tei-line-chart.css";
+import { TEI_CHART_THEME } from "@/components/tei-chart-theme";
 
 export interface TEILineChartPoint {
   time: Time;
@@ -42,9 +43,9 @@ const MIN_SPAN_DAYS_FOR_CONTROLS = 45;
 
 export function TEILineChart({
   data,
-  height = 230,
+  height = TEI_CHART_THEME.sizing.defaultHeight,
   ariaLabel,
-  lineColor = "#177c71",
+  lineColor = TEI_CHART_THEME.colors.teal,
   valueFormatter,
   timeFormatter,
   unavailableMessage = "Chart data unavailable",
@@ -86,7 +87,7 @@ export function TEILineChart({
       width: container.clientWidth,
       height,
       layout: {
-        background: { color: "#ffffff" },
+        background: { color: TEI_CHART_THEME.colors.canvas },
         textColor: "#6f8184",
         fontFamily: "Cascadia Code, Consolas, monospace",
         fontSize: 10,
