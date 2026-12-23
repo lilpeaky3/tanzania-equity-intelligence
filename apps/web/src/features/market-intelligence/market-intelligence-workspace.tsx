@@ -22,6 +22,7 @@ import {
 } from "@/features/recommendations/recommendation-handoff";
 import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
 import { seriesFor } from "@/features/market-data-sandbox/synthetic-market-data";
+import { getTeiResearchSession } from "@/lib/research-session-client";
 
 const syntheticStart = SANDBOX_FIRST_DATE;
 const syntheticEnd = SANDBOX_LAST_DATE;
@@ -81,13 +82,9 @@ export function MarketIntelligenceWorkspace() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/research-auth/session", { cache: "no-store" })
-      .then(async response => {
-        if (!response.ok) return null;
-        const payload = await response.json() as { user?: MarketUser | null };
-        return payload.user ?? null;
-      })
-      .then(async nextUser => {
+    getTeiResearchSession()
+      .then(async session => {
+        const nextUser = session.user as MarketUser | null;
         if (!active) return;
         setUser(nextUser);
         if (!nextUser) return;
