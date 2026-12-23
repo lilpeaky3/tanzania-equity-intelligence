@@ -17,6 +17,7 @@ import {
   ShieldCheck,
   Wallet,
 } from "lucide-react";
+import { getTeiResearchSession } from "@/lib/research-session-client";
 import "./tei-app-shell.css";
 
 const navigationGroups = [
@@ -89,16 +90,8 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
   useEffect(() => {
     let active = true;
     const loadSession = () => {
-      fetch("/api/research-auth/session", { cache: "no-store" })
-        .then(async response => {
-          if (!active) return;
-          if (!response.ok) {
-            setUser(null);
-            return;
-          }
-          const payload = await response.json() as { user?: typeof user };
-          if (active) setUser(payload.user ?? null);
-        })
+      getTeiResearchSession()
+        .then(payload => { if (active) setUser(payload.user); })
         .catch(() => { if (active) setUser(null); })
         .finally(() => { if (active) setSessionChecked(true); });
     };
