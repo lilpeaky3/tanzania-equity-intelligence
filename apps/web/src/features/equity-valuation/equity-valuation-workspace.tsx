@@ -440,6 +440,7 @@ export function EquityValuationWorkspace({ embedded = false, onCalculation }: Eq
                   <TEILineChart
                     data={forecastCashFlowChart}
                     ariaLabel={`Projected end-year free cash flow by forecast year, in ${chartCurrencyCode}`}
+                    colorMode="value"
                     valueFormatter={chartValueFormatter}
                     timeFormatter={chartTimeFormatter}
                     unavailableMessage="No valid projected free cash-flow periods were returned."
@@ -451,6 +452,7 @@ export function EquityValuationWorkspace({ embedded = false, onCalculation }: Eq
                   <TEILineChart
                     data={presentValueChart}
                     ariaLabel={`Present value of forecast free cash flow by forecast year, in ${chartCurrencyCode}`}
+                    colorMode="value"
                     valueFormatter={chartValueFormatter}
                     timeFormatter={chartTimeFormatter}
                     unavailableMessage="No valid discounted cash-flow periods were returned."

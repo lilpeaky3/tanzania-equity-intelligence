@@ -9,6 +9,7 @@ import {
   makeEqualWeightSample,
   type SavedTransaction,
 } from "./model";
+import { FINANCIAL_CHART_COLOURS, financialChartColour } from "../../lib/financial-chart-colours";
 import "./synthetic-portfolio-analytics.css";
 
 const PORTFOLIO_KEY = "tei.portfolio-studio.v1";
@@ -25,6 +26,20 @@ function linePath(values: readonly number[], width: number, height: number, padd
     const y = height - padding - ((value - minimum) / spread) * (height - padding * 2);
     return `${index === 0 ? "M" : "L"}${x.toFixed(1)},${y.toFixed(1)}`;
   }).join(" ");
+}
+
+function lineSegments(values: readonly number[], width: number, height: number, padding = 12): string[] {
+  if (values.length < 2) return [];
+  const minimum = Math.min(...values);
+  const maximum = Math.max(...values);
+  const spread = maximum - minimum || 1;
+  const coordinates = values.map((value, index) => ({
+    x: padding + (index / Math.max(1, values.length - 1)) * (width - padding * 2),
+    y: height - padding - ((value - minimum) / spread) * (height - padding * 2),
+  }));
+  return coordinates.slice(1).map((point, index) =>
+    `M${coordinates[index].x.toFixed(1)},${coordinates[index].y.toFixed(1)} L${point.x.toFixed(1)},${point.y.toFixed(1)}`,
+  );
 }
 
 export function SyntheticPortfolioAnalytics() {
@@ -83,6 +98,7 @@ export function SyntheticPortfolioAnalytics() {
   const frontierX = (value: number) => 28 + (value / xMax) * 520;
   const frontierY = (value: number) => 230 - ((value - yMin) / (yMax - yMin || 1)) * 200;
   const efficientPath = analytics?.efficientFrontier.map((point) => `${frontierX(point.volatility)},${frontierY(point.annualReturn)}`).join(" ") ?? "";
+  const performanceSegments = lineSegments(performanceValues, 900, 220);
 
   if (!riskFreeRateValid) return <main className="spa-shell"><p>Enter a valid annual risk-free rate between -100% and 100%.</p></main>;
   if (!analytics) return <main className="spa-shell"><p>Not enough synthetic observations to calculate portfolio analytics.</p></main>;
@@ -167,10 +183,10 @@ export function SyntheticPortfolioAnalytics() {
         <div className="spa-section-title"><div><span>03</span><div><h2>Performance through the cycle</h2><p>Indexed portfolio value and drawdown across the generated trading history.</p></div></div><BarChart3 size={18} /></div>
         <section className="spa-panel">
           <div className="spa-performance-head"><div><span className="spa-overline">GROWTH OF TZS 100</span><strong>{analytics.indexedPerformance[analytics.indexedPerformance.length - 1].value.toFixed(2)}</strong></div><span>From {analytics.dates[0]} to {latestDate}</span></div>
-          <svg className="spa-performance-chart" viewBox="0 0 900 240" role="img" aria-label="Portfolio cumulative performance indexed to 100"><path d="M10 220 H890" stroke="currentColor" opacity=".2" /><path d={linePath(performanceValues, 900, 220, 12)} fill="none" stroke="#176d62" strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" /></svg>
+          <svg className="spa-performance-chart" viewBox="0 0 900 240" role="img" aria-label="Portfolio cumulative performance indexed to 100"><path d="M10 220 H890" stroke="currentColor" opacity=".2" />{performanceSegments.map((segment, index) => <path d={segment} fill="none" key={index} stroke={financialChartColour(performanceValues[index + 1], performanceValues[index], "movement")} strokeWidth="3" strokeLinejoin="round" strokeLinecap="round" />)}</svg>
           <div className="spa-cycle-meta"><span>Start index 100</span><span>Ending index {analytics.indexedPerformance[analytics.indexedPerformance.length - 1].value.toFixed(2)}</span><span>Worst drawdown {percent(analytics.maxDrawdown)}</span></div>
           <div className="spa-drawdown-label">UNDERWATER / DRAWDOWN PROFILE</div>
-          <svg className="spa-drawdown-chart" viewBox="0 0 900 100" role="img" aria-label="Portfolio drawdown through the synthetic market cycle"><path d="M10 12 H890" stroke="currentColor" opacity=".25" /><path d={linePath(drawdownValues, 900, 100, 12)} fill="none" stroke="#b87542" strokeWidth="2" strokeLinejoin="round" /></svg>
+          <svg className="spa-drawdown-chart" viewBox="0 0 900 100" role="img" aria-label="Portfolio drawdown through the synthetic market cycle"><path d="M10 12 H890" stroke="currentColor" opacity=".25" /><path d={linePath(drawdownValues, 900, 100, 12)} fill="none" stroke={FINANCIAL_CHART_COLOURS.negative} strokeWidth="2" strokeLinejoin="round" /></svg>
         </section>
 
         <div className="spa-section-title"><div><span>04</span><div><h2>Correlation matrix</h2><p>Pearson correlations of aligned daily synthetic returns.</p></div></div><Activity size={18} /></div>

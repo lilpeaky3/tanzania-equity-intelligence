@@ -1,6 +1,6 @@
 "use client";
 
-import { AreaSeries, CrosshairMode, createChart, LineStyle, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
+import { CrosshairMode, createChart, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -13,6 +13,12 @@ import {
   type Granularity,
   type TimeRange,
 } from "@/lib/time-series";
+import {
+  FINANCIAL_CHART_COLOURS,
+  finiteChartValue,
+  financialChartColour,
+  type FinancialChartColourMode,
+} from "@/lib/financial-chart-colours";
 
 import { placeTooltip, prefersReducedMotion } from "@/lib/tei-chart-model";
 
@@ -27,10 +33,10 @@ interface TEILineChartProps {
   data: readonly TEILineChartPoint[];
   height?: number;
   ariaLabel: string;
-  lineColor?: string;
   valueFormatter?: (value: number) => string;
   timeFormatter?: (time: Time) => string;
   unavailableMessage?: string;
+  colorMode?: FinancialChartColourMode;
   /**
    * "auto" (default) shows range and daily/monthly controls only for real,
    * densely dated series (ISO YYYY-MM-DD times). Index-based series such as
@@ -40,33 +46,26 @@ interface TEILineChartProps {
 }
 
 const MIN_POINTS_FOR_CONTROLS = 10;
+const MIN_SPAN_DAYS_FOR_CONTROLS = 45;
 const CHART_FONT = "Inter, 'Segoe UI', system-ui, -apple-system, sans-serif";
 
-function withAlpha(color: string, alpha: number): string {
-  const match = /^#([0-9a-f]{6})$/i.exec(color.trim());
-  if (!match) return `rgba(23, 124, 113, ${alpha})`;
-  const value = parseInt(match[1], 16);
-  return `rgba(${(value >> 16) & 255}, ${(value >> 8) & 255}, ${value & 255}, ${alpha})`;
-}
-
 interface HoverState { left: number; top: number; width: number; time: Time; value: number }
-
-const MIN_SPAN_DAYS_FOR_CONTROLS = 45;
 
 export function TEILineChart({
   data,
   height = 230,
   ariaLabel,
-  lineColor = "#177c71",
   valueFormatter,
   timeFormatter,
   unavailableMessage = "Chart data unavailable",
   controls = "auto",
+  colorMode = "movement",
 }: TEILineChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
-  const seriesRef = useRef<ISeriesApi<"Area"> | null>(null);
+  const seriesRef = useRef<Array<ISeriesApi<"Line">>>([]);
   const programmaticRef = useRef(false);
+  const valueByTimeRef = useRef<Map<string, number>>(new Map());
   const [hover, setHover] = useState<HoverState | null>(null);
   const [zoomed, setZoomed] = useState(false);
   const [range, setRange] = useState<TimeRange>("ALL");
@@ -90,7 +89,16 @@ export function TEILineChart({
     return filterByRange(base, effectiveRange);
   }, [calendar, data, effectiveRange, granularity, showControls]);
 
-  const hasData = data.length > 0;
+  const validVisible = useMemo(
+    () =>
+      visible.filter(
+        (point) =>
+          finiteChartValue(point.value) !== null &&
+          (typeof point.time === "string" || typeof point.time === "number"),
+      ),
+    [visible],
+  );
+  const hasData = validVisible.length > 0;
 
   // Create the chart. `hasData` is a dependency so a chart mounted with an
   // empty series is still built once data arrives.
@@ -134,28 +142,16 @@ export function TEILineChart({
       },
     });
 
-    const series = chart.addSeries(AreaSeries, {
-      lineColor,
-      lineWidth: 2,
-      topColor: withAlpha(lineColor, 0.26),
-      bottomColor: withAlpha(lineColor, 0.02),
-      crosshairMarkerRadius: 5,
-      crosshairMarkerBorderColor: "#ffffff",
-      crosshairMarkerBorderWidth: 2,
-      crosshairMarkerBackgroundColor: lineColor,
-      priceLineVisible: false,
-      lastValueVisible: true,
-    });
+    seriesRef.current = [];
     chartRef.current = chart;
-    seriesRef.current = series;
 
     chart.subscribeCrosshairMove((param) => {
-      const entry = param.seriesData.get(series) as { value?: number } | undefined;
-      if (!param.point || param.time === undefined || !entry || typeof entry.value !== "number") {
+      const value = param.time === undefined ? undefined : valueByTimeRef.current.get(String(param.time));
+      if (!param.point || param.time === undefined || value === undefined) {
         setHover(null);
         return;
       }
-      setHover({ left: param.point.x, top: param.point.y, width: container.clientWidth, time: param.time, value: entry.value });
+      setHover({ left: param.point.x, top: param.point.y, width: container.clientWidth, time: param.time, value });
     });
     chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
       if (!programmaticRef.current) setZoomed(true);
@@ -170,9 +166,9 @@ export function TEILineChart({
       resizeObserver.disconnect();
       chart.remove();
       chartRef.current = null;
-      seriesRef.current = null;
+      seriesRef.current = [];
     };
-  }, [hasData, height, lineColor]);
+  }, [hasData, height]);
 
   // Formatters are applied in place so a parent passing a new inline function
   // never tears the chart down (which would leave it blank).
@@ -186,7 +182,7 @@ export function TEILineChart({
         ? { tickMarkFormatter: (time: Time) => timeFormatter(time) }
         : {},
     });
-  }, [hasData, height, lineColor, timeFormatter, valueFormatter]);
+  }, [hasData, height, timeFormatter, valueFormatter]);
 
   const fit = useCallback(() => {
     const chart = chartRef.current;
@@ -198,8 +194,42 @@ export function TEILineChart({
   }, []);
 
   useEffect(() => {
-    if (!seriesRef.current || !chartRef.current) return;
-    seriesRef.current.setData(visible.map((point) => ({ time: point.time, value: point.value })));
+    valueByTimeRef.current = new Map(validVisible.map((point) => [String(point.time), point.value]));
+    if (!chartRef.current) return;
+    seriesRef.current.forEach((series) => chartRef.current?.removeSeries(series));
+    seriesRef.current = [];
+
+    if (validVisible.length === 0) return;
+
+    if (validVisible.length === 1) {
+      const point = validVisible[0];
+      const series = chartRef.current.addSeries(LineSeries, {
+        color: FINANCIAL_CHART_COLOURS.neutral,
+        lineWidth: 2,
+        crosshairMarkerRadius: 4,
+        priceLineVisible: false,
+        lastValueVisible: true,
+      });
+      series.setData([{ time: point.time, value: point.value }]);
+      seriesRef.current = [series];
+    } else {
+      for (let index = 1; index < validVisible.length; index += 1) {
+        const previous = validVisible[index - 1];
+        const current = validVisible[index];
+        const series = chartRef.current.addSeries(LineSeries, {
+          color: financialChartColour(current.value, previous.value, colorMode),
+          lineWidth: 2,
+          crosshairMarkerRadius: 4,
+          priceLineVisible: false,
+          lastValueVisible: index === validVisible.length - 1,
+        });
+        series.setData([
+          { time: previous.time, value: previous.value },
+          { time: current.time, value: current.value },
+        ]);
+        seriesRef.current.push(series);
+      }
+    }
     fit();
     // Left-to-right reveal each time the data or range changes; skipped for reduced motion.
     const container = containerRef.current;
@@ -208,7 +238,7 @@ export function TEILineChart({
       void container.offsetWidth;
       container.classList.add("tei-chart-reveal");
     }
-  }, [fit, hasData, height, lineColor, visible]);
+  }, [colorMode, fit, validVisible]);
 
   if (!hasData) {
     return (

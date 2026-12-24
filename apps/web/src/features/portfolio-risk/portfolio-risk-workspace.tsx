@@ -27,6 +27,7 @@ import {
   formatTzs as formatTzsValue,
 } from "../../lib/format-financial";
 import { SerialNumberedInputTable } from "../../components/spreadsheet-import-component";
+import { FINANCIAL_CHART_COLOURS, financialChartColour } from "../../lib/financial-chart-colours";
 
 import { runStressTest } from "./api";
 import {
@@ -277,6 +278,9 @@ function ObservationChart({
   const py = (value: number) => project(value, yScale, H - M.bottom, M.top);
   const coordinates = values.map((value, index) => ({ x: px(index), y: py(value) }));
   const path = linePath(coordinates);
+  const segmentPaths = coordinates.slice(1).map((point, index) =>
+    linePath([coordinates[index], point]),
+  );
   const baselineY = kind === "drawdown" ? py(0) : H - M.bottom;
   const area = `${path} L ${px(points.length - 1).toFixed(2)} ${baselineY} L ${px(0).toFixed(2)} ${baselineY} Z`;
   const xTickCount = Math.min(points.length, 6);
@@ -288,7 +292,6 @@ function ObservationChart({
   const description = kind === "performance"
     ? "Normalized portfolio index calculated by compounding the supplied weighted period returns, starting at 100."
     : "Portfolio drawdown calculated from compounded supplied weighted period returns; no calendar dates were provided.";
-  const lineClass = `${kind === "drawdown" ? "risk-drawdown-line" : "risk-observation-line"} risk-chart-draw`;
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const onMove = (event: ReactPointerEvent<SVGSVGElement>) => {
     const box = event.currentTarget.getBoundingClientRect();
@@ -322,9 +325,42 @@ function ObservationChart({
         <line className="risk-chart-baseline" x1={M.left} x2={W - M.right} y1={py(100)} y2={py(100)} />
       )}
       <path className={kind === "drawdown" ? "risk-drawdown-area" : "risk-chart-area"} d={area} />
-      <path className={lineClass} d={path} />
+      {kind === "drawdown" ? (
+        <path className="risk-drawdown-line risk-chart-draw" d={path} />
+      ) : (
+        segmentPaths.map((segmentPath, index) => (
+          <path
+            className="risk-chart-draw"
+            d={segmentPath}
+            fill="none"
+            key={index}
+            stroke={financialChartColour(values[index + 1], values[index], "movement")}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            strokeWidth="2.5"
+          />
+        ))
+      )}
       {showDots && coordinates.map((point, index) => (
-        <circle className={dotClass} cx={point.x} cy={point.y} key={points[index].period} r="3">
+        <circle
+          className={dotClass}
+          cx={point.x}
+          cy={point.y}
+          fill={kind === "drawdown"
+            ? FINANCIAL_CHART_COLOURS.negative
+            : index === 0
+              ? FINANCIAL_CHART_COLOURS.neutral
+              : financialChartColour(values[index], values[index - 1], "movement")}
+          key={points[index].period}
+          r="3"
+          style={{
+            stroke: kind === "drawdown"
+              ? FINANCIAL_CHART_COLOURS.negative
+              : index === 0
+                ? FINANCIAL_CHART_COLOURS.neutral
+                : financialChartColour(values[index], values[index - 1], "movement"),
+          }}
+        >
           <title>{`Observation ${points[index].period}: ${kind === "performance"
             ? `index ${points[index].value.toFixed(2)}`
             : `drawdown ${points[index].drawdown.toFixed(2)}%`}`}</title>
@@ -479,7 +515,7 @@ function DrawdownChart({
           );
         })}
         <path className="risk-drawdown-area" d={`${path} L 734 16 L 46 16 Z`} />
-        <path className="risk-drawdown-line" d={path} />
+        <path className="risk-drawdown-line risk-chart-draw" d={path} />
         {coordinates.map((point, index) => (
           <g
             aria-label={`${shortDate(points[index].date)} · drawdown ${points[index].drawdown.toFixed(1)}%`}

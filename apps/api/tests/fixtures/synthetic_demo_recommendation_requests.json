@@ -20,7 +20,7 @@
     "market_trend_observed_at": "2026-12-18T23:59:00.000Z",
     "market_trend_source_reference": "TEI rights-filtered daily bars; SYNTH01; 2026-09-18 to 2026-12-18; sources TEI_SYNTHETIC_DEMO",
     "price_trend_pct": "8.029197",
-    "liquidity_observed_at": "2026-12-20T06:00:00.000Z",
+    "liquidity_observed_at": "2026-12-18T23:59:00.000Z",
     "liquidity_source_reference": "TEI equity-liquidity 1.0.0; 249 observed sessions; session dates 2026-01-06 to 2026-12-18; sources TEI_SYNTHETIC_DEMO",
     "zero_trading_day_ratio": "0",
     "amihud_illiquidity_per_tzs_million": "0.0004"
@@ -46,7 +46,7 @@
     "market_trend_observed_at": "2026-12-18T23:59:00.000Z",
     "market_trend_source_reference": "TEI rights-filtered daily bars; SYNTH07; 2026-09-18 to 2026-12-18; sources TEI_SYNTHETIC_DEMO",
     "price_trend_pct": "-13.285714",
-    "liquidity_observed_at": "2026-12-20T06:00:00.000Z",
+    "liquidity_observed_at": "2026-12-18T23:59:00.000Z",
     "liquidity_source_reference": "TEI equity-liquidity 1.0.0; 249 observed sessions; session dates 2026-01-06 to 2026-12-18; sources TEI_SYNTHETIC_DEMO",
     "zero_trading_day_ratio": "0",
     "amihud_illiquidity_per_tzs_million": "0.0004"
@@ -72,7 +72,7 @@
     "market_trend_observed_at": "2026-12-18T23:59:00.000Z",
     "market_trend_source_reference": "TEI rights-filtered daily bars; SYNTH23; 2026-09-18 to 2026-12-18; sources TEI_SYNTHETIC_DEMO",
     "price_trend_pct": "29.001368",
-    "liquidity_observed_at": "2026-12-20T06:00:00.000Z",
+    "liquidity_observed_at": "2026-12-18T23:59:00.000Z",
     "liquidity_source_reference": "TEI equity-liquidity 1.0.0; 249 observed sessions; session dates 2026-01-06 to 2026-12-18; sources TEI_SYNTHETIC_DEMO",
     "zero_trading_day_ratio": "0",
     "amihud_illiquidity_per_tzs_million": "0.0004"
