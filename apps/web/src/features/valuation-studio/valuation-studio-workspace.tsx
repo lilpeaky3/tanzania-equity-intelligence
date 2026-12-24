@@ -1242,6 +1242,7 @@ export function ValuationStudioWorkspace() {
             <TEILineChart
               data={irrTimelineChart}
               ariaLabel={`Investor cash-flow timeline in ${resultCurrency || "the input currency"}; negative values are investment outflows and positive values are receipts`}
+              colorMode="value"
               valueFormatter={chartValueFormatter}
               unavailableMessage="No valid dated cash-flow timeline was returned."
             />
@@ -1266,6 +1267,7 @@ export function ValuationStudioWorkspace() {
             <TEILineChart
               data={selectedSensitivityRow.points}
               ariaLabel={`Per-share valuation by ${sensitivityGrid.rateAxisLabel} at ${selectedSensitivityRow.growthLabel} growth, in ${resultCurrency || "the input currency"}`}
+              colorMode="value"
               valueFormatter={chartValueFormatter}
               timeFormatter={sensitivityTimeFormatter}
               unavailableMessage="No values are available for this sensitivity row."

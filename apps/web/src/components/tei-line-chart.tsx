@@ -1,6 +1,6 @@
 "use client";
 
-import { AreaSeries, createChart, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
+import { createChart, LineSeries, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
@@ -13,6 +13,12 @@ import {
   type Granularity,
   type TimeRange,
 } from "@/lib/time-series";
+import {
+  FINANCIAL_CHART_COLOURS,
+  finiteChartValue,
+  financialChartColour,
+  type FinancialChartColourMode,
+} from "@/lib/financial-chart-colours";
 
 import "./tei-line-chart.css";
 
@@ -25,10 +31,10 @@ interface TEILineChartProps {
   data: readonly TEILineChartPoint[];
   height?: number;
   ariaLabel: string;
-  lineColor?: string;
   valueFormatter?: (value: number) => string;
   timeFormatter?: (time: Time) => string;
   unavailableMessage?: string;
+  colorMode?: FinancialChartColourMode;
   /**
    * "auto" (default) shows range and daily/monthly controls only for real,
    * densely dated series (ISO YYYY-MM-DD times). Index-based series such as
@@ -44,15 +50,15 @@ export function TEILineChart({
   data,
   height = 230,
   ariaLabel,
-  lineColor = "#177c71",
   valueFormatter,
   timeFormatter,
   unavailableMessage = "Chart data unavailable",
   controls = "auto",
+  colorMode = "movement",
 }: TEILineChartProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
-  const seriesRef = useRef<ISeriesApi<"Area"> | null>(null);
+  const seriesRef = useRef<Array<ISeriesApi<"Line">>>([]);
   const [range, setRange] = useState<TimeRange>("ALL");
   const [granularity, setGranularity] = useState<Granularity>("daily");
 
@@ -74,7 +80,16 @@ export function TEILineChart({
     return filterByRange(base, effectiveRange);
   }, [calendar, data, effectiveRange, granularity, showControls]);
 
-  const hasData = data.length > 0;
+  const validVisible = useMemo(
+    () =>
+      visible.filter(
+        (point) =>
+          finiteChartValue(point.value) !== null &&
+          (typeof point.time === "string" || typeof point.time === "number"),
+      ),
+    [visible],
+  );
+  const hasData = validVisible.length > 0;
 
   // Create the chart. `hasData` is a dependency so a chart mounted with an
   // empty series is still built once data arrives.
@@ -113,17 +128,8 @@ export function TEILineChart({
       },
     });
 
-    const series = chart.addSeries(AreaSeries, {
-      lineColor,
-      lineWidth: 2,
-      topColor: "rgba(23, 124, 113, 0.24)",
-      bottomColor: "rgba(23, 124, 113, 0.02)",
-      crosshairMarkerRadius: 4,
-      priceLineVisible: false,
-      lastValueVisible: true,
-    });
+    seriesRef.current = [];
     chartRef.current = chart;
-    seriesRef.current = series;
 
     const resizeObserver = new ResizeObserver(() => {
       chart.applyOptions({ width: container.clientWidth });
@@ -134,9 +140,9 @@ export function TEILineChart({
       resizeObserver.disconnect();
       chart.remove();
       chartRef.current = null;
-      seriesRef.current = null;
+      seriesRef.current = [];
     };
-  }, [hasData, height, lineColor]);
+  }, [hasData, height]);
 
   // Formatters are applied in place so a parent passing a new inline function
   // never tears the chart down (which would leave it blank).
@@ -150,13 +156,46 @@ export function TEILineChart({
         ? { tickMarkFormatter: (time: Time) => timeFormatter(time) }
         : {},
     });
-  }, [hasData, height, lineColor, timeFormatter, valueFormatter]);
+  }, [hasData, height, timeFormatter, valueFormatter]);
 
   useEffect(() => {
-    if (!seriesRef.current || !chartRef.current) return;
-    seriesRef.current.setData(visible.map((point) => ({ time: point.time, value: point.value })));
+    if (!chartRef.current) return;
+    seriesRef.current.forEach((series) => chartRef.current?.removeSeries(series));
+    seriesRef.current = [];
+
+    if (validVisible.length === 0) return;
+
+    if (validVisible.length === 1) {
+      const point = validVisible[0];
+      const series = chartRef.current.addSeries(LineSeries, {
+        color: FINANCIAL_CHART_COLOURS.neutral,
+        lineWidth: 2,
+        crosshairMarkerRadius: 4,
+        priceLineVisible: false,
+        lastValueVisible: true,
+      });
+      series.setData([{ time: point.time, value: point.value }]);
+      seriesRef.current = [series];
+    } else {
+      for (let index = 1; index < validVisible.length; index += 1) {
+        const previous = validVisible[index - 1];
+        const current = validVisible[index];
+        const series = chartRef.current.addSeries(LineSeries, {
+          color: financialChartColour(current.value, previous.value, colorMode),
+          lineWidth: 2,
+          crosshairMarkerRadius: 4,
+          priceLineVisible: false,
+          lastValueVisible: index === validVisible.length - 1,
+        });
+        series.setData([
+          { time: previous.time, value: previous.value },
+          { time: current.time, value: current.value },
+        ]);
+        seriesRef.current.push(series);
+      }
+    }
     chartRef.current.timeScale().fitContent();
-  }, [hasData, height, lineColor, visible]);
+  }, [colorMode, validVisible]);
 
   if (!hasData) {
     return (

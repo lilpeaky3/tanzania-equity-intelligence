@@ -1,4 +1,5 @@
 import { linePath, niceScale, project, splitFrontier, type FrontierPlotPoint } from "./chart-model";
+import { financialChartColour } from "../../lib/financial-chart-colours";
 
 export type FrontierAsset = { id: string; volatility: number; expectedReturn: number };
 
@@ -82,7 +83,9 @@ export function EfficientFrontierChart({
           <g key={a.id}>
             <rect
               className="pvw-asset-marker"
+              fill={financialChartColour(a.expectedReturn, 0, "value")}
               height="9"
+              style={{ fill: financialChartColour(a.expectedReturn, 0, "value") }}
               width="9"
               x={px(a.volatility) - 4.5}
               y={py(a.expectedReturn) - 4.5}
