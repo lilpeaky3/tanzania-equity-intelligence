@@ -15,6 +15,8 @@ import {
   type MarketUser,
 } from "./market-intelligence-api";
 import { TEILineChart } from "@/components/tei-line-chart";
+import { TEICandlestickChart } from "@/components/tei-candlestick-chart";
+import { toOhlcv } from "@/lib/tei-chart-model";
 import {
   marketTrendRecommendationHandoff,
   saveRecommendationHandoff,
@@ -361,18 +363,37 @@ function DailyPriceChart({ instrument, bars }: { instrument: string; bars: Marke
       }),
     [bars],
   );
+  const ohlc = useMemo(() => toOhlcv(bars), [bars]);
+  const [view, setView] = useState<"line" | "candles">("line");
   if (!points.length) return null;
   const dates = points.map((point) => point.time).sort();
   return (
     <figure className="market-chart">
-      <figcaption>{instrument} reported close history <span>Rights-filtered source observations only</span></figcaption>
-      <TEILineChart
-        ariaLabel={`${instrument} close-price history from ${dates[0]} through ${dates[dates.length - 1]}`}
-        data={points}
-        height={260}
-        unavailableMessage="No valid close prices were returned for this range."
-        valueFormatter={formatPrice}
-      />
+      <figcaption>
+        {instrument} reported close history <span>Rights-filtered source observations only</span>
+        {ohlc.length ? (
+          <span className="tei-chart-segment tei-chart-view-toggle" role="group" aria-label="Chart type">
+            <button aria-pressed={view === "line"} onClick={() => setView("line")} type="button">Line</button>
+            <button aria-pressed={view === "candles"} onClick={() => setView("candles")} type="button">Candles</button>
+          </span>
+        ) : null}
+      </figcaption>
+      {view === "candles" && ohlc.length ? (
+        <TEICandlestickChart
+          ariaLabel={`${instrument} daily candlestick and volume chart from ${dates[0]} through ${dates[dates.length - 1]}`}
+          data={ohlc}
+          height={260}
+          valueFormatter={formatPrice}
+        />
+      ) : (
+        <TEILineChart
+          ariaLabel={`${instrument} close-price history from ${dates[0]} through ${dates[dates.length - 1]}`}
+          data={points}
+          height={260}
+          unavailableMessage="No valid close prices were returned for this range."
+          valueFormatter={formatPrice}
+        />
+      )}
     </figure>
   );
 }
