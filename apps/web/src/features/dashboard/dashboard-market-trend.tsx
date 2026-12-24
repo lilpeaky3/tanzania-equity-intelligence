@@ -30,9 +30,13 @@ export function DashboardMarketTrend({
   );
   const chartData = selectedSeries ?? marketData;
   const selectedTicker = instrument !== "MARKET";
+  const firstValue = chartData[0]?.value;
   const current = chartData.at(-1)?.value;
   const previous = chartData.at(-2)?.value;
   const change = current !== undefined && previous ? current / previous - 1 : 0;
+  const trendColor = firstValue !== undefined && current !== undefined && current >= firstValue
+    ? "#177c71"
+    : "#d65a5a";
   const start = selectedTicker ? String(chartData[0]?.time ?? firstDate) : firstDate;
   const end = selectedTicker ? String(chartData.at(-1)?.time ?? lastDate) : lastDate;
 
@@ -74,7 +78,7 @@ export function DashboardMarketTrend({
             : "Equal-weighted synthetic market index over 250 trading days"}
           data={chartData}
           height={270}
-          lineColor="#d65a5a"
+          lineColor={trendColor}
           valueFormatter={priceFormatter}
         />
       </div>
