@@ -548,6 +548,8 @@ export function PortfolioRiskWorkspace() {
       const parsed = JSON.parse(raw) as { transactions?: unknown };
       if (!Array.isArray(parsed.transactions)) return;
       const rows = parsed.transactions.filter((item): item is SavedTransaction => typeof item === "object" && item !== null);
+      // Intentional one-time hydration from browser-saved Portfolio Studio data.
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setSyntheticTransactions(rows);
       const names = [...new Set(rows.map((row) => typeof row.portfolio === "string" ? row.portfolio : "").filter(Boolean))].sort();
       if (names.length) setSyntheticPortfolioName(names.includes("Main portfolio") ? "Main portfolio" : names[0]);
@@ -644,7 +646,10 @@ export function PortfolioRiskWorkspace() {
     Record<string, StressScenarioResult>
   >({});
   useEffect(() => {
+    // Reset editable weights and stale scenario outputs when selected holdings change.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setPortfolioWeights(Object.fromEntries(activeHoldings.map((holding) => [holding.id, String(holding.weight * 100)])));
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setScenarioResults({});
   }, [activeHoldings]);
   const [isRunning, setIsRunning] = useState(false);
