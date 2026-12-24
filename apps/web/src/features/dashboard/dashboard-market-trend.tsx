@@ -74,7 +74,6 @@ export function DashboardMarketTrend({
             : "Equal-weighted synthetic market index over 250 trading days"}
           data={chartData}
           height={270}
-          lineColor="#147d75"
           valueFormatter={priceFormatter}
         />
       </div>
