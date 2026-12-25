@@ -59,5 +59,5 @@ def test_simulation_requests_use_one_currency_and_a_single_subject():
         code = request_body["issuer_code"]
         for field in SOURCE_FIELDS:
             # Any instrument named in a source must be the request's own instrument.
-            named = set(re.findall(r"SYNTH\d{2}", request_body[field]))
+            named = set(re.findall(r"(?:SYNTH\\d{2}|[A-Z0-9]+-SIM(?:-\\d{2})?)", request_body[field]))
             assert named <= {code}, (field, named)
