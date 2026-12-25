@@ -16,13 +16,18 @@ OBSERVED_AT = datetime(2026, 12, 14, 12, tzinfo=timezone.utc)
 
 
 def full_input(**overrides):
+    upside = overrides.pop("valuation_upside_pct", D("30"))
     values = {
         "issuer_code": "TBL",
         "company_name": "TBL",
         "as_of": AS_OF,
-        "valuation_upside_pct": D("30"),
+        "valuation_fair_value_per_share": D("130"),
+        "valuation_current_share_price": D("100"),
+        "valuation_currency_code": "TZS",
         "valuation_observed_at": OBSERVED_AT,
         "valuation_source_reference": "DCF run 17",
+        "valuation_price_observed_at": OBSERVED_AT,
+        "valuation_price_source_reference": "DSE close",
         "return_on_equity_pct": D("15"),
         "debt_to_equity": D("0.5"),
         "financial_quality_observed_at": OBSERVED_AT,
@@ -38,6 +43,10 @@ def full_input(**overrides):
         "liquidity_observed_at": OBSERVED_AT,
         "liquidity_source_reference": "TEI equity liquidity calculation",
     }
+    if upside is not None:
+        values["valuation_fair_value_per_share"] = (
+            D("100") * (D("1") + D(upside) / D("100"))
+        )
     return RecommendationInput(**(values | overrides))
 
 
@@ -183,3 +192,39 @@ def test_partial_or_future_dated_metrics_fail_closed():
 def test_invalid_risk_and_leverage_metrics_are_rejected(field, value, message):
     with pytest.raises(CalculationInputError, match=message):
         full_input(**{field: value})
+
+
+def test_typed_in_valuation_upside_is_rejected():
+    with pytest.raises(CalculationInputError, match="Typed valuation upside is not accepted"):
+        RecommendationInput(
+            issuer_code="TBL", company_name="TBL", as_of=AS_OF,
+            valuation_upside_pct=D("12"),
+            valuation_observed_at=OBSERVED_AT,
+            valuation_source_reference="manual",
+        )
+
+
+def test_bank_financial_quality_is_insufficient_until_bank_metrics_exist():
+    result = calculate_recommendation(full_input(issuer_business_type="BANK"))
+    category = next(item for item in result.categories if item.name == "financial_quality")
+    assert category.score is None
+    assert result.action is RecommendationAction.INSUFFICIENT_DATA
+    assert "capital adequacy" in category.explanation
+
+
+def test_freshness_limits_accept_exact_boundary_and_reject_older_observations():
+    from datetime import timedelta
+    calculate_recommendation(full_input(
+        valuation_observed_at=AS_OF - timedelta(days=180),
+        valuation_price_observed_at=AS_OF - timedelta(days=10),
+        financial_quality_observed_at=AS_OF - timedelta(days=550),
+        dividends_observed_at=AS_OF - timedelta(days=550),
+        market_trend_observed_at=AS_OF - timedelta(days=10),
+        liquidity_observed_at=AS_OF - timedelta(days=10),
+    ))
+    with pytest.raises(CalculationInputError, match="maximum permitted age is 10 days"):
+        full_input(valuation_price_observed_at=AS_OF - timedelta(days=11))
+    with pytest.raises(CalculationInputError, match="maximum permitted age is 180 days"):
+        full_input(valuation_observed_at=AS_OF - timedelta(days=181))
+    with pytest.raises(CalculationInputError, match="maximum permitted age is 550 days"):
+        full_input(financial_quality_observed_at=AS_OF - timedelta(days=551))
