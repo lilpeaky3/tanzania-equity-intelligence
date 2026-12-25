@@ -77,10 +77,10 @@ export function AcademicResearchWorkspace() {
   const [analysis, setAnalysis] = useState<AnalysisKind>("descriptive");
   const [xName, setXName] = useState("Independent variable (X)");
   const [yName, setYName] = useState("Dependent variable (Y)");
-  const [xValues, setXValues] = useState("");
-  const [yValues, setYValues] = useState("");
-  const [sourceReference, setSourceReference] = useState("");
-  const [sampleDefinition, setSampleDefinition] = useState("");
+  const [xValues, setXValues] = useState("0.12\\n0.15\\n0.11\\n0.18\\n0.14");
+  const [yValues, setYValues] = useState("0.08\\n0.10\\n0.07\\n0.13\\n0.09");
+  const [sourceReference, setSourceReference] = useState("Illustrative synthetic sample · TEI_SIMULATION");
+  const [sampleDefinition, setSampleDefinition] = useState("Five paired observations; dimensionless units; synthetic training data only");
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CalculationResult | null>(null);
@@ -521,8 +521,8 @@ export function AcademicResearchWorkspace() {
 
           <section className="academic-integrity-banner">
             <div><LockKeyhole size={18} /></div>
-            <section><strong>Bring your own evidence</strong><p>No sample data, market prices or research conclusions are preloaded. Inputs are sent to the calculation API for this run only and are not saved as a dataset by this workspace.</p></section>
-            <span><ShieldCheck size={14} /> NO SYNTHETIC DATA</span>
+            <section><strong>Simulation sample preloaded</strong><p>Five synthetic paired observations are ready for descriptive statistics, correlation and regression practice. Replace them with verified evidence for empirical research. Calculations use the same versioned engine.</p></section>
+            <span><ShieldCheck size={14} /> SIMULATED INPUTS</span>
           </section>
 
           <section className="academic-account-panel">
