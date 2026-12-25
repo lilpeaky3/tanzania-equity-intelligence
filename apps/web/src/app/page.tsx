@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 
-import { DashboardWorkspace } from "@/features/dashboard/dashboard-workspace";
+
 
 export const metadata: Metadata = {
   title: "Dashboard | Tanzania Equity Intelligence",
-  description: "A synthetic market overview and entry point to Tanzania Equity Intelligence workspaces.",
+  description: "Tanzania Equity Intelligence — evidence-led capital markets research and portfolio workspace.",
 };
 
 export default function HomePage() {
-  return <DashboardWorkspace />;
+  return <iframe title="Tanzania Equity Intelligence dashboard" src="/dashboard-v65-4.html" style={{ display: "block", width: "100%", height: "100dvh", border: 0 }} />;
 }
