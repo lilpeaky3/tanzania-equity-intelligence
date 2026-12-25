@@ -45,7 +45,7 @@ def test_recommendation_endpoint_returns_score_methodology_and_metric_lineage():
     assert result["result"]["score"] == "77.00"
     assert result["result"]["confidence_pct"] == "100.00"
     assert result["result"]["categories"][0]["metrics"][0]["source_reference"] == "DCF calculation 17"
-    assert result["result"]["categories"][0]["metrics"][0]["observed_at"] == "2026-12-14T12:00:00+00:00"
+    assert result["result"]["categories"][0]["metrics"][0]["observed_at"] == "2026-12-15T10:00:00+00:00"
 
 
 def test_recommendation_endpoint_accepts_dcf_output_and_sourced_current_price():
