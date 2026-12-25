@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { ApprovedObservationRecord, IssuerReportRecord } from "@/features/issuer-reports/issuer-report-api";
 import "./company-research.css";
-import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE } from "@/features/market-data-sandbox/synthetic-market-constants";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
 
 type ScreenRow = { report: IssuerReportRecord; observation: ApprovedObservationRecord };
 type ResearchUser = { id: string; email: string | null };
@@ -57,7 +57,7 @@ export function CompanyResearchWorkspace({ mode = "profile" }: { mode?: "profile
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [syntheticCode, setSyntheticCode] = useState("SYNTH01");
+  const [syntheticCode, setSyntheticCode] = useState(SANDBOX_TICKERS[0]);
   const [syntheticBars, setSyntheticBars] = useState<SyntheticMarketBar[]>([]);
   const [syntheticMinimum, setSyntheticMinimum] = useState("");
   const [syntheticMaximum, setSyntheticMaximum] = useState("");

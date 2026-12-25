@@ -1,8 +1,9 @@
 import type { IssuerReportRecord } from "@/features/issuer-reports/issuer-report-api";
+import { SANDBOX_LEGACY_TICKERS, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
 
-/** Codes of the synthetic simulation instruments (SYNTH01 to SYNTH40). */
+/** Recognizes current -SIM identifiers and legacy IDs retained for saved workspaces. */
 export function isSyntheticInstrumentCode(code: string): boolean {
-  return /^SYNTH\d{2}$/.test(code);
+  return SANDBOX_TICKERS.includes(code) || SANDBOX_LEGACY_TICKERS.includes(code);
 }
 
 /**

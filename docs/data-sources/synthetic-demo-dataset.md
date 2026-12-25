@@ -6,7 +6,7 @@ must never be presented as exchange-reported or used as evidence of market activ
 
 ## What it contains
 
-40 instruments (`SYNTH01`–`SYNTH40`) × 250 weekday trading days = 10,000 daily bars,
+40 simulation instruments × 250 weekday trading days = 10,000 daily bars, comprising 28 DSE ticker-reference identities and 12 TEI-only simulation identities.
 2026-01-05 to 2026-12-18, in TZS. Public holidays are not modelled.
 
 - One shared calendar, so every instrument is aligned for return analysis.
@@ -15,6 +15,12 @@ must never be presented as exchange-reported or used as evidence of market activ
   previous close. Typical results: annualised volatility ~15–37%, average pairwise
   return correlation ~0.15.
 - Whole-number prices with valid OHLC (`high ≥ open, close, low`; `low ≤ open, close`).
+
+## Instrument identity convention
+
+The first 28 simulation identifiers use ticker codes recorded in TEI's Tanzania source-catalog research snapshot (7 December 2026), with `-SIM` appended. The first four are `NMB-SIM`, `CRDB-SIM`, `TBL-SIM` and `VODA-SIM`. These are identity labels only: every price, volume, fundamental, dividend, yield, cash flow and recommendation input remains generated synthetic data. The ticker snapshot is not a live listing check, a data licence, or permission to ingest or redistribute DSE observations.
+
+The remaining 12 identifiers are `TEI-SIM-29` through `TEI-SIM-40`; they are TEI-only simulation assets and do not represent listed issuers. Existing persisted `SYNTH01`–`SYNTH40` references are resolved through a compatibility map, and the accompanying database migration renames stored synthetic bars without changing their `TEI_SYNTHETIC_DEMO` source classification.
 
 ## Single source of truth
 
@@ -57,7 +63,7 @@ that sum to exactly 1.
 
 Portfolio Studio has a **Sandbox test data** panel that needs no import or API access:
 
-- **Add as BUY** records a purchase of `SYNTH01`–`SYNTH40` at the sandbox close on (or before) a chosen date.
+- **Add as BUY** records a purchase of `NMB-SIM`–`TEI-SIM-40` at the sandbox close on (or before) a chosen date.
 - **Load sample portfolio** adds six instruments with staged buys, two part-sales and dividends.
 - **Refresh sandbox prices to latest** revalues sandbox holdings at the latest sandbox close.
 - **Export for Portfolio risk** writes the held sandbox instruments, weighted as held, in the Portfolio risk import format.

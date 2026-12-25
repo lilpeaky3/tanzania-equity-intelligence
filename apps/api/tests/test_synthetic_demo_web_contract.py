@@ -62,7 +62,7 @@ def test_web_sandbox_rows_are_trading_days_with_valid_ohlc():
         imported_by="automated-test",
         imported_at=NOW,
     )
-    assert {bar.instrument_code for bar in store.accepted} == {f"SYNTH{i:02d}" for i in range(1, TICKERS + 1)}
+    assert {bar.instrument_code for bar in store.accepted} == {"NMB-SIM", "CRDB-SIM", "TBL-SIM", "VODA-SIM", "DSE-SIM"}
     for bar in store.accepted:
         assert bar.trade_date.weekday() < 5, f"{bar.trade_date} is a weekend"
         assert bar.high_price >= max(bar.open_price, bar.close_price, bar.low_price)
