@@ -6,7 +6,7 @@ must never be presented as exchange-reported or used as evidence of market activ
 
 ## What it contains
 
-40 instruments (`SYNTH01`–`SYNTH40`) × 250 weekday trading days = 10,000 daily bars,
+40 instruments (`NMB-SIM`–`TEI-SIM-40`) × 250 weekday trading days = 10,000 daily bars,
 2026-01-05 to 2026-12-18, in TZS. Public holidays are not modelled.
 
 - One shared calendar, so every instrument is aligned for return analysis.
@@ -57,7 +57,7 @@ that sum to exactly 1.
 
 Portfolio Studio has a **Sandbox test data** panel that needs no import or API access:
 
-- **Add as BUY** records a purchase of `SYNTH01`–`SYNTH40` at the sandbox close on (or before) a chosen date.
+- **Add as BUY** records a purchase of `NMB-SIM`–`TEI-SIM-40` at the sandbox close on (or before) a chosen date.
 - **Load sample portfolio** adds six instruments with staged buys, two part-sales and dividends.
 - **Refresh sandbox prices to latest** revalues sandbox holdings at the latest sandbox close.
 - **Export for Portfolio risk** writes the held sandbox instruments, weighted as held, in the Portfolio risk import format.
