@@ -3,9 +3,24 @@ from decimal import Decimal
 from fastapi.testclient import TestClient
 
 from app.main import app
+from app.api.calculations import _calculate
+from fastapi import HTTPException
 
 
 client = TestClient(app, headers={"x-tei-api-key": "test-service-secret"})
+
+
+def test_calculation_boundary_maps_arithmetic_errors_to_422():
+    def overflow():
+        raise OverflowError("implementation detail")
+
+    try:
+        _calculate("overflow_test", overflow)
+    except HTTPException as exc:
+        assert exc.status_code == 422
+        assert exc.detail == "Inputs are outside the calculable range."
+    else:
+        raise AssertionError("Expected an HTTP 422 for arithmetic overflow")
 
 
 def test_capital_budgeting_npv_endpoint():
