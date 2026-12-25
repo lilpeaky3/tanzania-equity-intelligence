@@ -44,7 +44,7 @@ export default function MarketDataSandboxPage() {
   // The chart and the explorer table are independent: the table can list all
   // instruments while the chart always shows exactly one.
   const [chartTicker, setChartTicker] = useState(SANDBOX_TICKERS[0]);
-  const [ticker, setTicker] = useState("SYNTH01");
+  const [ticker, setTicker] = useState("NMB-SIM");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const [recommendationStatus, setRecommendationStatus] = useState<"idle" | "busy" | "error">("idle");
@@ -183,7 +183,7 @@ export default function MarketDataSandboxPage() {
           </div>
         </div>
         <label className="tei-sandbox-search">Search instrument or date
-          <input value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="e.g. SYNTH01 or 2026-01" />
+          <input value={query} onChange={event => { setQuery(event.target.value); setPage(0); }} placeholder="e.g. NMB-SIM or 2026-01" />
         </label>
         <div className="tei-sandbox-table-wrap">
           <table>
