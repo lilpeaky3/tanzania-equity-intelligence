@@ -148,6 +148,9 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
   };
   const current = navigation.find(isActive);
 
+  // V65.3 owns the home-screen navigation and visual shell.
+  if (pathname === "/") return <>{children}</>;
+
   return (
     <div className="tei-app-shell">
       {mobileOpen ? (
