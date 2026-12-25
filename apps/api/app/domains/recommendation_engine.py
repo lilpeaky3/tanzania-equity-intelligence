@@ -4,7 +4,7 @@ The engine does not fetch, derive, or persist observations. Callers must provide
 dated outputs from TEI calculations with their source references.
 """
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 from decimal import Decimal, ROUND_HALF_UP
 from enum import StrEnum
 from typing import Any
@@ -44,6 +44,7 @@ class RecommendationInput:
     company_name: str
     as_of: datetime
     valuation_upside_pct: Decimal | None = None
+    issuer_business_type: str | None = None
     valuation_observed_at: datetime | None = None
     valuation_source_reference: str | None = None
     valuation_fair_value_per_share: Decimal | None = None
@@ -76,6 +77,8 @@ class RecommendationInput:
         if self.company_name != self.company_name.strip():
             raise CalculationInputError("company_name must be trimmed.")
         _validate_timestamp("as_of", self.as_of)
+        if self.issuer_business_type is not None and self.issuer_business_type not in {"BANK", "NON_BANK"}:
+            raise CalculationInputError("issuer_business_type must be BANK or NON_BANK when supplied.")
 
         numeric_fields = (
             "valuation_upside_pct",
@@ -117,6 +120,8 @@ class RecommendationInput:
             )
 
         has_direct_upside = self.valuation_upside_pct is not None
+        if has_direct_upside:
+            raise CalculationInputError("Typed valuation upside is not accepted; supply fair value per share and current share price.")
         has_fair_value = self.valuation_fair_value_per_share is not None
         has_current_price = self.valuation_current_share_price is not None
         if has_direct_upside and (has_fair_value or has_current_price):
@@ -185,6 +190,20 @@ class RecommendationInput:
             self.liquidity_source_reference,
         )
 
+        freshness_limits = (
+            ("valuation_observed_at", self.valuation_observed_at, 180),
+            ("valuation_price_observed_at", self.valuation_price_observed_at, 10),
+            ("financial_quality_observed_at", self.financial_quality_observed_at, 550),
+            ("dividends_observed_at", self.dividends_observed_at, 550),
+            ("market_trend_observed_at", self.market_trend_observed_at, 10),
+            ("liquidity_observed_at", self.liquidity_observed_at, 10),
+        )
+        for field_name, observed_at, maximum_age_days in freshness_limits:
+            if observed_at is not None and self.as_of - observed_at > timedelta(days=maximum_age_days):
+                raise CalculationInputError(
+                    f"{field_name} is stale; maximum permitted age is {maximum_age_days} days."
+                )
+
     def _validate_group(
         self,
         name: str,
@@ -243,6 +262,10 @@ class RecommendationResult:
     categories: tuple[RecommendationCategory, ...]
     reasons: tuple[str, ...]
     thresholds: dict[str, Any]
+    disclaimer: str = (
+        "Educational model signal based on supplied inputs. "
+        "Not personalised investment advice."
+    )
 
 
 def _validate_timestamp(name: str, value: datetime | None) -> None:
@@ -379,7 +402,7 @@ def calculate_recommendation(inputs: RecommendationInput) -> RecommendationResul
         score = _band(valuation_upside, valuation_levels)
         add_category(
             "valuation", score,
-            f"Valuation upside of {valuation_upside}% maps to a score of {score:.0f}/100.",
+            f"Valuation upside of {_rounded(valuation_upside)}% maps to a score of {score:.0f}/100.",
             {"score_bands": "100 >=30%; 80 >=15%; 60 >=5%; 40 >=-10%; 20 >=-20%; otherwise 0"},
             (
                 metric(
@@ -395,7 +418,14 @@ def calculate_recommendation(inputs: RecommendationInput) -> RecommendationResul
             ),
         )
 
-    if inputs.return_on_equity_pct is None:
+    if inputs.issuer_business_type == "BANK":
+        add_category(
+            "financial_quality", None,
+            "Insufficient data: bank-specific capital adequacy and asset-quality measures are not yet supported.",
+            {"required_for_banks": "Validated capital adequacy and asset-quality measures; debt-to-equity is not applied."},
+            (),
+        )
+    elif inputs.return_on_equity_pct is None:
         add_category(
             "financial_quality", None,
             "Insufficient data: both ROE and debt-to-equity are required.",
@@ -537,6 +567,7 @@ def calculate_recommendation(inputs: RecommendationInput) -> RecommendationResul
             },
             "minimum_data_coverage_pct": str(_MINIMUM_COVERAGE),
             "required_categories": list(_REQUIRED_CATEGORIES),
+            "maximum_data_age_days": {"prices_trend_liquidity": 10, "valuation": 180, "annual_results_dividends": 550},
             "weighting": {name: str(weight) for name, weight in _WEIGHTS.items()},
             "score_formula": "Weighted mean of available category scores, normalized by available category weight.",
             "confidence_formula": "Confidence equals the percentage of the total factor weight with complete, dated, sourced inputs; it is not a probability of return.",
