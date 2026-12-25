@@ -18,6 +18,7 @@ import {
   returnsCsv,
   seriesFor,
   summarise,
+  syntheticFundamentals,
 } from "./synthetic-market-data";
 
 const closes = (ticker: string) => seriesFor(ticker).map((row) => row.close);
