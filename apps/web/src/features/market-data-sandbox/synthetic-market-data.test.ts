@@ -60,6 +60,7 @@ describe("sandbox observations", () => {
     expect(canonicalTickerFor("SYNTH01")).toBe("NMB-SIM");
     expect(seriesFor("SYNTH01")).toEqual(seriesFor("NMB-SIM"));
     expect(seriesFor("SYNTH02")).toEqual(seriesFor("CRDB-SIM"));
+    expect(syntheticFundamentals("SYNTH01")).toEqual(syntheticFundamentals("NMB-SIM"));
   });
   it("has 40 instruments x 250 days = 10,000 unique observations", () => {
     expect(SANDBOX_TICKERS).toHaveLength(SANDBOX_INSTRUMENT_COUNT);
