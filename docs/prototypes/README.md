@@ -19,3 +19,6 @@ It uses synthetic demo data only and is not wired into the Next.js app or deploy
   `window.TEI64.calc`, `judge`, `SCALE` and `WEIGHT`, so V64.1's `window.TEI64` line was extended to expose
   them (the "one-line V64.1 change" the V65 block asks for). Run its tests from Data and Tests, or
   `TEI65.runTests()` in the console. Records use localStorage key `tei-v65`.
+- `tei-dashboard-v65-2.html`: V65 plus the V65.2 "3D models" block (Three.js r149 from jsDelivr; a
+  "3D models" on/off setting; one animated model per page). If the library cannot load, the page
+  carries on without 3D and logs one console message. Setting is stored under localStorage key `tei-3d`.
