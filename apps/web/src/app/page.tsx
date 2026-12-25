@@ -8,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <iframe title="Tanzania Equity Intelligence dashboard" src="/dashboard-v65-3.html" style={{ display: "block", width: "100%", height: "100dvh", border: 0 }} />;
+  return <iframe title="Tanzania Equity Intelligence dashboard" src="/dashboard-v65-4.html" style={{ display: "block", width: "100%", height: "100dvh", border: 0 }} />;
 }
