@@ -8,6 +8,7 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/valuation-studio", label: "Valuation Studio" },
   { href: "/recommendations", label: "Recommendation Center", needsSignIn: true },
   { href: "/fixed-income", label: "Bond calculation" },
+  { href: "/treasury-calculator", label: "Treasury calculator" },
   { href: "/portfolio-studio", label: "Portfolio Studio" },
   { href: "/portfolio-analytics", label: "Portfolio analytics" },
   { href: "/portfolio-risk", label: "Portfolio risk" },
