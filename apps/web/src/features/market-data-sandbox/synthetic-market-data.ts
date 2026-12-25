@@ -21,6 +21,7 @@ import {
   SANDBOX_TICKERS,
   SANDBOX_TRADING_DAYS,
   tickerFor,
+  canonicalTickerFor,
 } from "./synthetic-market-constants";
 
 export {
@@ -33,6 +34,7 @@ export {
   SANDBOX_TICKERS,
   SANDBOX_TRADING_DAYS,
   tickerFor,
+  canonicalTickerFor,
 } from "./synthetic-market-constants";
 
 export const TRADING_DAYS_PER_YEAR = 252;
@@ -152,7 +154,7 @@ export const SANDBOX_ROWS: readonly SandboxRow[] = [...SERIES.values()]
 
 /** Ascending, full-history series for one instrument. */
 export function seriesFor(ticker: string): readonly SandboxRow[] {
-  return SERIES.get(ticker) ?? [];
+  return SERIES.get(canonicalTickerFor(ticker)) ?? [];
 }
 
 /** Simple period returns of consecutive closes (length = closes.length - 1). */
