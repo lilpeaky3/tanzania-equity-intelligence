@@ -43,7 +43,7 @@ export function MarketIntelligenceWorkspace() {
   const [seriesType, setSeriesType] = useState<MarketSeriesType>("equity_daily_bar");
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [fileInputKey, setFileInputKey] = useState(0);
-  const [instrument, setInstrument] = useState("NMB-SIM");
+  const [instrument, setInstrument] = useState(SANDBOX_TICKERS[0]);
   const [start, setStart] = useState(syntheticStart);
   const [end, setEnd] = useState(syntheticEnd);
   const [error, setError] = useState("");
