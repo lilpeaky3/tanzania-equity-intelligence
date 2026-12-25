@@ -8,7 +8,7 @@ Services authorize every command against the target report's issuer.
 from __future__ import annotations
 
 import os
-from uuid import UUID
+from uuid import UUID, uuid4
 
 import httpx
 from fastapi import Depends, HTTPException, Request
@@ -67,7 +67,7 @@ async def authenticated_issuer_actor(
         raise HTTPException(status_code=403, detail="No active issuer workflow role is assigned.")
     correlation_id = request.headers.get("x-correlation-id", "").strip()
     if not correlation_id or len(correlation_id) > 120:
-        correlation_id = f"req-{actor_id}"
+        correlation_id = f"req-{uuid4()}"
     return ActorContext(
         actor_id=actor_id,
         roles=roles,
