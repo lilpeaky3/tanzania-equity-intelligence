@@ -26,6 +26,13 @@ describe("sandboxBuy", () => {
     expect(result.transaction).toMatchObject({ portfolio: "Test", kind: "BUY", assetId: "TBL-SIM", quantity: 10, price: result.quote.close, sourceCode: SANDBOX_SOURCE_CODE });
   });
 
+  it("writes canonical issuer-first IDs when called with a legacy alias", () => {
+    const result = sandboxBuy({ portfolio: "Legacy", ticker: "SYNTH01", date: "2026-03-02", quantity: 3, id: "legacy-buy" });
+    if ("error" in result) throw new Error(result.error);
+    expect(result.transaction.assetId).toBe("NMB-SIM");
+    expect(result.transaction.sourceCode).toBe(SANDBOX_SOURCE_CODE);
+  });
+
   it("rejects non-sandbox tickers, bad quantities and out-of-window dates", () => {
     const base = { portfolio: "P", ticker: "TBL-SIM", date: "2026-03-02", quantity: 5, id: "x" };
     expect("error" in sandboxBuy({ ...base, ticker: "NMB" })).toBe(true);
@@ -86,6 +93,11 @@ describe("signal requests", () => {
 });
 
 describe("risk export", () => {
+  it("exports canonical IDs for legacy aliases", () => {
+    const basket = sandboxRiskBasket([{ assetId: "SYNTH01", weightPercent: 100 }]);
+    expect(basket).toEqual([{ ticker: "NMB-SIM", weight: 100 }]);
+  });
+
   it("keeps sandbox holdings only and writes weights that sum to exactly 1", () => {
     const basket = sandboxRiskBasket([
       { assetId: "NMB-SIM", weightPercent: 60 }, { assetId: "NMB", weightPercent: 20 },
