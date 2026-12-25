@@ -634,3 +634,64 @@ def test_multistage_ddm_sensitivity_and_scenarios_are_exposed():
     assert scenarios.status_code == 200
     assert scenarios.json()["result"][0]["name"] == "Base"
     assert scenarios.json()["result"][0]["valuation"]["value_per_share"]
+
+
+def test_treasury_bond_endpoint_returns_schedule_prices_and_yields():
+    response = client.post(
+        "/api/v1/calculations/fixed-income/treasury-bond",
+        json={
+            "settlement_date": "2025-01-01",
+            "maturity_date": "2027-01-01",
+            "annual_coupon_rate": "0.10",
+            "face_value": "1000000",
+            "price_per_100": "100",
+        },
+    )
+    assert response.status_code == 200
+    result = response.json()["result"]
+    assert result["remaining_coupon_count"] == 4
+    assert result["coupon_per_payment"] == "50000"
+    assert result["purchase_cost"] == "1000000"
+    assert len(result["cash_flows"]) == 4
+    assert result["cash_flows"][-1]["amount"] == "1050000"
+
+
+def test_treasury_bill_endpoint_applies_default_withholding_tax():
+    response = client.post(
+        "/api/v1/calculations/fixed-income/treasury-bill",
+        json={
+            "face_value": "1000000",
+            "price_per_100": "95",
+            "days_to_maturity": 182,
+        },
+    )
+    assert response.status_code == 200
+    result = response.json()["result"]
+    assert result["purchase_cost"] == "950000"
+    assert result["gross_gain"] == "50000"
+    assert result["withholding_tax"] == "5000"
+    assert result["net_gain"] == "45000"
+
+
+def test_treasury_endpoints_reject_invalid_and_unknown_inputs():
+    invalid_bill = client.post(
+        "/api/v1/calculations/fixed-income/treasury-bill",
+        json={
+            "face_value": "1000000",
+            "price_per_100": "101",
+            "days_to_maturity": 182,
+        },
+    )
+    unknown_field = client.post(
+        "/api/v1/calculations/fixed-income/treasury-bond",
+        json={
+            "settlement_date": "2025-01-01",
+            "maturity_date": "2027-01-01",
+            "annual_coupon_rate": "0.10",
+            "face_value": "1000000",
+            "price_per_100": "100",
+            "unverified_price_source": "invented",
+        },
+    )
+    assert invalid_bill.status_code == 422
+    assert unknown_field.status_code == 422
