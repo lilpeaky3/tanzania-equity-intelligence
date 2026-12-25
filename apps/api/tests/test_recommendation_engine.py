@@ -56,7 +56,7 @@ def test_complete_high_quality_inputs_produce_buy_with_transparent_weights():
     assert result.action is RecommendationAction.BUY
     assert result.score == D("100.00")
     assert result.confidence_pct == D("100.00")
-    assert result.methodology_version == "1.0.0"
+    assert result.methodology_version == "1.1.0"
     assert [category.weight_pct for category in result.categories] == [
         D("35"), D("25"), D("15"), D("10"), D("15")
     ]
@@ -178,6 +178,10 @@ def test_partial_or_future_dated_metrics_fail_closed():
         full_input(
             valuation_upside_pct=None,
             valuation_fair_value_per_share=D("120"),
+            valuation_current_share_price=None,
+            valuation_currency_code=None,
+            valuation_price_observed_at=None,
+            valuation_price_source_reference=None,
         )
 
 
