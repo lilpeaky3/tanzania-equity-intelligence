@@ -22,3 +22,6 @@ It uses synthetic demo data only and is not wired into the Next.js app or deploy
 - `tei-dashboard-v65-2.html`: V65 plus the V65.2 "3D models" block (Three.js r149 from jsDelivr; a
   "3D models" on/off setting; one animated model per page). If the library cannot load, the page
   carries on without 3D and logs one console message. Setting is stored under localStorage key `tei-3d`.
+- `tei-dashboard-v65-3.html`: V65.2 plus the V65.3 welcome tour (six stops, each with its own 3D model,
+  figure and button) on the Overview page. It needs the three small edits to the V65.2 block, which are
+  already applied here. The optional "show the tour sooner" banner-height style is not included.
