@@ -90,7 +90,7 @@ export function SandboxHoldingsPanel({ portfolio, holdings, sandboxTransactionCo
       <div className="ps-kicker">SANDBOX TEST DATA</div>
       <h2>Add sandbox holdings</h2>
       <p className="ps-help">
-        Sandbox instruments (NMB-SIM–SYNTH{String(SANDBOX_TICKERS.length).padStart(2, "0")}) are synthetic, not DSE data. Once added they behave like any other holding in this workspace: valuation, weights, P/L, exports and signals. They are tagged <span className="ps-test-badge">TEST DATA</span> so they are never mistaken for real positions, and can be removed in one click.
+        Sandbox instruments ({SANDBOX_TICKERS[0]}–{SANDBOX_TICKERS[SANDBOX_TICKERS.length - 1]}) are synthetic, not DSE data. Once added they behave like any other holding in this workspace: valuation, weights, P/L, exports and signals. They are tagged <span className="ps-test-badge">TEST DATA</span> so they are never mistaken for real positions, and can be removed in one click.
       </p>
 
       <form className="ps-form ps-sandbox-form" onSubmit={addBuy}>
