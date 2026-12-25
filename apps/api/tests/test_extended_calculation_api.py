@@ -650,7 +650,7 @@ def test_treasury_bond_endpoint_returns_schedule_prices_and_yields():
     assert response.status_code == 200
     result = response.json()["result"]
     assert result["remaining_coupon_count"] == 4
-    assert result["coupon_per_payment"] == "50000"
+    assert result["coupon_per_payment"] == "50000.00"
     assert result["purchase_cost"] == "1000000"
     assert len(result["cash_flows"]) == 4
     assert result["cash_flows"][-1]["amount"] == "1050000"
@@ -669,7 +669,7 @@ def test_treasury_bill_endpoint_applies_default_withholding_tax():
     result = response.json()["result"]
     assert result["purchase_cost"] == "950000"
     assert result["gross_gain"] == "50000"
-    assert result["withholding_tax"] == "5000"
+    assert result["withholding_tax"] == "5000.00"
     assert result["net_gain"] == "45000"
 
 
