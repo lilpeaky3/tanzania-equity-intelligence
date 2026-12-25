@@ -5,6 +5,7 @@ import { useEffect, useMemo, useState } from "react";
 import type { ApprovedObservationRecord, IssuerReportRecord } from "@/features/issuer-reports/issuer-report-api";
 import "./company-research.css";
 import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
+import { seriesFor } from "@/features/market-data-sandbox/synthetic-market-data";
 
 type ScreenRow = { report: IssuerReportRecord; observation: ApprovedObservationRecord };
 type ResearchUser = { id: string; email: string | null };
@@ -58,7 +59,11 @@ export function CompanyResearchWorkspace({ mode = "profile" }: { mode?: "profile
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [syntheticCode, setSyntheticCode] = useState(SANDBOX_TICKERS[0]);
-  const [syntheticBars, setSyntheticBars] = useState<SyntheticMarketBar[]>([]);
+  const [syntheticBars, setSyntheticBars] = useState<SyntheticMarketBar[]>(() => seriesFor(SANDBOX_TICKERS[0]).slice().reverse().map(row => ({
+    trade_date: row.tradeDate, open_price: row.open, high_price: row.high, low_price: row.low,
+    close_price: row.close, volume: row.volume, turnover: row.turnover,
+    source_code: "TEI_SYNTHETIC_DEMO", source_record_reference: `TEI_SYNTHETIC_DEMO; ${row.ticker}; ${row.tradeDate}`,
+  })));
   const [syntheticMinimum, setSyntheticMinimum] = useState("");
   const [syntheticMaximum, setSyntheticMaximum] = useState("");
   const [syntheticLoading, setSyntheticLoading] = useState(false);
@@ -172,16 +177,16 @@ export function CompanyResearchWorkspace({ mode = "profile" }: { mode?: "profile
   async function loadSyntheticMarketHistory() {
     setSyntheticLoading(true);
     setSyntheticError("");
-    setSyntheticBars([]);
     try {
-      const response = await fetch(`/api/market-data/equity-daily-bars?instrument_code=${encodeURIComponent(syntheticCode)}&start_date=${SANDBOX_FIRST_DATE}&end_date=${SANDBOX_LAST_DATE}&limit=500`, { cache: "no-store" });
-      const payload = await response.json() as { records?: SyntheticMarketBar[]; detail?: string };
-      if (!response.ok) throw new Error(payload.detail || `Market-data request failed (HTTP ${response.status}).`);
-      const rows = (payload.records ?? []).filter(row => row.source_code === "TEI_SYNTHETIC_DEMO");
-      if (!rows.length) throw new Error("No synthetic observations returned. Confirm market-data reader access and the sample date range. If the sandbox data has not been imported yet, export it from the DSE Data Sandbox and import it with source TEI_SYNTHETIC_DEMO.");
-      setSyntheticBars(rows.sort((a, b) => b.trade_date.localeCompare(a.trade_date)));
+      const rows = seriesFor(syntheticCode).slice().reverse().map(row => ({
+        trade_date: row.tradeDate, open_price: row.open, high_price: row.high, low_price: row.low,
+        close_price: row.close, volume: row.volume, turnover: row.turnover,
+        source_code: "TEI_SYNTHETIC_DEMO",
+        source_record_reference: `TEI_SYNTHETIC_DEMO; ${row.ticker}; ${row.tradeDate}`,
+      }));
+      setSyntheticBars(rows);
     } catch (cause) {
-      setSyntheticError(cause instanceof Error ? cause.message : "Could not load synthetic market history.");
+      setSyntheticError(cause instanceof Error ? cause.message : "Could not generate synthetic market history.");
     } finally {
       setSyntheticLoading(false);
     }
@@ -240,6 +245,14 @@ export function CompanyResearchWorkspace({ mode = "profile" }: { mode?: "profile
 
         {error ? <p className="research-error" role="alert">{error}</p> : null}
         {notice ? <p className="research-notice" role="status">{notice}</p> : null}
+        <section className="research-card">
+          <div className="research-kicker">SIMULATION MODE · TEI_SYNTHETIC_DEMO</div><h2>Historical market data · generated sample</h2>
+          <p>Use the shared 40-instrument synthetic dataset without sign-in. All prices, volumes and turnover are deterministic test observations, not actual DSE trading records or issuer disclosures.</p>
+          <div className="research-filter"><label>Simulation instrument<select value={syntheticCode} onChange={event => setSyntheticCode(event.target.value)}>{SANDBOX_TICKERS.map(code => <option key={code} value={code}>{code}</option>)}</select></label><button type="button" onClick={() => void loadSyntheticMarketHistory()} disabled={syntheticLoading}>{syntheticLoading ? "Loading…" : "Load simulation history"}</button><label>Minimum close (TZS)<input type="number" value={syntheticMinimum} onChange={event => setSyntheticMinimum(event.target.value)} placeholder="No minimum" /></label><label>Maximum close (TZS)<input type="number" value={syntheticMaximum} onChange={event => setSyntheticMaximum(event.target.value)} placeholder="No maximum" /></label></div>
+          {syntheticError ? <p className="research-error" role="alert">{syntheticError}</p> : null}
+          <p className="research-hint">{syntheticBars.filter(row => row.close_price !== null && (syntheticMinimum === "" || Number(row.close_price) >= Number(syntheticMinimum)) && (syntheticMaximum === "" || Number(row.close_price) <= Number(syntheticMaximum))).length} of {syntheticBars.length} synthetic observations match the close-price range · source TEI_SYNTHETIC_DEMO · {syntheticBars[syntheticBars.length - 1]?.trade_date ?? SANDBOX_LAST_DATE} to {syntheticBars[0]?.trade_date ?? SANDBOX_FIRST_DATE}.</p>
+          <div className="research-table-wrap"><table><thead><tr><th>Trade date</th><th>Open</th><th>High</th><th>Low</th><th>Close (TZS)</th><th>Volume</th><th>Turnover</th><th>Source record</th></tr></thead><tbody>{syntheticBars.filter(row => row.close_price !== null && (syntheticMinimum === "" || Number(row.close_price) >= Number(syntheticMinimum)) && (syntheticMaximum === "" || Number(row.close_price) <= Number(syntheticMaximum))).slice(0, 30).map(row => <tr key={row.trade_date}><td>{row.trade_date}</td><td>{row.open_price}</td><td>{row.high_price}</td><td>{row.low_price}</td><td><strong>{row.close_price}</strong></td><td>{row.volume}</td><td>{row.turnover}</td><td>{row.source_record_reference}</td></tr>)}</tbody></table></div>
+        </section>
 
         {authLoading ? <p className="research-empty" role="status">Checking your TEI sign-in session…</p> : !user ? (
           <section className="research-card research-login">
@@ -284,13 +297,7 @@ export function CompanyResearchWorkspace({ mode = "profile" }: { mode?: "profile
               <article><span>CONCEPTS</span><strong>{concepts.length}</strong></article>
               <article><span>ISSUERS</span><strong>{new Set(screenRows.map(row => row.report.issuer_code)).size}</strong></article>
             </section>
-            <section className="research-card">
-              <div className="research-kicker">CONNECTED MARKET-DATA TEST</div><h2>Historical price screener · synthetic instruments</h2>
-              <p>Query the same rights-filtered market-data API used by Market Intelligence. These are stored TEI_SYNTHETIC_DEMO observations, not DSE securities or live prices.</p>
-              <div className="research-filter"><label>Test instrument<select value={syntheticCode} onChange={event => setSyntheticCode(event.target.value)}>{SANDBOX_TICKERS.map((code) => <option key={code} value={code}>{code}</option>)}</select></label><button type="button" onClick={() => void loadSyntheticMarketHistory()} disabled={syntheticLoading}>{syntheticLoading ? "Loading…" : "Load stored price history"}</button><label>Minimum close (TZS)<input type="number" value={syntheticMinimum} onChange={event => setSyntheticMinimum(event.target.value)} placeholder="No minimum" /></label><label>Maximum close (TZS)<input type="number" value={syntheticMaximum} onChange={event => setSyntheticMaximum(event.target.value)} placeholder="No maximum" /></label></div>
-              {syntheticError ? <p className="research-error" role="alert">{syntheticError}</p> : null}
-              {syntheticBars.length ? <><p className="research-hint">{syntheticBars.filter(row => row.close_price !== null && (syntheticMinimum === "" || Number(row.close_price) >= Number(syntheticMinimum)) && (syntheticMaximum === "" || Number(row.close_price) <= Number(syntheticMaximum))).length} of {syntheticBars.length} observations match the close-price range · source TEI_SYNTHETIC_DEMO · {syntheticBars[syntheticBars.length - 1].trade_date} to {syntheticBars[0].trade_date}.</p><div className="research-table-wrap"><table><thead><tr><th>Trade date</th><th>Open</th><th>High</th><th>Low</th><th>Close (TZS)</th><th>Volume</th><th>Turnover</th><th>Source record</th></tr></thead><tbody>{syntheticBars.filter(row => row.close_price !== null && (syntheticMinimum === "" || Number(row.close_price) >= Number(syntheticMinimum)) && (syntheticMaximum === "" || Number(row.close_price) <= Number(syntheticMaximum))).slice(0, 30).map(row => <tr key={row.trade_date}><td>{row.trade_date}</td><td>{row.open_price}</td><td>{row.high_price}</td><td>{row.low_price}</td><td><strong>{row.close_price}</strong></td><td>{row.volume}</td><td>{row.turnover}</td><td>{row.source_record_reference}</td></tr>)}</tbody></table></div></> : <p className="research-empty">Load a test instrument to screen its stored historical market observations.</p>}
-            </section>
+
             <section className="research-card">
               <div className="research-kicker">SCREEN CONDITIONS</div><h2>Choose an approved concept</h2>
               <div className="research-filter">
