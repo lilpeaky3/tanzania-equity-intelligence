@@ -1,7 +1,7 @@
 "use client";
 
-import { createChart, LineSeries, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { CrosshairMode, createChart, LineSeries, LineStyle, type IChartApi, type ISeriesApi, type Time } from "lightweight-charts";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import {
   aggregateMonthly,
@@ -19,6 +19,8 @@ import {
   financialChartColour,
   type FinancialChartColourMode,
 } from "@/lib/financial-chart-colours";
+
+import { placeTooltip, prefersReducedMotion } from "@/lib/tei-chart-model";
 
 import "./tei-line-chart.css";
 
@@ -45,6 +47,9 @@ interface TEILineChartProps {
 
 const MIN_POINTS_FOR_CONTROLS = 10;
 const MIN_SPAN_DAYS_FOR_CONTROLS = 45;
+const CHART_FONT = "Inter, 'Segoe UI', system-ui, -apple-system, sans-serif";
+
+interface HoverState { left: number; top: number; width: number; time: Time; value: number }
 
 export function TEILineChart({
   data,
@@ -59,6 +64,10 @@ export function TEILineChart({
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<IChartApi | null>(null);
   const seriesRef = useRef<Array<ISeriesApi<"Line">>>([]);
+  const programmaticRef = useRef(false);
+  const valueByTimeRef = useRef<Map<string, number>>(new Map());
+  const [hover, setHover] = useState<HoverState | null>(null);
+  const [zoomed, setZoomed] = useState(false);
   const [range, setRange] = useState<TimeRange>("ALL");
   const [granularity, setGranularity] = useState<Granularity>("daily");
 
@@ -103,19 +112,23 @@ export function TEILineChart({
       layout: {
         background: { color: "#ffffff" },
         textColor: "#6f8184",
-        fontFamily: "Cascadia Code, Consolas, monospace",
-        fontSize: 10,
+        fontFamily: CHART_FONT,
+        fontSize: 11,
         // The licence-required TradingView credit is shown as text in the
         // application shell and the NOTICE file instead of a logo on each chart.
         attributionLogo: false,
       },
       grid: {
-        vertLines: { color: "#eef2f0" },
+        vertLines: { visible: false },
         horzLines: { color: "#eef2f0" },
       },
       rightPriceScale: {
         borderColor: "#e5ebeb",
+        scaleMargins: { top: 0.12, bottom: 0.08 },
       },
+      handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+      handleScale: { mouseWheel: true, pinch: true, axisPressedMouseMove: true },
+      kineticScroll: { mouse: false, touch: true },
       timeScale: {
         borderColor: "#e5ebeb",
         timeVisible: false,
@@ -123,13 +136,26 @@ export function TEILineChart({
         rightOffset: 2,
       },
       crosshair: {
-        vertLine: { color: "#9db9b2", labelBackgroundColor: "#177c71" },
-        horzLine: { color: "#9db9b2", labelBackgroundColor: "#177c71" },
+        mode: CrosshairMode.Normal,
+        vertLine: { color: "#9db9b2", width: 1, style: LineStyle.Dashed, labelBackgroundColor: "#177c71" },
+        horzLine: { color: "#9db9b2", width: 1, style: LineStyle.Dashed, labelBackgroundColor: "#177c71" },
       },
     });
 
     seriesRef.current = [];
     chartRef.current = chart;
+
+    chart.subscribeCrosshairMove((param) => {
+      const value = param.time === undefined ? undefined : valueByTimeRef.current.get(String(param.time));
+      if (!param.point || param.time === undefined || value === undefined) {
+        setHover(null);
+        return;
+      }
+      setHover({ left: param.point.x, top: param.point.y, width: container.clientWidth, time: param.time, value });
+    });
+    chart.timeScale().subscribeVisibleLogicalRangeChange(() => {
+      if (!programmaticRef.current) setZoomed(true);
+    });
 
     const resizeObserver = new ResizeObserver(() => {
       chart.applyOptions({ width: container.clientWidth });
@@ -158,7 +184,17 @@ export function TEILineChart({
     });
   }, [hasData, height, timeFormatter, valueFormatter]);
 
+  const fit = useCallback(() => {
+    const chart = chartRef.current;
+    if (!chart) return;
+    programmaticRef.current = true;
+    chart.timeScale().fitContent();
+    setZoomed(false);
+    window.requestAnimationFrame(() => { programmaticRef.current = false; });
+  }, []);
+
   useEffect(() => {
+    valueByTimeRef.current = new Map(validVisible.map((point) => [String(point.time), point.value]));
     if (!chartRef.current) return;
     seriesRef.current.forEach((series) => chartRef.current?.removeSeries(series));
     seriesRef.current = [];
@@ -194,8 +230,15 @@ export function TEILineChart({
         seriesRef.current.push(series);
       }
     }
-    chartRef.current.timeScale().fitContent();
-  }, [colorMode, validVisible]);
+    fit();
+    // Left-to-right reveal each time the data or range changes; skipped for reduced motion.
+    const container = containerRef.current;
+    if (container && !prefersReducedMotion()) {
+      container.classList.remove("tei-chart-reveal");
+      void container.offsetWidth;
+      container.classList.add("tei-chart-reveal");
+    }
+  }, [colorMode, fit, validVisible]);
 
   if (!hasData) {
     return (
@@ -239,13 +282,38 @@ export function TEILineChart({
           </div>
         </div>
       ) : null}
-      <div
-        ref={containerRef}
-        aria-label={ariaLabel}
-        className="tei-line-chart"
-        role="img"
-        style={{ height, width: "100%" }}
-      />
+      <div className="tei-chart-stage" style={{ height }}>
+        <div
+          ref={containerRef}
+          aria-label={ariaLabel}
+          className="tei-line-chart"
+          role="img"
+          style={{ height, width: "100%" }}
+        />
+        {zoomed ? (
+          <button className="tei-chart-reset" onClick={fit} type="button">Reset zoom</button>
+        ) : null}
+        {hover ? (() => {
+          const spot = placeTooltip({
+            pointX: hover.left,
+            pointY: hover.top,
+            boxWidth: 150,
+            boxHeight: 52,
+            containerWidth: hover.width,
+            containerHeight: height,
+          });
+          const label = timeFormatter
+            ? timeFormatter(hover.time)
+            : typeof hover.time === "string" ? formatDisplayDate(hover.time) : String(hover.time);
+          const value = valueFormatter ? valueFormatter(hover.value) : hover.value.toLocaleString("en-US", { maximumFractionDigits: 4 });
+          return (
+            <div aria-hidden="true" className="tei-chart-tooltip" style={{ left: spot.left, top: spot.top }}>
+              <span>{label}</span>
+              <strong>{value}</strong>
+            </div>
+          );
+        })() : null}
+      </div>
       {showControls && typeof first === "string" && typeof last === "string" ? (
         <p aria-live="polite" className="tei-chart-status" role="status">
           {visible.length} {granularity === "monthly" ? "monthly observations (last of each month)" : "daily observations"}

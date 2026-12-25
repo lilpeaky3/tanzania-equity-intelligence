@@ -8,3 +8,19 @@
 .tei-chart-segment button:disabled { color: #b4c0bd; cursor: not-allowed; }
 .tei-chart-segment button:focus-visible { outline: 2px solid #177c71; outline-offset: -2px; }
 .tei-chart-status { margin: 6px 0 0; font-size:12px; color: #82938f; }
+
+.tei-chart-stage { position: relative; }
+.tei-line-chart { touch-action: pan-y; }
+.tei-chart-reveal { animation: tei-chart-reveal .75s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes tei-chart-reveal { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+.tei-chart-tooltip { position: absolute; z-index: 3; pointer-events: none; display: flex; flex-direction: column; gap: 2px; padding: 7px 10px; border: 1px solid #cfe0db; border-radius: 8px; background: rgba(255,255,255,.96); box-shadow: 0 6px 18px rgba(20,43,57,.14); font-family: Inter, 'Segoe UI', system-ui, sans-serif; white-space: nowrap; }
+.tei-chart-tooltip span { color: #6b7f84; font-size: 11px; }
+.tei-chart-tooltip strong { color: #142b39; font-size: 14px; font-variant-numeric: tabular-nums; }
+.tei-chart-reset { position: absolute; top: 6px; left: 8px; z-index: 3; border: 1px solid #cfe0db; border-radius: 6px; background: rgba(255,255,255,.95); padding: 4px 9px; color: #177c71; font: 600 11px Inter, 'Segoe UI', system-ui, sans-serif; cursor: pointer; }
+.tei-chart-reset:hover { background: #f1f6f4; }
+.tei-chart-reset:focus-visible { outline: 2px solid #177c71; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .tei-chart-reveal { animation: none; } }
+.tei-chart-tooltip-ohlc dl { display: grid; grid-template-columns: auto auto; gap: 1px 12px; margin: 2px 0; font-size: 12px; }
+.tei-chart-tooltip-ohlc dt { color: #6b7f84; }
+.tei-chart-tooltip-ohlc dd { margin: 0; text-align: right; color: #142b39; font-variant-numeric: tabular-nums; font-weight: 600; }
+.tei-chart-view-toggle { display: inline-flex; margin-left: 10px; vertical-align: middle; }

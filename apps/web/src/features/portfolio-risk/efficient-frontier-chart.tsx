@@ -1,3 +1,6 @@
+"use client";
+
+import { useState, type PointerEvent as ReactPointerEvent } from "react";
 import { linePath, niceScale, project, splitFrontier, type FrontierPlotPoint } from "./chart-model";
 import { financialChartColour } from "../../lib/financial-chart-colours";
 
@@ -16,6 +19,7 @@ export function EfficientFrontierChart({
   points: readonly FrontierPlotPoint[];
   assets: readonly FrontierAsset[];
 }) {
+  const [hovered, setHovered] = useState<number | null>(null);
   if (points.length < 2) return null;
   const xs = [...points.map((p) => p.volatility), ...assets.map((a) => a.volatility)];
   const ys = [...points.map((p) => p.expectedReturn), ...assets.map((a) => a.expectedReturn)];
@@ -27,6 +31,20 @@ export function EfficientFrontierChart({
   const toXY = (list: readonly FrontierPlotPoint[]) =>
     list.map((p) => ({ x: px(p.volatility), y: py(p.expectedReturn) }));
   const mv = split.minVariance;
+  const onMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    if (!box.width) return;
+    const x = ((event.clientX - box.left) / box.width) * W;
+    const y = ((event.clientY - box.top) / box.height) * H;
+    let best = -1;
+    let bestDistance = 40 * 40;
+    points.forEach((p, index) => {
+      const d = (px(p.volatility) - x) ** 2 + (py(p.expectedReturn) - y) ** 2;
+      if (d < bestDistance) { bestDistance = d; best = index; }
+    });
+    setHovered(best >= 0 ? best : null);
+  };
+  const active = hovered !== null && hovered < points.length ? points[hovered] : null;
 
   return (
     <figure className="pvw-frontier-figure">
@@ -35,6 +53,8 @@ export function EfficientFrontierChart({
         className="pvw-frontier-chart"
         role="img"
         viewBox={`0 0 ${W} ${H}`}
+        onPointerLeave={() => setHovered(null)}
+        onPointerMove={onMove}
       >
         <title>Efficient frontier</title>
         <desc>
@@ -103,6 +123,22 @@ export function EfficientFrontierChart({
             </text>
           </g>
         )}
+        {active ? (() => {
+          const ax = px(active.volatility);
+          const ay = py(active.expectedReturn);
+          const boxX = ax + 14 + 170 > W - M.right ? ax - 14 - 170 : ax + 14;
+          const boxY = Math.min(Math.max(ay - 48, M.top), H - M.bottom - 46);
+          return (
+            <g aria-hidden="true" pointerEvents="none">
+              <line className="pvw-crosshair" x1={ax} x2={ax} y1={M.top} y2={H - M.bottom} />
+              <line className="pvw-crosshair" x1={M.left} x2={W - M.right} y1={ay} y2={ay} />
+              <circle className="pvw-hover-dot" cx={ax} cy={ay} r="6" />
+              <rect className="pvw-tip" height="42" rx="6" width="170" x={boxX} y={boxY} />
+              <text className="pvw-tip-label" x={boxX + 10} y={boxY + 17}>{`Return ${pct(active.expectedReturn)}`}</text>
+              <text className="pvw-tip-label" x={boxX + 10} y={boxY + 33}>{`Volatility ${pct(active.volatility)}`}</text>
+            </g>
+          );
+        })() : null}
       </svg>
       <figcaption className="pvw-legend">
         <span><i className="pvw-key pvw-key-line" /> Efficient frontier</span>

@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { linePath, niceScale, project } from "./chart-model";
+import { nearestIndex } from "@/lib/tei-chart-model";
 import {
   Activity,
   ArrowDownRight,
@@ -18,7 +19,7 @@ import {
   ShieldCheck,
   Wallet,
 } from "lucide-react";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useMemo, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
 import { buildPortfolioAnalytics, holdingsFromTransactions, makeEqualWeightSample, type SavedTransaction } from "../synthetic-portfolio-analytics/model";
 import { TEILineChart } from "../../components/tei-line-chart";
 import {
@@ -291,6 +292,14 @@ function ObservationChart({
   const description = kind === "performance"
     ? "Normalized portfolio index calculated by compounding the supplied weighted period returns, starting at 100."
     : "Portfolio drawdown calculated from compounded supplied weighted period returns; no calendar dates were provided.";
+  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
+  const onMove = (event: ReactPointerEvent<SVGSVGElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    if (!box.width || points.length === 0) return;
+    const x = ((event.clientX - box.left) / box.width) * W;
+    setHoverIndex(nearestIndex(coordinates.map((point) => point.x), x));
+  };
+  const hovered = hoverIndex !== null && hoverIndex < points.length ? hoverIndex : null;
   const dotClass = kind === "drawdown" ? "risk-drawdown-point" : "risk-observation-point";
 
   return (
@@ -301,6 +310,8 @@ function ObservationChart({
       className={`risk-chart ${kind === "drawdown" ? "risk-drawdown-chart" : ""}`}
       role="img"
       viewBox={`0 0 ${W} ${H}`}
+      onPointerLeave={() => setHoverIndex(null)}
+      onPointerMove={onMove}
     >
       <title>{kind === "performance" ? "Portfolio index from supplied returns" : "Drawdown from supplied returns"}</title>
       <desc>{description}</desc>
@@ -315,10 +326,11 @@ function ObservationChart({
       )}
       <path className={kind === "drawdown" ? "risk-drawdown-area" : "risk-chart-area"} d={area} />
       {kind === "drawdown" ? (
-        <path className="risk-drawdown-line" d={path} />
+        <path className="risk-drawdown-line risk-chart-draw" d={path} />
       ) : (
         segmentPaths.map((segmentPath, index) => (
           <path
+            className="risk-chart-draw"
             d={segmentPath}
             fill="none"
             key={index}
@@ -362,6 +374,23 @@ function ObservationChart({
       <text className="risk-chart-axis-title" textAnchor="middle" x={(M.left + W - M.right) / 2} y={H - 6}>
         Observation number
       </text>
+      {hovered !== null ? (() => {
+        const point = coordinates[hovered];
+        const boxW = 150;
+        const boxX = point.x + 12 + boxW > W - M.right ? point.x - 12 - boxW : point.x + 12;
+        const boxY = Math.min(Math.max(point.y - 40, M.top), H - M.bottom - 44);
+        return (
+          <g aria-hidden="true" className="risk-chart-hover" pointerEvents="none">
+            <line className="risk-chart-crosshair" x1={point.x} x2={point.x} y1={M.top} y2={H - M.bottom} />
+            <circle className="risk-chart-hover-dot" cx={point.x} cy={point.y} r="5" />
+            <rect className="risk-chart-tip" height="40" rx="6" width={boxW} x={boxX} y={boxY} />
+            <text className="risk-chart-tip-label" x={boxX + 10} y={boxY + 16}>{`Observation ${points[hovered].period}`}</text>
+            <text className="risk-chart-tip-value" x={boxX + 10} y={boxY + 32}>
+              {kind === "performance" ? `Index ${points[hovered].value.toFixed(2)}` : `Drawdown ${points[hovered].drawdown.toFixed(2)}%`}
+            </text>
+          </g>
+        );
+      })() : null}
     </svg>
   );
 }
@@ -486,7 +515,7 @@ function DrawdownChart({
           );
         })}
         <path className="risk-drawdown-area" d={`${path} L 734 16 L 46 16 Z`} />
-        <path className="risk-drawdown-line" d={path} />
+        <path className="risk-drawdown-line risk-chart-draw" d={path} />
         {coordinates.map((point, index) => (
           <g
             aria-label={`${shortDate(points[index].date)} · drawdown ${points[index].drawdown.toFixed(1)}%`}
@@ -537,26 +566,51 @@ function MetricCard({
   );
 }
 
+const STUDIO_STORAGE_KEY = "tei.portfolio-studio.v1";
+
+function getStudioSnapshot(): string | null {
+  try {
+    return window.localStorage.getItem(STUDIO_STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function getServerStudioSnapshot(): null {
+  return null;
+}
+
+function subscribeToStudioStorage(onChange: () => void): () => void {
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STUDIO_STORAGE_KEY) onChange();
+  };
+  window.addEventListener("storage", onStorage);
+  return () => window.removeEventListener("storage", onStorage);
+}
+
+function parseStudioTransactions(raw: string | null): { syntheticTransactions: SavedTransaction[]; syntheticPortfolioName: string } {
+  const empty = { syntheticTransactions: [] as SavedTransaction[], syntheticPortfolioName: "Main portfolio" };
+  if (!raw) return empty;
+  try {
+    const parsed = JSON.parse(raw) as { transactions?: unknown };
+    if (!Array.isArray(parsed.transactions)) return empty;
+    const rows = parsed.transactions.filter((item): item is SavedTransaction => typeof item === "object" && item !== null);
+    const names = [...new Set(rows.map((row) => typeof row.portfolio === "string" ? row.portfolio : "").filter(Boolean))].sort();
+    return {
+      syntheticTransactions: rows,
+      syntheticPortfolioName: names.length ? (names.includes("Main portfolio") ? "Main portfolio" : names[0]) : "Main portfolio",
+    };
+  } catch {
+    return empty;
+  }
+}
+
 export function PortfolioRiskWorkspace() {
   const [range, setRange] = useState<(typeof RANGE_OPTIONS)[number]>("1Y");
-  const [syntheticTransactions, setSyntheticTransactions] = useState<SavedTransaction[]>([]);
-  const [syntheticPortfolioName, setSyntheticPortfolioName] = useState("Main portfolio");
-  useEffect(() => {
-    try {
-      const raw = window.localStorage.getItem("tei.portfolio-studio.v1");
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as { transactions?: unknown };
-      if (!Array.isArray(parsed.transactions)) return;
-      const rows = parsed.transactions.filter((item): item is SavedTransaction => typeof item === "object" && item !== null);
-      // Intentional one-time hydration from browser-saved Portfolio Studio data.
-      // eslint-disable-next-line react-hooks/set-state-in-effect
-      setSyntheticTransactions(rows);
-      const names = [...new Set(rows.map((row) => typeof row.portfolio === "string" ? row.portfolio : "").filter(Boolean))].sort();
-      if (names.length) setSyntheticPortfolioName(names.includes("Main portfolio") ? "Main portfolio" : names[0]);
-    } catch {
-      setSyntheticTransactions([]);
-    }
-  }, []);
+  // Saved Portfolio Studio transactions are read from localStorage as an external store,
+  // so the page reflects them without setting state inside an effect.
+  const studioText = useSyncExternalStore(subscribeToStudioStorage, getStudioSnapshot, getServerStudioSnapshot);
+  const { syntheticTransactions, syntheticPortfolioName } = useMemo(() => parseStudioTransactions(studioText), [studioText]);
   const savedSyntheticHoldings = useMemo(
     () => holdingsFromTransactions(syntheticTransactions, syntheticPortfolioName),
     [syntheticTransactions, syntheticPortfolioName],
@@ -622,7 +676,10 @@ export function PortfolioRiskWorkspace() {
     : PERFORMANCE_SERIES;
   const [portfolioDataset, setPortfolioDataset] = useState<PortfolioRiskDataset | null>(null);
   const [chartSource, setChartSource] = useState<"demo" | "user">("user");
-  const selectedChartDataset = syntheticAnalytics ? { portfolioReturns: syntheticAnalytics.portfolioReturns } : (chartSource === "user" ? portfolioDataset : null);
+  const selectedChartDataset = useMemo(
+    () => syntheticAnalytics ? { portfolioReturns: syntheticAnalytics.portfolioReturns } : (chartSource === "user" ? portfolioDataset : null),
+    [syntheticAnalytics, chartSource, portfolioDataset],
+  );
   const selectedChartSeries = useMemo(
     () => selectedChartDataset ? observationSeries(selectedChartDataset) : null,
     [selectedChartDataset],
@@ -645,13 +702,13 @@ export function PortfolioRiskWorkspace() {
   const [scenarioResults, setScenarioResults] = useState<
     Record<string, StressScenarioResult>
   >({});
-  useEffect(() => {
-    // Reset editable weights and stale scenario outputs when selected holdings change.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
+  // When the holdings change, reset the weights and stale results (adjusting state during render, not in an effect).
+  const [weightsSource, setWeightsSource] = useState(activeHoldings);
+  if (weightsSource !== activeHoldings) {
+    setWeightsSource(activeHoldings);
     setPortfolioWeights(Object.fromEntries(activeHoldings.map((holding) => [holding.id, String(holding.weight * 100)])));
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setScenarioResults({});
-  }, [activeHoldings]);
+  }
   const [isRunning, setIsRunning] = useState(false);
   const [runError, setRunError] = useState<string | null>(null);
   const [storageMessage, setStorageMessage] = useState<string | null>(null);
@@ -682,7 +739,7 @@ export function PortfolioRiskWorkspace() {
         recovery: activePortfolio.recovery,
         maximumDrawdown: formatPercent(activePortfolio.maximumDrawdownPercent),
       },
-    [selectedChartSeries],
+    [selectedChartSeries, activePortfolio.drawdownPeak, activePortfolio.drawdownTrough, activePortfolio.recovery, activePortfolio.maximumDrawdownPercent],
   );
 
   function updateScenarioList(
