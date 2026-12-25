@@ -28,16 +28,16 @@ describe("synthetic portfolio analytics", () => {
 
   it("uses only positive synthetic holdings from the selected saved portfolio", () => {
     const holdings = holdingsFromTransactions([
-      { portfolio: "Main portfolio", kind: "BUY", assetId: "SYNTH01", quantity: 10 },
-      { portfolio: "Main portfolio", kind: "SELL", assetId: "SYNTH01", quantity: 2 },
-      { portfolio: "Main portfolio", kind: "BUY", assetId: "SYNTH02", quantity: 4 },
-      { portfolio: "Other", kind: "BUY", assetId: "SYNTH03", quantity: 20 },
+      { portfolio: "Main portfolio", kind: "BUY", assetId: "NMB-SIM", quantity: 10 },
+      { portfolio: "Main portfolio", kind: "SELL", assetId: "NMB-SIM", quantity: 2 },
+      { portfolio: "Main portfolio", kind: "BUY", assetId: "CRDB-SIM", quantity: 4 },
+      { portfolio: "Other", kind: "BUY", assetId: "TBL-SIM", quantity: 20 },
       { portfolio: "Main portfolio", kind: "BUY", assetId: "TBL", quantity: 100 },
-      { portfolio: "Main portfolio", kind: "BUY", assetId: "SYNTH04", quantity: -1 },
+      { portfolio: "Main portfolio", kind: "BUY", assetId: "VODA-SIM", quantity: -1 },
     ]);
     expect(holdings).toEqual([
-      { ticker: "SYNTH01", shares: 8 },
-      { ticker: "SYNTH02", shares: 4 },
+      { ticker: "NMB-SIM", shares: 8 },
+      { ticker: "CRDB-SIM", shares: 4 },
     ]);
   });
 
@@ -56,6 +56,6 @@ describe("synthetic portfolio analytics", () => {
   });
 
   it("returns null when fewer than two eligible synthetic instruments are held", () => {
-    expect(buildPortfolioAnalytics([{ ticker: "SYNTH01", shares: 1 }])).toBeNull();
+    expect(buildPortfolioAnalytics([{ ticker: "NMB-SIM", shares: 1 }])).toBeNull();
   });
 });
