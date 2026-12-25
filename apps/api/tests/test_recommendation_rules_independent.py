@@ -189,3 +189,15 @@ def test_manual_upside_is_rejected_even_if_sourced():
             valuation_observed_at=SEEN,
             valuation_source_reference="manual",
         )
+
+
+def test_share_that_never_trades_scores_zero_for_liquidity():
+    result = run(
+        *ALL,
+        zero_trading_day_ratio=D("1"),
+        amihud_illiquidity_per_tzs_million=None,
+    )
+    assert (result.score, result.data_coverage_pct) == (D("85.00"), D("100.00"))
+    liquidity = next(c for c in result.categories if c.name == "liquidity_risk")
+    assert liquidity.score == D("0.00")
+    assert len(liquidity.metrics) == 1
