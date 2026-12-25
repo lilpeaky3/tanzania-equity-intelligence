@@ -44,6 +44,10 @@ artifacts/
 reports/generated/
 *.sqlite3
 
-# Encrypted local backups (never commit)
-backups/*.age
-backups/*.sha256
+# Local backups, encrypted or not (never commit)
+backups/
+*.dump
+
+# Test output
+playwright-report/
+test-results/
