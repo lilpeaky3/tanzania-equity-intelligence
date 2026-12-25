@@ -26,7 +26,7 @@ export function PortfolioStudioWorkspace(){
  const [portfolioName,setPortfolioName]=useState("Main portfolio");
  const [form,setForm]=useState(emptyForm);
  const [priceForm,setPriceForm]=useState({assetId:"",price:"",asOf:today});
- const [demoTicker,setDemoTicker]=useState("NMB-SIM");
+ const [demoTicker,setDemoTicker]=useState(SANDBOX_TICKERS[0]);
  const [demoLoading,setDemoLoading]=useState(false);
  const [loaded,setLoaded]=useState(false);
  const [message,setMessage]=useState("");
