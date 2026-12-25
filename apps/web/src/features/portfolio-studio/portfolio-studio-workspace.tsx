@@ -12,7 +12,7 @@ import {
 import { SandboxHoldingsPanel } from "./sandbox-holdings-panel";
 import { isSandboxAsset, sandboxLatestQuote, sandboxPrice } from "@/features/market-data-sandbox/sandbox-portfolio";
 import "./portfolio-studio.css";
-import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE } from "@/features/market-data-sandbox/synthetic-market-constants";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
 import { PortfolioAllocationChart } from "./portfolio-allocation-chart";
 
 const KEY="tei.portfolio-studio.v1";
