@@ -23,6 +23,14 @@ from .day_count import (
     year_fraction,
 )
 from .risk_measures import BondRiskMeasuresResult, calculate_bond_risk_measures
+from .treasury_securities import (
+    PriceType,
+    ScheduledPayment,
+    TreasuryBillResult,
+    TreasuryBondResult,
+    analyze_treasury_bill,
+    analyze_treasury_bond,
+)
 
 __all__ = [
     "AccruedInterestResult",
@@ -35,6 +43,12 @@ __all__ = [
     "DayCountConvention",
     "DiscountedCashFlow",
     "DirtyPriceResult",
+    "PriceType",
+    "ScheduledPayment",
+    "TreasuryBillResult",
+    "TreasuryBondResult",
+    "analyze_treasury_bill",
+    "analyze_treasury_bond",
     "YieldToMaturityResult",
     "calculate_accrued_interest",
     "calculate_bond_price",
