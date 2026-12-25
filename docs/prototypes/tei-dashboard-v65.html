@@ -3972,109 +3972,72 @@
   window.TEI65 = Object.freeze({ version: VERSION, contract: CONTRACT_VERSION, runTests, register(p) { register(p); bars(); }, data() { return M; } });
   document.title = 'TEI Dashboard V65'; const foot = document.querySelector('.foot-text span'); foot.textContent = foot.textContent.replace(/V6[34]/, 'V65'); if ($('sidebar').classList.contains('collapsed')) document.querySelectorAll('.nav-btn').forEach(b => { b.title = TITLES[b.dataset.view][0]; });
   if (!load(V.provider, V.scenario, V.seed)) load('synthetic', 'normal', 65);
-  /* ---------- V65.1 Market Movers ---------- */
-  (() => {
-    const host = document.getElementById('moversList'), perf = document.getElementById('perfStats');
-    if (!host || !perf || document.getElementById('mvBelt')) return;
-    const css = `
-      .mv{display:grid;grid-template-columns:minmax(214px,.85fr) minmax(0,2fr);gap:20px 26px;flex:1}
-      .mv-tools{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-      .mv-tools .field{min-height:40px;font-size:13px}
-      .mv-belt{display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--line);border-radius:10px}
-      .mv-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:11px 14px 9px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
-      .mv-top b{color:var(--gold);font-weight:600}
-      .mv-win{position:relative;height:312px;overflow:hidden;mask-image:linear-gradient(transparent,#000 9%,#000 91%,transparent)}
-      .mv-track{will-change:transform}
-      .mv-row{display:grid;grid-template-columns:minmax(0,1fr) 46px auto;align-items:center;gap:10px;width:100%;height:52px;padding:0 14px;border-bottom:1px solid rgba(255,255,255,.08);transition:background var(--ease);text-align:left}
-      .mv-row:hover{background:rgba(255,255,255,.08)}.mv-row:focus-visible{outline:2px solid var(--gold);outline-offset:-3px}
-      .mv-row b{display:block;font-size:13.5px;font-weight:600;line-height:1.3;color:#FEFDF9}
-      .mv-row small{display:block;overflow:hidden;font-size:12px;line-height:1.3;color:var(--muted);text-overflow:ellipsis;white-space:nowrap}
-      .mv-row svg{display:block;width:46px;height:22px;overflow:visible}.mv-end{text-align:right;font-variant-numeric:tabular-nums}
-      .mv-end .chg{font-size:12.5px}.mv-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;padding:7px 8px 7px 14px;border-top:1px solid var(--line);font-size:12.5px;color:var(--muted)}
-      .mv-foot div{display:flex;gap:2px}.mv-foot button{display:grid;place-items:center;width:34px;height:34px;border-radius:7px;color:#E9EEE6}
-      .mv-foot button:hover{background:rgba(255,255,255,.12);color:var(--gold)}.mv-foot .icon{width:16px;height:16px}
-      .mv-up{transform:rotate(90deg)}.mv-down{transform:rotate(-90deg)}
-      .mv .movers h4{display:flex;justify-content:space-between;font-weight:600;color:var(--navy)}.mv .movers h4 span{font-weight:500;color:var(--muted)}
-      .mv .mover small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mv .mover .mv-end b{display:block;font-size:13.5px}
-      @media(max-width:680px){.mv{grid-template-columns:minmax(0,1fr)}.mv-win{height:208px}.mv-foot button{width:44px;height:44px}.mv-tools,.mv-tools .seg{width:100%}.mv-tools .seg button{flex:1;text-align:center}}
-      @media(prefers-reduced-motion:reduce){.mv-track{will-change:auto}.mv-row{transition:none}}
-    `;
-    const style=document.createElement('style');style.id='mv65Styles';style.textContent=css;document.head.append(style);
-    const ROW=52,SPEED=20,TOP=5,KEY='tei-movers-v65',SPANS={day:[1,'Day'],week:[5,'Week'],month:[21,'Month']};
-    const demo=[
-      {id:'CRDB',name:'CRDB Bank Plc',price:640,chg:1.59,vol:420000,history:[602,610,608,615,620,617,625,630,640]},
-      {id:'NMB',name:'NMB Bank Plc',price:5420,chg:.93,vol:60000,history:[5100,5120,5160,5140,5200,5230,5260,5370,5420]},
-      {id:'TBL',name:'Tanzania Breweries',price:10900,chg:0,vol:9000,history:[10800,10850,10900,10880,10920,10900,10900,10900,10900]},
-      {id:'TPCC',name:'Twiga Cement',price:4180,chg:-1.18,vol:22000,history:[4300,4280,4260,4240,4250,4230,4220,4230,4180]},
-      {id:'VODA',name:'Vodacom Tanzania',price:770,chg:1.32,vol:150000,history:[735,740,742,748,750,752,760,765,770]},
-      {id:'TCC',name:'Tanzania Cigarette Co.',price:17000,chg:-.58,vol:5000,history:[17200,17150,17100,17080,17120,17100,17090,17100,17000]}
-    ];
-    const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
-    const safe=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    const pct=n=>Number.isFinite(n)?'<span class="chg '+(n>0?'pos':n<0?'neg':'neu')+'">'+(n>0?'+':'')+fmt(n)+'%</span>':'<span class="chg neu">No data</span>';
-    const getRows=()=>{
-      if(P.data==='sim'&&M){
-        const d=M,z=d.calendar.length-1,n=SPANS[P.span][0];
-        return d.ids.map(id=>{const p=d.px[id],c=p?.close||[],now=c[z],was=c[z-n];return{id,name:d.issuer[id].name,price:now,move:Number.isFinite(now)&&Number.isFinite(was)&&was!==0?(now/was-1)*100:NaN,volume:p?.volume?.[z]??null,line:c.slice(-20).filter(Number.isFinite)};});
-      }
-      return demo.map(r=>({id:r.id,name:r.name,price:r.price,move:P.span==='day'?r.chg:(r.history.at(-1)/r.history[Math.max(0,r.history.length-1-(P.span==='week'?5:8))]-1)*100,volume:r.vol,line:r.history}));
-    };
-    let P={span:'day',data:M?'sim':'demo',paused:matchMedia('(prefers-reduced-motion: reduce)').matches};
-    try{const saved=JSON.parse(localStorage.getItem(KEY)||'{}');if(SPANS[saved.span])P.span=saved.span;if(['demo','sim'].includes(saved.data)&&(!saved.data||saved.data!=='sim'||M))P.data=saved.data;if(saved.paused===true)P.paused=true;}catch(_){}
-    const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(P));}catch(_){}};
-    const card=host.closest('.card'),side=perf.closest('.card');card.classList.replace('c6','c8');side.classList.replace('c6','c4');
-    const head=card.querySelector('.card-head');
-    head.innerHTML='<div><h3>Market movers</h3><p id="mvNote"></p></div><div class="mv-tools"><div class="seg" role="group" aria-label="Change over">'+Object.entries(SPANS).map(([k,v])=>'<button type="button" data-span="'+k+'">'+v[1]+'</button>').join('')+'</div>'+(M?'<select id="mvData" class="field" aria-label="Companies shown"><option value="sim">12 simulated companies</option><option value="demo">Six demo counters</option></select>':'')+'</div>';
-    const wrap=document.createElement('div');wrap.className='mv';host.before(wrap);
-    wrap.innerHTML='<div class="mv-belt deep" id="mvBelt" role="group" aria-label="Scrolling market belt"><div class="mv-top"><b>Market belt</b><span id="mvAs"></span></div><div class="mv-win" id="mvWin" tabindex="0"><div class="mv-track" id="mvTrack"></div></div><div class="mv-foot"><span id="mvCount"></span><div><button type="button" data-step="-1" aria-label="Previous counter">↑</button><button type="button" id="mvPause" aria-label="Pause the belt">Ⅱ</button><button type="button" data-step="1" aria-label="Next counter">↓</button></div></div></div>';
-    wrap.append(host);
-    const note=document.createElement('p');note.style.marginTop='14px';note.innerHTML='<span class="demo-tag" id="mvTag" style="white-space:normal"></span>';document.getElementById('moversFlat').after(note);
-    const win=document.getElementById('mvWin'),track=document.getElementById('mvTrack'),belt=document.getElementById('mvBelt');
-    let pos=0,setH=0,raf=0,last=0,held=false,seen=true,observer;
-    const place=glide=>{track.style.transition=glide?'transform 220ms ease':'none';track.style.transform='translate3d(0,'+(-pos)+'px,0)';};
-    const running=()=>!P.paused&&!held&&seen&&setH>0&&!document.hidden&&!document.getElementById('view-overview').hidden&&!matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const stop=()=>{if(raf)cancelAnimationFrame(raf);raf=0;last=0;};
-    const wake=()=>{if(!raf&&running())raf=requestAnimationFrame(tick);};
-    const tick=t=>{raf=0;if(!running())return;if(last)pos=(pos+Math.min(50,t-last)*SPEED/1000)%setH;last=t;place(false);raf=requestAnimationFrame(tick);};
-    const spark=a=>{if(a.length<2)return'<span></span>';const lo=Math.min(...a),hi=Math.max(...a),pts=a.map((v,i)=>(i/(a.length-1)*42+1).toFixed(1)+','+(19-(v-lo)/(hi-lo||1)*16).toFixed(1));return'<svg viewBox="0 0 46 22" aria-hidden="true"><polyline points="'+pts.join(' ')+'" fill="none" stroke="#A9BDB2" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="43" cy="'+pts.at(-1).split(',')[1]+'" r="2.2" fill="#DEC48A"/></svg>';};
-    const volume=v=>v==null?'No volume':v===0?'Not traded':'Vol '+(v>=1e6?fmt(v/1e6)+'M':v>=1e3?fmt(v/1e3)+'K':fmt(v));
-    function render(){
-      if(P.data==='sim'&&!M)P.data='demo';
-      const rows=getRows(),known=rows.filter(r=>Number.isFinite(r.move)),up=known.filter(r=>r.move>0).sort((a,b)=>b.move-a.move),down=known.filter(r=>r.move<0).sort((a,b)=>a.move-b.move),flat=known.filter(r=>r.move===0),missing=rows.filter(r=>!Number.isFinite(r.move)),max=Math.max(.01,...known.map(r=>Math.abs(r.move)));
-      const label={day:'on the day',week:'over five sessions',month:'over 21 sessions'}[P.span];
-      document.getElementById('mvNote').textContent='Price change '+label+', across '+(P.data==='sim'?'the V65 simulated company set':'six demo counters')+'. Select a row for detail.';
-      document.getElementById('mvAs').textContent=P.data==='sim'?M.meta.asOf:'Illustrative demo';document.getElementById('mvTag').textContent=P.data==='sim'?'SIMULATED DATA — NOT ACTUAL DSE MARKET DATA':'SYNTHETIC DEMO DATA';
-      document.getElementById('mvCount').textContent=up.length+' up, '+down.length+' down';
-      document.querySelectorAll('[data-span]').forEach(b=>{const on=b.dataset.span===P.span;b.classList.toggle('active',on);b.setAttribute('aria-pressed',String(on));});
-      const dataSelect=document.getElementById('mvData');if(dataSelect)dataSelect.value=P.data;
-      const markup=rows.map(r=>'<button type="button" class="mv-row" data-mv="'+safe(r.id)+'"><span><b>'+safe(r.id)+'</b><small>'+volume(r.volume)+'</small></span>'+spark(r.line)+'<span class="mv-end"><b>'+(Number.isFinite(r.price)?fmt(r.price):'No price')+'</b>'+pct(r.move)+'</span></button>').join('');
-      setH=rows.length*ROW;const copies=setH?Math.ceil(312/setH)+2:0;track.innerHTML=Array.from({length:copies},(_,i)=>'<div'+(i?' aria-hidden="true"':'')+'>'+(i?markup.replace(/<button /g,'<button tabindex="-1" '):markup)+'</div>').join('');pos=0;place(false);
-      const panel=(title,arr,empty)=>'<div><h4>'+title+'<span>'+arr.length+'</span></h4>'+arr.slice(0,TOP).map(r=>'<button type="button" class="mover" data-mv="'+safe(r.id)+'"><span><b>'+safe(r.id)+'</b><small>'+safe(r.name)+'</small></span><span class="mv-end"><b>'+(Number.isFinite(r.price)?fmt(r.price):'—')+'</b>'+pct(r.move)+'</span><span class="track"><i style="width:'+Math.max(3,Math.abs(r.move)/max*100)+'%;background:'+(r.move>0?'var(--pos, #16865B)':r.move<0?'var(--neg, #D64545)':'#97A59D')+'"></i></span></button>').join('')||'<p class="muted small" style="padding:12px 0">'+empty+'</p>'+'</div>';
-      host.innerHTML=panel('Top gainers',up,'No counter rose in this period.')+panel('Top losers',down,'No counter fell in this period.');
-      document.getElementById('moversFlat').textContent=[flat.length?'Unchanged: '+flat.map(r=>r.id).join(', ')+'.':'',missing.length?'No data for this period: '+missing.map(r=>r.id).join(', ')+'.':''].filter(Boolean).join(' ');
-      wake();
-    }
-    function openRow(id){
-      if(P.data==='sim'){location.hash='sim-company';requestAnimationFrame(()=>{const pick=document.querySelector('#coPick [data-pick="co"]');if(pick){pick.value=id;pick.dispatchEvent(new Event('change',{bubbles:true}));}});}
-      else {const e=demo.find(x=>x.id===id);if(e){const detail=document.querySelector('[data-ticker="'+id+'"]');if(detail)detail.click();else toast('Demo counter selected: '+id+'.');}}
-    }
-    function step(dir){if(!setH)return;P.paused=true;showPause();if(pos>=setH)pos-=setH;if(dir<0&&pos<ROW)pos+=setH;pos=Math.max(0,(Math.round(pos/ROW)+dir)*ROW);place(true);keep();}
-    function showPause(){const b=document.getElementById('mvPause');b.textContent=P.paused?'▶':'Ⅱ';b.setAttribute('aria-label',P.paused?'Start the belt':'Pause the belt');}
-    card.addEventListener('click',e=>{const row=e.target.closest('[data-mv]'),span=e.target.closest('[data-span]'),move=e.target.closest('[data-step]');if(row)openRow(row.dataset.mv);else if(span){P.span=span.dataset.span;keep();render();}else if(move)step(Number(move.dataset.step));else if(e.target.closest('#mvPause')){P.paused=!P.paused;showPause();keep();P.paused?stop():wake();}});
-    const select=document.getElementById('mvData');if(select)select.addEventListener('change',e=>{P.data=e.target.value;keep();render();});
-    win.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'){held=true;stop();}});win.addEventListener('pointerleave',()=>{held=false;wake();});
-    track.addEventListener('focusin',e=>{const r=e.target.closest('.mv-row');if(r){held=true;stop();pos=[...r.parentNode.children].indexOf(r)*ROW;place(false);}});
-    track.addEventListener('focusout',()=>{held=false;wake();});
-    document.addEventListener('visibilitychange',()=>document.hidden?stop():wake());
-    const reduce=matchMedia('(prefers-reduced-motion: reduce)');reduce.addEventListener?.('change',()=>{if(reduce.matches){P.paused=true;showPause();stop();}else wake();});
-    if(window.IntersectionObserver){observer=new IntersectionObserver(entries=>{seen=entries[0]?.isIntersecting??true;seen?wake():stop();});observer.observe(belt);}
-    addEventListener('pagehide',()=>{stop();observer?.disconnect();});
-    showPause();render();
-  })();
-
-
   const asked = location.hash.slice(1); if (VIEWS[asked] && asked !== currentView) navigate(asked, true);
 })();
 </script>
+
+<script>
+(() => {
+'use strict';
+function mount(){
+ if(document.getElementById('tei651-market-movers'))return;
+ const d=window.TEI65?.data?.(); if(!d?.ids?.length)return;
+ const anchor=document.getElementById('heroCard');if(!anchor)return;
+ const style=document.createElement('style');style.textContent=`
+ #tei651-market-movers{margin:0 0 20px;padding:20px;background:var(--card,#fff);border:1px solid var(--line,#e3e6de);border-radius:14px}
+ #tei651-market-movers .mvh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:wrap;margin-bottom:15px}
+ #tei651-market-movers h3{margin:0 0 5px;font-size:18px;color:var(--navy)}#tei651-market-movers p{margin:0;color:var(--muted);font-size:13px}
+ #tei651-market-movers .filters{display:flex;gap:6px}#tei651-market-movers button{font:inherit;cursor:pointer}
+ #tei651-market-movers .filters button{padding:8px 12px;border:1px solid var(--line);border-radius:7px;background:transparent;color:var(--ink);font-size:12px}
+ #tei651-market-movers .filters button[aria-pressed=true]{background:var(--deep);color:#fff}
+ #tei651-market-movers .grid{display:grid;grid-template-columns:1fr 1.5fr;gap:14px}
+ #tei651-market-movers .belt{overflow:hidden;border-radius:10px;background:var(--deep);color:#fff}
+ #tei651-market-movers .belthead,#tei651-market-movers .beltfoot{display:flex;justify-content:space-between;align-items:center;padding:11px 13px;border-bottom:1px solid #ffffff25;font-size:12px;color:#d9e5df}
+ #tei651-market-movers .viewport{height:240px;overflow:hidden}#tei651-market-movers .track{transition:transform .25s ease}
+ #tei651-market-movers .item{height:48px;width:100%;display:grid;grid-template-columns:1fr auto auto;align-items:center;gap:10px;padding:0 13px;border:0;border-bottom:1px solid #ffffff18;background:transparent;color:#fff;text-align:left}
+ #tei651-market-movers .item:hover{background:#ffffff12}#tei651-market-movers small{display:block;color:#bdcec4;font-size:11px}
+ #tei651-market-movers .price,#tei651-market-movers .change{text-align:right;font-size:12px;font-variant-numeric:tabular-nums}
+ #tei651-market-movers .up{color:#5ed19d}#tei651-market-movers .down{color:#ff9189}#tei651-market-movers .flat{color:#d4ddd8}
+ #tei651-market-movers .beltfoot{border-top:1px solid #ffffff25;border-bottom:0}#tei651-market-movers .beltfoot button{border:0;border-radius:6px;background:#ffffff18;color:white;padding:7px 10px}
+ #tei651-market-movers .lists{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+ #tei651-market-movers .list{padding:12px;border:1px solid var(--line);border-radius:10px;min-width:0}
+ #tei651-market-movers .list h4{display:flex;justify-content:space-between;margin:0 0 8px;font-size:13px;color:var(--navy)}
+ #tei651-market-movers .list button{display:flex;justify-content:space-between;align-items:center;gap:7px;width:100%;padding:9px 0;border:0;border-bottom:1px solid var(--line);background:transparent;text-align:left;color:var(--ink);font-size:12px}
+ #tei651-market-movers .list button:last-child{border:0}#tei651-market-movers .list small{color:var(--muted)}
+ #tei651-market-movers .source{margin-top:12px;color:var(--muted);font-size:11px}
+ @media(max-width:760px){#tei651-market-movers{padding:14px}#tei651-market-movers .grid{grid-template-columns:1fr}}
+ @media(max-width:440px){#tei651-market-movers .lists{grid-template-columns:1fr}}
+ @media(prefers-reduced-motion:reduce){#tei651-market-movers .track{transition:none}}
+ `;document.head.append(style);
+ const box=document.createElement('section');box.id='tei651-market-movers';
+ box.innerHTML='<div class="mvh"><div><h3>Market movers</h3><p>Price momentum across the simulated company universe.</p></div><div class="filters"><button data-period="1" aria-pressed="true">Day</button><button data-period="5" aria-pressed="false">Week</button><button data-period="21" aria-pressed="false">Month</button></div></div><div class="grid"><div class="belt"><div class="belthead"><b>MARKET BELT</b><span id="mvcount"></span></div><div class="viewport"><div class="track" id="mvtrack"></div></div><div class="beltfoot"><span id="mvstatus">Auto-scroll running</span><div><button id="mvprev">↑</button> <button id="mvtoggle">Pause</button> <button id="mvnext">↓</button></div></div></div><div class="lists"><div class="list"><h4>Top gainers <span id="mvupcount"></span></h4><div id="mvgainers"></div></div><div class="list"><h4>Top losers <span id="mvdowncount"></span></h4><div id="mvlosers"></div></div></div></div><div class="source">SIMULATED DATA — NOT ACTUAL DSE MARKET DATA · '+String(d.meta?.provider||'Synthetic')+' · As of '+String(d.meta?.asOf||'')+'</div>';
+ anchor.after(box);
+ let period=1,offset=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,timer=null;
+ const fmt=n=>Number.isFinite(n)?n.toLocaleString('en-US',{maximumFractionDigits:2}):'—';
+ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const rows=()=>d.ids.map(id=>{const p=d.px[id],a=p?.close||[],now=a.at(-1),prev=a[Math.max(0,a.length-1-period)],move=Number.isFinite(now)&&Number.isFinite(prev)&&prev!==0?(now/prev-1)*100:NaN;return{id,name:d.issuer[id]?.name||id,price:now,move};});
+ const pct=n=>'<span class="change '+(n>0?'up':n<0?'down':'flat')+'">'+(Number.isFinite(n)?(n>0?'+':'')+fmt(n)+'%':'No data')+'</span>';
+ const render=()=>{
+  const all=rows(),valid=all.filter(x=>Number.isFinite(x.move)),up=valid.filter(x=>x.move>0).sort((a,b)=>b.move-a.move),down=valid.filter(x=>x.move<0).sort((a,b)=>a.move-b.move);
+  box.querySelectorAll('[data-period]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.period)===period)));
+  document.getElementById('mvcount').textContent=all.length+' companies';
+  const items=all.map(x=>'<button class="item" data-co="'+esc(x.id)+'"><span><b>'+esc(x.id)+'</b><small>'+esc(x.name)+'</small></span><span class="price">'+fmt(x.price)+'</span>'+pct(x.move)+'</button>').join('');
+  document.getElementById('mvtrack').innerHTML=items+items;
+  const panel=(id,arr)=>document.getElementById(id).innerHTML=arr.slice(0,5).map(x=>'<button data-co="'+esc(x.id)+'"><span><b>'+esc(x.id)+'</b><br><small>'+esc(x.name)+'</small></span>'+pct(x.move)+'</button>').join('')||'<p>No movers in this period.</p>';
+  panel('mvgainers',up);panel('mvlosers',down);
+  document.getElementById('mvupcount').textContent=up.length;document.getElementById('mvdowncount').textContent=down.length;
+  offset=0;document.getElementById('mvtrack').style.transform='translateY(0)';
+ };
+ const step=n=>{offset=(offset+n+d.ids.length)%d.ids.length;document.getElementById('mvtrack').style.transform='translateY(-'+offset*48+'px)'};
+ const start=()=>{clearInterval(timer);if(!paused)timer=setInterval(()=>step(1),1700)};
+ box.addEventListener('click',e=>{const p=e.target.closest('[data-period]'),co=e.target.closest('[data-co]');if(p){period=Number(p.dataset.period);render()}else if(co){location.hash='sim-company';setTimeout(()=>{const x=document.querySelector('#coPick [data-pick="co"]');if(x){x.value=co.dataset.co;x.dispatchEvent(new Event('change',{bubbles:true}))}},120)}else if(e.target.closest('#mvprev'))step(-1);else if(e.target.closest('#mvnext'))step(1);else if(e.target.closest('#mvtoggle')){paused=!paused;document.getElementById('mvtoggle').textContent=paused?'Play':'Pause';document.getElementById('mvstatus').textContent=paused?'Auto-scroll paused':'Auto-scroll running';start()}});
+ box.addEventListener('pointerenter',()=>clearInterval(timer));box.addEventListener('pointerleave',start);
+ document.addEventListener('visibilitychange',()=>document.hidden?clearInterval(timer):start());
+ render();if(paused){document.getElementById('mvtoggle').textContent='Play';document.getElementById('mvstatus').textContent='Auto-scroll paused'}start();
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',mount,{once:true});else mount();
+})();
+</script>
+
 </body>
 </html>
