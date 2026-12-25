@@ -14,7 +14,7 @@ from .quantitative_finance.cost_of_capital import (
     _finite_decimal,
 )
 
-METHOD_VERSION = "1.0.0"
+METHOD_VERSION = "1.1.0"
 _ZERO = Decimal("0")
 _ONE = Decimal("1")
 _HUNDRED = Decimal("100")
@@ -183,9 +183,15 @@ class RecommendationInput:
             self.market_trend_observed_at,
             self.market_trend_source_reference,
         )
+        never_traded = (
+            self.zero_trading_day_ratio == _ONE
+            and self.amihud_illiquidity_per_tzs_million is None
+        )
         self._validate_group(
             "liquidity_risk",
-            (self.zero_trading_day_ratio, self.amihud_illiquidity_per_tzs_million),
+            (self.zero_trading_day_ratio,)
+            if never_traded
+            else (self.zero_trading_day_ratio, self.amihud_illiquidity_per_tzs_million),
             self.liquidity_observed_at,
             self.liquidity_source_reference,
         )
@@ -410,9 +416,7 @@ def calculate_recommendation(inputs: RecommendationInput) -> RecommendationResul
                     valuation_upside,
                     "%",
                     inputs.valuation_price_observed_at or inputs.valuation_observed_at,
-                    "Derived from fair value/current price."
-                    if inputs.valuation_fair_value_per_share is not None
-                    else inputs.valuation_source_reference,
+                    inputs.valuation_source_reference,
                 ),
                 *valuation_metrics,
             ),
@@ -492,6 +496,15 @@ def calculate_recommendation(inputs: RecommendationInput) -> RecommendationResul
              "amihud_score_bands": "100 <=0.01; 80 <=0.1; 60 <=1; 40 <=5; otherwise 0",
              "combination": "Arithmetic mean of the two lower-is-better scores"},
             (),
+        )
+    elif inputs.amihud_illiquidity_per_tzs_million is None:
+        add_category(
+            "liquidity_risk", _ZERO,
+            "No trades in the observed sessions, so liquidity scores 0/100.",
+            {"rule": "A share with no trades in the observed sessions scores 0"},
+            (
+                metric("zero_trading_day_ratio", inputs.zero_trading_day_ratio * _HUNDRED, "%", inputs.liquidity_observed_at, inputs.liquidity_source_reference),
+            ),
         )
     else:
         zero_score = _lower_is_better_band(inputs.zero_trading_day_ratio, zero_trading_levels)
