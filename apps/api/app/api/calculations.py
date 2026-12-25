@@ -310,6 +310,10 @@ def _calculate(name: str, operation: Any) -> JSONResponse:
         return _response(name, operation())
     except CalculationInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ArithmeticError as exc:
+        raise HTTPException(
+            status_code=422, detail="Inputs are outside the calculable range."
+        ) from exc
 
 
 def _cash_flows(items: list[CashFlowRequest]) -> tuple[BondCashFlow, ...]:
