@@ -5,7 +5,7 @@ assumption inference. Decimal outputs are serialized as strings to preserve
 financial precision across the JSON boundary.
 """
 from dataclasses import fields, is_dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from enum import Enum
 from typing import Any
@@ -234,7 +234,7 @@ class BuyHoldSellRecommendationRequest(StrictRequest):
     issuer_code: str = Field(min_length=1, max_length=32, pattern=r"^[A-Z0-9._-]+$")
     company_name: str = Field(min_length=1, max_length=200)
     as_of: datetime
-    valuation_upside_pct: Decimal | None = None
+    issuer_business_type: str | None = Field(default=None, pattern=r"^(BANK|NON_BANK)$")
     valuation_observed_at: datetime | None = None
     valuation_source_reference: str | None = Field(default=None, max_length=2048)
     valuation_fair_value_per_share: Decimal | None = None
@@ -295,7 +295,7 @@ def _validation_report(name: str, result: Any) -> Any | None:
 def _response(name: str, result: Any) -> JSONResponse:
     content = {
         "calculation": name,
-        "methodology_version": getattr(result, "method_version", "1.0.0"),
+        "methodology_version": getattr(result, "method_version", None) or getattr(result, "methodology_version", None) or "unversioned",
         "calculated_at": datetime.now(timezone.utc).isoformat(),
         "result": _serialize(result),
     }
@@ -310,6 +310,10 @@ def _calculate(name: str, operation: Any) -> JSONResponse:
         return _response(name, operation())
     except CalculationInputError as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
+    except ArithmeticError as exc:
+        raise HTTPException(
+            status_code=422, detail="Inputs are outside the calculable range."
+        ) from exc
 
 
 def _cash_flows(items: list[CashFlowRequest]) -> tuple[BondCashFlow, ...]:
@@ -595,6 +599,10 @@ def buy_hold_sell_recommendation(
     payload: BuyHoldSellRecommendationRequest,
 ) -> JSONResponse:
     """Score dated, sourced TEI calculation outputs without fetching market data."""
+    if payload.as_of.tzinfo is not None and payload.as_of > (
+        datetime.now(timezone.utc) + timedelta(minutes=5)
+    ):
+        raise HTTPException(status_code=422, detail="as_of cannot be in the future.")
     return _calculate(
         "buy_hold_sell_recommendation",
         lambda: calculate_recommendation(RecommendationInput(**payload.model_dump())),

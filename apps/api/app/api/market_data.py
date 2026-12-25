@@ -1,5 +1,6 @@
 """Privileged CSV intake for source-registered market observations."""
 from datetime import UTC, date, datetime, timedelta
+import logging
 import os
 import secrets
 from typing import Literal
@@ -17,6 +18,7 @@ from app.application.market_data.postgres import PostgresMarketDataImportStore
 from app.api.issuer_auth import authenticated_issuer_actor
 
 _EAT = ZoneInfo("Africa/Dar_es_Salaam")
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/market-data", tags=["market data"])
 MAX_CSV_BYTES = 25 * 1024 * 1024
 
@@ -166,9 +168,10 @@ def get_market_quotes(
         for code in instrument_codes.split(",")
         if code.strip()
     )[:100]
+    quotes = store.list_quotes(codes)
     return {
-        "quotes": store.list_quotes(codes),
-        "count": len(store.list_quotes(codes)),
+        "quotes": quotes,
+        "count": len(quotes),
         "data_kind_rule": "Only captured latest_available, delayed or real_time provider observations are returned.",
     }
 
@@ -303,13 +306,23 @@ def run_scheduled_market_ingestion(
     codes = list(dict.fromkeys(codes))  # de-duplicate, preserving order
     if len(codes) > 100:
         raise HTTPException(status_code=422, detail="Scheduled ingestion supports at most 100 instruments.")
-    try:
-        results = [
-            _run_live_ingestion(store, code, resolved_start, resolved_end, "scheduled")
-            for code in codes
-        ]
-        return {"runs": results, "count": len(results)}
-    except ValueError as exc:
-        raise HTTPException(status_code=422, detail=str(exc)) from None
-    except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from None
+    results: list[dict] = []
+    failures: list[dict] = []
+    for code in codes:
+        try:
+            results.append(
+                _run_live_ingestion(store, code, resolved_start, resolved_end, "scheduled")
+            )
+        except Exception as exc:
+            logger.error(
+                "Scheduled ingestion failed (instrument=%s, error_type=%s)",
+                code,
+                type(exc).__name__,
+            )
+            failures.append({"instrument_code": code, "error_type": type(exc).__name__})
+    if failures and not results:
+        raise HTTPException(
+            status_code=503,
+            detail={"message": "Scheduled ingestion failed.", "failures": failures},
+        )
+    return {"runs": results, "count": len(results), "failures": failures}

@@ -24,7 +24,7 @@ logger = logging.getLogger(__name__)
 
 def _safe_postgres_error_message(message: str) -> str:
     message = re.sub(
-        r"(?i)(postgres(?:ql)?://)[^/@\s]+@",
+        r"(?i)(postgres(?:ql)?://)\S*@",
         r"\1[REDACTED]@",
         message,
     )
@@ -168,6 +168,11 @@ def readiness():
     """
     checks = {
         "workflow_service_configured": app.state.issuer_report_service is not None,
+        "identity_configured": all(
+            os.getenv(name)
+            for name in ("SUPABASE_URL", "SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY")
+        ),
+        "calculation_service_configured": bool(os.getenv("TEI_API_SHARED_SECRET")),
         "postgres": False,
         "private_evidence_storage": False,
         "malware_scanner": False,
