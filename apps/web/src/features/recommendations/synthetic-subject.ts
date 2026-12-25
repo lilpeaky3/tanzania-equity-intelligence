@@ -1,6 +1,6 @@
 import type { IssuerReportRecord } from "@/features/issuer-reports/issuer-report-api";
 
-/** Codes of the synthetic simulation instruments (SYNTH01 to SYNTH40). */
+/** Codes of the synthetic simulation instruments (NMB-SIM to TEI-SIM-40). */
 export function isSyntheticInstrumentCode(code: string): boolean {
   return /^SYNTH\d{2}$/.test(code);
 }
