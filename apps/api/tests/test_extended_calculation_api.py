@@ -653,7 +653,7 @@ def test_treasury_bond_endpoint_returns_schedule_prices_and_yields():
     assert result["coupon_per_payment"] == "50000.00"
     assert result["purchase_cost"] == "1000000"
     assert len(result["cash_flows"]) == 4
-    assert result["cash_flows"][-1]["amount"] == "1050000"
+    assert result["cash_flows"][-1]["amount"] == "1050000.00"
 
 
 def test_treasury_bill_endpoint_applies_default_withholding_tax():
@@ -670,7 +670,7 @@ def test_treasury_bill_endpoint_applies_default_withholding_tax():
     assert result["purchase_cost"] == "950000"
     assert result["gross_gain"] == "50000"
     assert result["withholding_tax"] == "5000.00"
-    assert result["net_gain"] == "45000"
+    assert result["net_gain"] == "45000.00"
 
 
 def test_treasury_endpoints_reject_invalid_and_unknown_inputs():
