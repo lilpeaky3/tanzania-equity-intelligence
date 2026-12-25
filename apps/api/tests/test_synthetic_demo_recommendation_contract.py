@@ -29,7 +29,7 @@ SOURCE_FIELDS = (
 
 
 def test_fixture_covers_three_distinct_instruments():
-    assert [item["issuer_code"] for item in REQUESTS] == ["SYNTH01", "SYNTH07", "SYNTH23"]
+    assert [item["issuer_code"] for item in REQUESTS] == ["NMB-SIM", "EABL-SIM", "YETU-SIM"]
 
 
 @pytest.mark.parametrize("request_body", REQUESTS, ids=lambda item: item["issuer_code"])
