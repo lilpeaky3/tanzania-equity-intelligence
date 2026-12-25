@@ -20,7 +20,7 @@ import {
   saveRecommendationHandoff,
 } from "@/features/recommendations/recommendation-handoff";
 import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
-import { seriesFor } from "@/features/market-data-sandbox/synthetic-market-data";
+import { seriesFor, SANDBOX_TRADING_DAYS } from "@/features/market-data-sandbox/synthetic-market-data";
 
 const syntheticStart = SANDBOX_FIRST_DATE;
 const syntheticEnd = SANDBOX_LAST_DATE;
