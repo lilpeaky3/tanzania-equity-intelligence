@@ -43,7 +43,7 @@ export type SandboxBuyResult = { transaction: PortfolioTransaction; quote: Sandb
 
 /** A BUY priced at the sandbox close on (or before) `date`. */
 export function sandboxBuy(input: { portfolio: string; ticker: string; date: string; quantity: number; id: string; note?: string }): SandboxBuyResult {
-  if (!isSandboxAsset(input.ticker)) return { error: `${input.ticker} is not a sandbox instrument (NMB-SIM–SYNTH${String(SANDBOX_TICKERS.length).padStart(2, "0")}).` };
+  if (!isSandboxAsset(input.ticker)) return { error: `${input.ticker} is not a sandbox instrument; use a registered -SIM identity.` };
   if (!input.portfolio.trim()) return { error: "Enter a portfolio name." };
   if (!Number.isInteger(input.quantity) || input.quantity <= 0) return { error: "Enter a whole number of shares greater than zero." };
   if (input.date < SANDBOX_FIRST_DATE || input.date > SANDBOX_LAST_DATE) return { error: `Choose a date between ${SANDBOX_FIRST_DATE} and ${SANDBOX_LAST_DATE}.` };
