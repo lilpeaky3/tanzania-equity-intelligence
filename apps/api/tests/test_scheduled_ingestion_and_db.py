@@ -61,7 +61,55 @@ def test_scheduled_valid_credential_runs_ingestion(client, monkeypatch):
     )
     assert response.status_code == 202, response.text
     assert response.json()["count"] == 2  # de-duplicated
+    assert response.json()["failures"] == []
     assert calls[0] == ("CRDB", date(2026, 12, 1), date(2026, 12, 2), "scheduled")
+
+
+def test_scheduled_continues_after_an_instrument_failure(client, monkeypatch):
+    def fake_run(store, code, start, end, mode):
+        if code == "NMB":
+            raise ValueError("provider rejected input")
+        return {"instrument": code}
+
+    monkeypatch.setattr(market_data, "_run_live_ingestion", fake_run)
+    response = _post(
+        client,
+        {"authorization": "Bearer test-secret"},
+        instrument_codes="CRDB,NMB,TBL",
+        start_date="2026-12-01",
+        end_date="2026-12-02",
+    )
+
+    assert response.status_code == 202
+    assert response.json()["count"] == 2
+    assert [run["instrument"] for run in response.json()["runs"]] == ["CRDB", "TBL"]
+    assert response.json()["failures"] == [
+        {"instrument_code": "NMB", "error_type": "ValueError"}
+    ]
+
+
+def test_scheduled_returns_503_with_failures_when_every_instrument_fails(client, monkeypatch):
+    def fail_run(store, code, start, end, mode):
+        raise RuntimeError("private provider detail")
+
+    monkeypatch.setattr(market_data, "_run_live_ingestion", fail_run)
+    response = _post(
+        client,
+        {"authorization": "Bearer test-secret"},
+        instrument_codes="CRDB,NMB",
+        start_date="2026-12-01",
+        end_date="2026-12-02",
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == {
+        "message": "Scheduled ingestion failed.",
+        "failures": [
+            {"instrument_code": "CRDB", "error_type": "RuntimeError"},
+            {"instrument_code": "NMB", "error_type": "RuntimeError"},
+        ],
+    }
+    assert "private provider detail" not in response.text
 
 
 def test_scheduled_defaults_to_previous_day_window(client, monkeypatch):
