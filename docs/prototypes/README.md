@@ -14,3 +14,8 @@ It uses synthetic demo data only and is not wired into the Next.js app or deploy
   Risk and Quant, Data and Evidence, DCF/WACC, bond analytics, ratio screen). The block has a built-in
   self-check (Data and Evidence, "Run checks"; also `TEI64.selfCheck()` in the console) that compares each
   formula with a value worked out by hand. Records live in this browser only (`localStorage` key `tei-v64`).
+- `tei-dashboard-v65.html`: V64.1 plus the V65 block (a market-data provider contract with a seeded
+  simulated provider, quality checks, and six "Simulated intelligence" screens). V65 reads
+  `window.TEI64.calc`, `judge`, `SCALE` and `WEIGHT`, so V64.1's `window.TEI64` line was extended to expose
+  them (the "one-line V64.1 change" the V65 block asks for). Run its tests from Data and Tests, or
+  `TEI65.runTests()` in the console. Records use localStorage key `tei-v65`.
