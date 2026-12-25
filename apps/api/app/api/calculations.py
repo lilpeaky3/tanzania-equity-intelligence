@@ -234,7 +234,7 @@ class BuyHoldSellRecommendationRequest(StrictRequest):
     issuer_code: str = Field(min_length=1, max_length=32, pattern=r"^[A-Z0-9._-]+$")
     company_name: str = Field(min_length=1, max_length=200)
     as_of: datetime
-    valuation_upside_pct: Decimal | None = None
+    issuer_business_type: str | None = Field(default=None, pattern=r"^(BANK|NON_BANK)$")
     valuation_observed_at: datetime | None = None
     valuation_source_reference: str | None = Field(default=None, max_length=2048)
     valuation_fair_value_per_share: Decimal | None = None
