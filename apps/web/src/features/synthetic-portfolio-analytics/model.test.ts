@@ -41,6 +41,28 @@ describe("synthetic portfolio analytics", () => {
     ]);
   });
 
+  it("migrates legacy saved sandbox IDs to issuer-first identities", () => {
+    const holdings = holdingsFromTransactions([
+      { portfolio: "Main portfolio", kind: "BUY", assetId: "SYNTH01", quantity: 10 },
+      { portfolio: "Main portfolio", kind: "SELL", assetId: "NMB-SIM", quantity: 2 },
+      { portfolio: "Main portfolio", kind: "BUY", assetId: "SYNTH02", quantity: 4 },
+    ]);
+    expect(holdings).toEqual([
+      { ticker: "NMB-SIM", shares: 8 },
+      { ticker: "CRDB-SIM", shares: 4 },
+    ]);
+  });
+
+  it("normalizes legacy analytics inputs and combines duplicate aliases", () => {
+    const result = buildPortfolioAnalytics([
+      { ticker: "SYNTH01", shares: 50 },
+      { ticker: "NMB-SIM", shares: 50 },
+      { ticker: "SYNTH02", shares: 100 },
+    ]);
+    expect(result?.holdings.map((holding) => holding.ticker)).toEqual(["NMB-SIM", "CRDB-SIM"]);
+    expect(result?.holdings.map((holding) => holding.shares)).toEqual([100, 100]);
+  });
+
   it("uses the configured annual risk-free rate in Sharpe calculations", () => {
     const fivePercent = buildPortfolioAnalytics(makeEqualWeightSample(), 1800, 0.05);
     const tenPercent = buildPortfolioAnalytics(makeEqualWeightSample(), 1800, 0.10);
