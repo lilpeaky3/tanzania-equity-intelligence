@@ -10,6 +10,7 @@ import {
   SANDBOX_ROWS,
   SANDBOX_TICKERS,
   SANDBOX_TRADING_DAYS,
+  canonicalTickerFor,
   dailyReturns,
   equalWeights,
   generateSandboxSeries,
@@ -54,6 +55,12 @@ describe("sandbox calendar", () => {
 });
 
 describe("sandbox observations", () => {
+  it("uses issuer-first simulation IDs and resolves legacy saved IDs", () => {
+    expect(SANDBOX_TICKERS.slice(0, 4)).toEqual(["NMB-SIM", "CRDB-SIM", "TBL-SIM", "VODA-SIM"]);
+    expect(canonicalTickerFor("SYNTH01")).toBe("NMB-SIM");
+    expect(seriesFor("SYNTH01")).toEqual(seriesFor("NMB-SIM"));
+    expect(seriesFor("SYNTH02")).toEqual(seriesFor("CRDB-SIM"));
+  });
   it("has 40 instruments x 250 days = 10,000 unique observations", () => {
     expect(SANDBOX_TICKERS).toHaveLength(SANDBOX_INSTRUMENT_COUNT);
     expect(SANDBOX_ROWS).toHaveLength(10_000);
