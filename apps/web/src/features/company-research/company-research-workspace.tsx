@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import type { ApprovedObservationRecord, IssuerReportRecord } from "@/features/issuer-reports/issuer-report-api";
 import "./company-research.css";
-import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE } from "@/features/market-data-sandbox/synthetic-market-constants";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
 
 type ScreenRow = { report: IssuerReportRecord; observation: ApprovedObservationRecord };
 type ResearchUser = { id: string; email: string | null };
