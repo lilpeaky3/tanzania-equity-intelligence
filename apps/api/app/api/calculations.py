@@ -5,7 +5,7 @@ assumption inference. Decimal outputs are serialized as strings to preserve
 financial precision across the JSON boundary.
 """
 from dataclasses import fields, is_dataclass
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from decimal import Decimal
 from enum import Enum
 from typing import Any
@@ -295,7 +295,7 @@ def _validation_report(name: str, result: Any) -> Any | None:
 def _response(name: str, result: Any) -> JSONResponse:
     content = {
         "calculation": name,
-        "methodology_version": getattr(result, "methodology_version", getattr(result, "method_version", "1.0.0")),
+        "methodology_version": getattr(result, "method_version", None) or getattr(result, "methodology_version", None) or "unversioned",
         "calculated_at": datetime.now(timezone.utc).isoformat(),
         "result": _serialize(result),
     }
@@ -599,6 +599,10 @@ def buy_hold_sell_recommendation(
     payload: BuyHoldSellRecommendationRequest,
 ) -> JSONResponse:
     """Score dated, sourced TEI calculation outputs without fetching market data."""
+    if payload.as_of.tzinfo is not None and payload.as_of > (
+        datetime.now(timezone.utc) + timedelta(minutes=5)
+    ):
+        raise HTTPException(status_code=422, detail="as_of cannot be in the future.")
     return _calculate(
         "buy_hold_sell_recommendation",
         lambda: calculate_recommendation(RecommendationInput(**payload.model_dump())),
