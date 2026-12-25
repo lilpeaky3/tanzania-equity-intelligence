@@ -3969,6 +3969,9 @@
   main.addEventListener('change', e => { const x = e.target; if (x.dataset.pick) { V.pick[x.dataset.pick] = x.value.slice(0, 39); keep(); draw(currentView); } else if (x.id === 'iaFile') readImport(x.files[0]); else if (x.dataset.ia && ia) { if (x.dataset.ia === 'form') ia.form = x.value; else ia.map[x.dataset.ia] = Number(x.value); showImport(); } });
   const baseInit = window.initChartsForView; window.initChartsForView = v => { baseInit(v); draw(v); };
 
+  window.TEI65 = Object.freeze({ version: VERSION, contract: CONTRACT_VERSION, runTests, register(p) { register(p); bars(); }, data() { return M; } });
+  document.title = 'TEI Dashboard V65'; const foot = document.querySelector('.foot-text span'); foot.textContent = foot.textContent.replace(/V6[34]/, 'V65'); if ($('sidebar').classList.contains('collapsed')) document.querySelectorAll('.nav-btn').forEach(b => { b.title = TITLES[b.dataset.view][0]; });
+  if (!load(V.provider, V.scenario, V.seed)) load('synthetic', 'normal', 65);
   /* ---------- V65.1 Market Movers ---------- */
   (() => {
     const host = document.getElementById('moversList'), perf = document.getElementById('perfStats');
@@ -4069,9 +4072,7 @@
     showPause();render();
   })();
 
-  window.TEI65 = Object.freeze({ version: VERSION, contract: CONTRACT_VERSION, runTests, register(p) { register(p); bars(); }, data() { return M; } });
-  document.title = 'TEI Dashboard V65'; const foot = document.querySelector('.foot-text span'); foot.textContent = foot.textContent.replace(/V6[34]/, 'V65'); if ($('sidebar').classList.contains('collapsed')) document.querySelectorAll('.nav-btn').forEach(b => { b.title = TITLES[b.dataset.view][0]; });
-  if (!load(V.provider, V.scenario, V.seed)) load('synthetic', 'normal', 65);
+
   const asked = location.hash.slice(1); if (VIEWS[asked] && asked !== currentView) navigate(asked, true);
 })();
 </script>
