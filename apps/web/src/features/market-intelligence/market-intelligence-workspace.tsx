@@ -43,7 +43,7 @@ export function MarketIntelligenceWorkspace() {
   const [seriesType, setSeriesType] = useState<MarketSeriesType>("equity_daily_bar");
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [fileInputKey, setFileInputKey] = useState(0);
-  const [instrument, setInstrument] = useState("SYNTH01");
+  const [instrument, setInstrument] = useState("NMB-SIM");
   const [start, setStart] = useState(syntheticStart);
   const [end, setEnd] = useState(syntheticEnd);
   const [error, setError] = useState("");
@@ -269,7 +269,7 @@ export function MarketIntelligenceWorkspace() {
               </div> : null}
             </section>
             <section className="market-card">
-              <div className="market-kicker">CONNECTED MARKET-DATA WORKFLOW</div><h2>Daily price history</h2><p>Start with SYNTH01 and the populated sample period to query the 10,000 observations stored in TEI. Results are read from the same permitted-analytics API used by the platform, not generated in this page.</p>
+              <div className="market-kicker">CONNECTED MARKET-DATA WORKFLOW</div><h2>Daily price history</h2><p>Start with NMB-SIM and the populated sample period to query the 10,000 observations stored in TEI. Results are read from the same permitted-analytics API used by the platform, not generated in this page.</p>
               <form className="market-query" onSubmit={loadBars}>
                 <label>Instrument code<input value={instrument} onChange={event => setInstrument(event.target.value)} required maxLength={32} /></label>
                 <label>From<input type="date" value={start} onChange={event => setStart(event.target.value)} required /></label>
