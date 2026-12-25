@@ -77,8 +77,8 @@ export function AcademicResearchWorkspace() {
   const [analysis, setAnalysis] = useState<AnalysisKind>("descriptive");
   const [xName, setXName] = useState("Independent variable (X)");
   const [yName, setYName] = useState("Dependent variable (Y)");
-  const [xValues, setXValues] = useState("0.12\\n0.15\\n0.11\\n0.18\\n0.14");
-  const [yValues, setYValues] = useState("0.08\\n0.10\\n0.07\\n0.13\\n0.09");
+  const [xValues, setXValues] = useState("0.12\n0.15\n0.11\n0.18\n0.14");
+  const [yValues, setYValues] = useState("0.08\n0.10\n0.07\n0.13\n0.09");
   const [sourceReference, setSourceReference] = useState("Illustrative synthetic sample · TEI_SIMULATION");
   const [sampleDefinition, setSampleDefinition] = useState("Five paired observations; dimensionless units; synthetic training data only");
   const [isRunning, setIsRunning] = useState(false);
