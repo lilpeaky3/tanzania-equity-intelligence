@@ -128,3 +128,18 @@ def test_input_mappings_are_copied_to_prevent_post_creation_mutation() -> None:
     )
     items["revenue"] = D("999")
     assert analyze_financial_statements(p).common_size[0].reported_value == D("100")
+
+
+def test_cash_flow_common_size_uses_income_statement_revenue_when_cash_flow_revenue_missing() -> None:
+    p = FinancialStatementPeriod(
+        period_start=date(2025, 1, 1), period_end=date(2025, 12, 31),
+        duration_months=12, currency="TZS", source_reference="issuer-report-2025",
+        statements={
+            INCOME_STATEMENT: {"revenue": D("1000")},
+            CASH_FLOW_STATEMENT: {"operating_cash_flow": D("250")},
+        },
+    )
+    result = analyze_financial_statements(p)
+    line = next(x for x in result.common_size if x.statement_type == CASH_FLOW_STATEMENT)
+    assert line.base_value == D("1000")
+    assert line.proportion == D("0.25")
