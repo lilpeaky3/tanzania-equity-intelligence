@@ -11,7 +11,7 @@
 
 import type { BuyHoldSellRecommendationRequest } from "@/lib/calculation-api";
 import type { PortfolioPrice, PortfolioTransaction } from "@/features/portfolio-studio/portfolio-studio-model";
-import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_SOURCE_CODE, SANDBOX_TICKERS, isSandboxTicker } from "./synthetic-market-constants";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_SOURCE_CODE, SANDBOX_TICKERS, isSandboxTicker, canonicalTickerFor } from "./synthetic-market-constants";
 import { dailyReturns, seriesFor, syntheticFundamentals, type SandboxRow } from "./synthetic-market-data";
 
 export const SANDBOX_SAMPLE_NOTE = "Sandbox sample portfolio";
@@ -134,6 +134,7 @@ function shiftDays(date: string, days: number): string {
 
 /** Full five-pillar request for the stateless /calculations/recommendation engine. */
 export function sandboxSignalRequest(ticker: string, asOfDate: string = SANDBOX_LAST_DATE): BuyHoldSellRecommendationRequest | null {
+  ticker = canonicalTickerFor(ticker);
   const fundamentals = sandboxFundamentals(ticker);
   const latest = sandboxQuote(ticker, asOfDate);
   if (!fundamentals || !latest) return null;
