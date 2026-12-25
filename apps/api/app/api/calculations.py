@@ -295,7 +295,7 @@ def _validation_report(name: str, result: Any) -> Any | None:
 def _response(name: str, result: Any) -> JSONResponse:
     content = {
         "calculation": name,
-        "methodology_version": getattr(result, "method_version", "1.0.0"),
+        "methodology_version": getattr(result, "methodology_version", getattr(result, "method_version", "1.0.0")),
         "calculated_at": datetime.now(timezone.utc).isoformat(),
         "result": _serialize(result),
     }
