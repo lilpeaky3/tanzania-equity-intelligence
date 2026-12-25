@@ -44,7 +44,7 @@ export default function MarketDataSandboxPage() {
   // The chart and the explorer table are independent: the table can list all
   // instruments while the chart always shows exactly one.
   const [chartTicker, setChartTicker] = useState(SANDBOX_TICKERS[0]);
-  const [ticker, setTicker] = useState("NMB-SIM");
+  const [ticker, setTicker] = useState(SANDBOX_TICKERS[0]);
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
   const [recommendationStatus, setRecommendationStatus] = useState<"idle" | "busy" | "error">("idle");
