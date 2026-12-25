@@ -2,8 +2,47 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'" />
+<meta name="referrer" content="no-referrer" />
+<script>
+(() => {
+  'use strict';
+  function checkAddress() {
+    if (!location.hash) return;
+    const name = location.hash.slice(1); if (/^[a-z]+(-[a-z]+)*$/.test(name) && !(name in {})) return;
+    try { history.replaceState(null, '', '#overview'); } catch (e) { location.hash = 'overview'; }
+  }
+  checkAddress(); addEventListener('hashchange', checkAddress); addEventListener('popstate', checkAddress);
+  try {
+    const raw = localStorage.getItem('tei-v63'), s = raw ? JSON.parse(raw) : null, d = s && s.desk;
+    if (d && Array.isArray(d.mine)) {
+      const good = t => t && typeof t === 'object' && /^t[a-z0-9]{4,40}$/.test(t.id) && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && ['qty', 'price', 'fee'].every(k => Number.isFinite(t[k]));
+      const kept = d.mine.filter(good);
+      if (kept.length !== d.mine.length) {
+        try { localStorage.setItem('tei-v63-quarantine', raw); } catch (e) {}
+        d.mine = kept; localStorage.setItem('tei-v63', JSON.stringify(s));
+      }
+    }
+  } catch (e) {}
+  function tidy(x, depth) {
+    if (depth > 8) throw new Error('The provider data is nested too deeply.');
+    if (typeof x === 'string') return x.replace(/[<>"\x60]/g, '').slice(0, 500);
+    if (typeof x === 'number') return Number.isFinite(x) ? x : null;
+    if (x === null || x === undefined || typeof x === 'boolean') return x;
+    if (Array.isArray(x)) { if (x.length > 20000) throw new Error('The provider sent too many rows.'); return x.map(v => tidy(v, depth + 1)); }
+    if (typeof x !== 'object') return null;
+    const out = {}; Object.keys(x).forEach(k => { if (/^[\w .&()-]{1,60}$/.test(k) && !(k in {})) out[k] = tidy(x[k], depth + 1); }); return out;
+  }
+  function data(ds) {
+    const d = tidy(ds, 0) || {}, code = /^[\w.-]{1,20}$/;
+    if ([...(d.issuers || []), ...(d.bonds || [])].some(x => !x || !code.test(x.id))) throw new Error('The provider sent an invalid company or bond code.');
+    return d;
+  }
+  window.TEISafe = Object.freeze({ data });
+})();
+</script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TEI Dashboard V65.3</title>
+  <title>TEI Dashboard V65.4</title>
   <meta name="claude:search" content="An interactive financial dashboard prototype for Tanzanian capital markets, filled with synthetic demo data. It opens on a real photo of the Dar es Salaam waterfront that turns from day to night; each tower is clickable and its lit floors show a figure. It has a candlestick price chart, a portfolio register that records trades, search and CSV export. Eight sections cover the market, equities, Treasury bonds, portfolio, a Gordon Growth (DDM) calculator, research and learning. Dark green, gold and cream. Also known as a stock market terminal or equity research dashboard." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1103,7 +1142,7 @@
     <footer>
       <div class="foot-photo ph" aria-hidden="true"></div>
       <div class="foot-text">
-        <span>TEI — Tanzania Equity Intelligence, Dashboard V63 prototype</span>
+        <span>TEI — Tanzania Equity Intelligence, Dashboard V65.4 prototype</span>
         <span>SYNTHETIC DEMO DATA. Educational use only, not financial advice.</span>
         <span class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Dar_Es_Salaam_Waterfront_(34472394020).jpg" target="_blank" rel="noopener">Dar Es Salaam Waterfront</a> by David Stanley, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. Enlarged, relit and animated for this page. The buildings are landmarks only: their owners have no link to TEI or to these figures.</span>
       </div>
@@ -4239,7 +4278,7 @@
   document.querySelectorAll('#settings .set')[1].after(row); const label = () => { $('set3d').textContent = on ? 'On' : 'Off'; $('set3d').setAttribute('aria-pressed', on); }; label();
   $('set3d').addEventListener('click', () => { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) { /* this visit only */ } label(); show(currentView); });
   const baseInit = window.initChartsForView; window.initChartsForView = v => { baseInit(v); show(v); };
-  window.TEI3D = Object.freeze({ version: '65.3', state: () => ({ on, name, W, H, moving: !!raf, dead }) });
+  window.TEI3D = Object.freeze({ version: '65.4', state: () => ({ on, name, W, H, moving: !!raf, dead }) });
   frameBanner(currentView); show(currentView);
 })();
 </script>
