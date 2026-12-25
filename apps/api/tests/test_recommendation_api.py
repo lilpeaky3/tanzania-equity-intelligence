@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -97,3 +99,13 @@ def test_recommendation_endpoint_requires_service_authentication():
     )
 
     assert response.status_code == 401
+
+
+def test_recommendation_endpoint_rejects_as_of_more_than_five_minutes_in_future():
+    future_as_of = datetime.now(timezone.utc) + timedelta(minutes=6)
+    response = client.post(
+        "/api/v1/calculations/recommendation",
+        json=payload() | {"as_of": future_as_of.isoformat()},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == "as_of cannot be in the future."
