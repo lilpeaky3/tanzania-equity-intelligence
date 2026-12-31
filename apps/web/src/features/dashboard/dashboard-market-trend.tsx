@@ -1,5 +1,6 @@
 "use client";
 
+import { sampleLabel } from "@/features/market-data-sandbox/synthetic-market-names";
 import { useMemo, useState } from "react";
 
 import { TEILineChart } from "@/components/tei-line-chart";
@@ -62,7 +63,7 @@ export function DashboardMarketTrend({
           >
             <option value="MARKET">Market overview</option>
             {SANDBOX_TICKERS.map((ticker) => (
-              <option value={ticker} key={ticker}>{ticker}</option>
+              <option value={ticker} key={ticker}>{sampleLabel(ticker)}</option>
             ))}
           </select>
         </div>

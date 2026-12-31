@@ -1,5 +1,6 @@
 "use client";
 
+import { sampleLabel } from "@/features/market-data-sandbox/synthetic-market-names";
 import Link from "next/link";
 import { useMemo, useState, type FormEvent } from "react";
 import { postBuyHoldSellRecommendation, type BuyHoldSellRecommendationResult } from "@/lib/calculation-api";
@@ -96,7 +97,7 @@ export function SandboxHoldingsPanel({ portfolio, holdings, sandboxTransactionCo
       <form className="ps-form ps-sandbox-form" onSubmit={addBuy}>
         <label>Instrument
           <select value={ticker} onChange={(event) => setTicker(event.target.value)}>
-            {SANDBOX_TICKERS.map((code) => <option key={code} value={code}>{code}</option>)}
+            {SANDBOX_TICKERS.map((code) => <option key={code} value={code}>{sampleLabel(code)}</option>)}
           </select>
         </label>
         <label>Trade date

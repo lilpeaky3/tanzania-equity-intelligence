@@ -1,5 +1,6 @@
 "use client";
 
+import { sampleLabel } from "@/features/market-data-sandbox/synthetic-market-names";
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -124,7 +125,7 @@ export default function MarketDataSandboxPage() {
           <div><h2>Price history</h2><p>Full {SANDBOX_TRADING_DAYS}-day history for one test instrument. Use the range buttons for months, or switch to monthly closes.</p></div>
           <label>Chart instrument
             <select value={chartTicker} onChange={event => setChartTicker(event.target.value)}>
-              {SANDBOX_TICKERS.map(code => <option key={code} value={code}>{code}</option>)}
+              {SANDBOX_TICKERS.map(code => <option key={code} value={code}>{sampleLabel(code)}</option>)}
             </select>
           </label>
         </div>
@@ -176,7 +177,7 @@ export default function MarketDataSandboxPage() {
             <label>Test instrument
               <select value={ticker} onChange={event => { setTicker(event.target.value); setPage(0); }}>
                 <option value="ALL">All instruments</option>
-                {SANDBOX_TICKERS.map(code => <option key={code} value={code}>{code}</option>)}
+                {SANDBOX_TICKERS.map(code => <option key={code} value={code}>{sampleLabel(code)}</option>)}
               </select>
             </label>
             <button type="button" className="tei-sandbox-export" onClick={downloadMarketCsv}>Export filtered CSV</button>

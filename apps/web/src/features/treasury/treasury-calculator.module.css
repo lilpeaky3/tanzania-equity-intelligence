@@ -1,12 +1,20 @@
 .stack {
   display: grid;
-  gap: 1.5rem;
+  gap: 1.25rem;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 1.75rem 1.5rem 3rem;
+}
+.stack h1 {
+  margin: 0;
+  font-size: 1.875rem;
 }
 .card {
   min-width: 0;
   padding: 1.25rem;
-  border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
+  border: 1px solid var(--line);
   border-radius: 12px;
+  background: #fff;
 }
 .card h2 {
   margin: 0 0 0.5rem;
@@ -42,7 +50,7 @@
 }
 .field input:focus,
 .field select:focus {
-  outline: 2px solid color-mix(in srgb, #0f5c4a 55%, transparent);
+  outline: 2px solid color-mix(in srgb, #1B4638 55%, transparent);
   outline-offset: 2px;
 }
 .card button {
@@ -50,14 +58,14 @@
   padding: 0 1.25rem;
   border: 0;
   border-radius: 8px;
-  background: #0f5c4a;
+  background: #1B4638;
   color: #fff;
   font: inherit;
   cursor: pointer;
 }
 .card button:disabled {
   cursor: wait;
-  background: #4d6b63;
+  background: #53655C;
 }
 .metric {
   min-width: 0;

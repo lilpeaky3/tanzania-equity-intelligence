@@ -2,60 +2,60 @@
 .liquidity-heading,.liquidity-panel-heading,.liquidity-result-heading { display:flex; align-items:center; justify-content:space-between; gap:18px; }
 .liquidity-heading { align-items:end; margin-bottom:23px; }
 .liquidity-heading h1 { margin:12px 0 8px; }
-.liquidity-heading p { max-width:680px; margin:0; color:#7e8d90; font-size:11px; line-height:1.65; }
+.liquidity-heading p { max-width:680px; margin:0; color:#55685E; font-size:11px; line-height:1.65; }
 .liquidity-version { min-width:200px; display:flex; flex-direction:column; gap:5px; padding:12px 15px; border:1px solid var(--line); border-radius:9px; background:#fff; }
-.liquidity-version span,.liquidity-overline { color:#91a0a2; font:8px var(--mono); letter-spacing:.09em; }
-.liquidity-version strong { color:#3c555b; font-size:11px; }
-.liquidity-version small { color:#91a0a2; font-size:9px; }
-.liquidity-integrity { display:flex; align-items:center; gap:12px; margin-bottom:18px; padding:13px 15px; border:1px solid #dcece7; border-radius:9px; background:#f0f8f5; color:#2d7b70; }
+.liquidity-version span,.liquidity-overline { color:#55685E; font:8px var(--mono); letter-spacing:.09em; }
+.liquidity-version strong { color:#44534C; font-size:11px; }
+.liquidity-version small { color:#55685E; font-size:9px; }
+.liquidity-integrity { display:flex; align-items:center; gap:12px; margin-bottom:18px; padding:13px 15px; border:1px solid #E3E6E2; border-radius:9px; background:#F5F6F2; color:#1B4638; }
 .liquidity-integrity > svg { flex:0 0 auto; }
 .liquidity-integrity div { display:flex; flex-direction:column; gap:4px; }
-.liquidity-integrity strong { color:#285e55; font-size:11px; }
-.liquidity-integrity span { color:#68877f; font-size:10px; line-height:1.5; }
+.liquidity-integrity strong { color:#1B4638; font-size:11px; }
+.liquidity-integrity span { color:#55685E; font-size:10px; line-height:1.5; }
 .liquidity-layout { display:grid; grid-template-columns:minmax(0,1.4fr) minmax(260px,.75fr); gap:14px; align-items:start; }
 .liquidity-panel,.liquidity-method-panel { min-width:0; border:1px solid var(--line); border-radius:9px; background:#fff; padding:19px; }
 .liquidity-panel-heading { align-items:flex-start; margin-bottom:16px; }
-.liquidity-panel-heading h2,.liquidity-result-heading h2 { margin:6px 0 4px; color:#263f47; font:700 17px var(--display); letter-spacing:-.02em; }
-.liquidity-panel-heading p,.liquidity-result-heading p { margin:0; color:#8b9998; font-size:9px; line-height:1.5; }
-.liquidity-panel-heading > svg { color:#8eaaa4; flex:0 0 auto; }
+.liquidity-panel-heading h2,.liquidity-result-heading h2 { margin:6px 0 4px; color:#2C4137; font:700 17px var(--display); letter-spacing:-.02em; }
+.liquidity-panel-heading p,.liquidity-result-heading p { margin:0; color:#55685E; font-size:9px; line-height:1.5; }
+.liquidity-panel-heading > svg { color:#55685E; flex:0 0 auto; }
 .liquidity-observation-list { display:flex; flex-direction:column; gap:10px; }
-.liquidity-observation { border:1px solid #e9efec; border-radius:8px; background:#fbfdfc; padding:12px; }
+.liquidity-observation { border:1px solid #EEEFE9; border-radius:8px; background:#fbfdfc; padding:12px; }
 .liquidity-observation-top { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
-.liquidity-observation-top strong { color:#55766d; font:9px var(--mono); }
-.liquidity-observation-top button { display:grid; width:28px; height:28px; place-items:center; border:1px solid #e8eeeb; border-radius:6px; background:#fff; color:#9caaa6; cursor:pointer; }
+.liquidity-observation-top strong { color:#55685E; font:9px var(--mono); }
+.liquidity-observation-top button { display:grid; width:28px; height:28px; place-items:center; border:1px solid #EDEEE8; border-radius:6px; background:#fff; color:#55685E; cursor:pointer; }
 .liquidity-observation-top button:disabled { opacity:.35; cursor:not-allowed; }
-.liquidity-observation label,.liquidity-shares-field { display:flex; min-width:0; flex-direction:column; gap:5px; color:#526762; font-size:9px; font-weight:650; }
-.liquidity-observation input,.liquidity-shares-field input { width:100%; min-width:0; border:1px solid #dfe8e4; border-radius:6px; background:#fff; padding:9px; color:#314b4c; font:10px var(--mono); }
-.liquidity-observation input:focus,.liquidity-shares-field input:focus { border-color:#75b4a7; outline:none; box-shadow:0 0 0 3px rgba(45,133,116,.1); }
+.liquidity-observation label,.liquidity-shares-field { display:flex; min-width:0; flex-direction:column; gap:5px; color:#53665D; font-size:9px; font-weight:650; }
+.liquidity-observation input,.liquidity-shares-field input { width:100%; min-width:0; border:1px solid #E3E6E1; border-radius:6px; background:#fff; padding:9px; color:#324B3F; font:10px var(--mono); }
+.liquidity-observation input:focus,.liquidity-shares-field input:focus { border-color:#75B49B; outline:none; box-shadow:0 0 0 3px rgba(45,133,116,.1); }
 .liquidity-observation-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; margin-top:9px; }
-.liquidity-observation-grid label small,.liquidity-shares-field small { color:#9aa6a3; font-size:8px; font-weight:400; line-height:1.4; }
-.liquidity-zero-note { display:block; margin-top:9px; color:#9aa6a3; font-size:8px; }
+.liquidity-observation-grid label small,.liquidity-shares-field small { color:#55685E; font-size:8px; font-weight:400; line-height:1.4; }
+.liquidity-zero-note { display:block; margin-top:9px; color:#55685E; font-size:8px; }
 .liquidity-shares-field { margin-top:14px; }
 .liquidity-form-actions { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-top:15px; }
 .liquidity-add,.liquidity-submit { display:inline-flex; align-items:center; justify-content:center; gap:6px; border:0; border-radius:7px; padding:10px 13px; font-size:10px; font-weight:650; cursor:pointer; }
-.liquidity-add { background:#eef6f2; color:#347d70; }
-.liquidity-submit { background:#147d75; color:#fff; }
+.liquidity-add { background:#F3F4F0; color:#1B4638; }
+.liquidity-submit { background:#1B4638; color:#fff; }
 .liquidity-submit:disabled { opacity:.6; cursor:wait; }
 .liquidity-error { margin-top:13px; border:1px solid #f0d7d3; border-radius:7px; background:#fff7f5; padding:10px 12px; color:#a14f46; font-size:10px; line-height:1.5; }
-.liquidity-rule { display:flex; flex-direction:column; gap:4px; padding:11px 0; border-top:1px solid #eff3f1; }
-.liquidity-rule strong { color:#435b58; font-size:10px; }
-.liquidity-rule span { color:#8b9996; font-size:9px; line-height:1.5; }
+.liquidity-rule { display:flex; flex-direction:column; gap:4px; padding:11px 0; border-top:1px solid #F2F3EF; }
+.liquidity-rule strong { color:#47574F; font-size:10px; }
+.liquidity-rule span { color:#55685E; font-size:9px; line-height:1.5; }
 .liquidity-limit { margin-top:12px; border-radius:7px; background:#faf8f1; padding:10px; color:#907a50; font-size:9px; line-height:1.5; }
 .liquidity-results { margin-top:22px; }
 .liquidity-result-heading { margin-bottom:13px; }
-.liquidity-success { display:inline-flex; align-items:center; gap:6px; color:#31816f; font:8px var(--mono); letter-spacing:.06em; }
+.liquidity-success { display:inline-flex; align-items:center; gap:6px; color:#1B4638; font:8px var(--mono); letter-spacing:.06em; }
 .liquidity-result-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
 .liquidity-result-grid article { display:flex; min-width:0; min-height:105px; flex-direction:column; justify-content:space-between; gap:8px; border:1px solid var(--line); border-radius:8px; background:#fff; padding:14px; }
-.liquidity-result-grid article > span { color:#8b9b96; font:8px var(--mono); letter-spacing:.06em; }
-.liquidity-result-grid article strong { color:#304b50; font:650 18px var(--display); overflow-wrap:anywhere; }
-.liquidity-result-grid article small { color:#98a5a1; font-size:8px; line-height:1.4; }
-.liquidity-result-grid .liquidity-primary-result { border-color:#dcece7; background:#f3f9f6; }
-.liquidity-primary-result strong { color:#1e5e56 !important; font-size:29px !important; }
-.liquidity-recommendation-handoff { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:12px; padding:13px 15px; border:1px solid #dfeae5; border-radius:8px; background:#fff; }
+.liquidity-result-grid article > span { color:#55685E; font:8px var(--mono); letter-spacing:.06em; }
+.liquidity-result-grid article strong { color:#3A4640; font:650 18px var(--display); overflow-wrap:anywhere; }
+.liquidity-result-grid article small { color:#55685E; font-size:8px; line-height:1.4; }
+.liquidity-result-grid .liquidity-primary-result { border-color:#E3E6E2; background:#F7F7F5; }
+.liquidity-primary-result strong { color:#1B4638 !important; font-size:29px !important; }
+.liquidity-recommendation-handoff { display:flex; align-items:center; justify-content:space-between; gap:14px; margin-top:12px; padding:13px 15px; border:1px solid #E4E7E2; border-radius:8px; background:#fff; }
 .liquidity-recommendation-handoff div { display:grid; gap:4px; }
-.liquidity-recommendation-handoff strong { color:#365a55; font-size:10px; }
-.liquidity-recommendation-handoff span { color:#82928e; font-size:8px; line-height:1.5; }
-.liquidity-recommendation-handoff a { display:inline-flex; flex:0 0 auto; align-items:center; gap:6px; border-radius:6px; background:#176f65; padding:9px 11px; color:#fff; font-size:9px; font-weight:700; }
+.liquidity-recommendation-handoff strong { color:#414F48; font-size:10px; }
+.liquidity-recommendation-handoff span { color:#55685E; font-size:8px; line-height:1.5; }
+.liquidity-recommendation-handoff a { display:inline-flex; flex:0 0 auto; align-items:center; gap:6px; border-radius:6px; background:#1B4638; padding:9px 11px; color:#fff; font-size:9px; font-weight:700; }
 @media(max-width:1000px) { .liquidity-layout { grid-template-columns:1fr; } }
 @media(max-width:760px) { .liquidity-heading { align-items:stretch; flex-direction:column; } .liquidity-version { width:100%; } .liquidity-result-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
 @media(max-width:560px) { .liquidity-observation-grid { grid-template-columns:1fr; } .liquidity-form-actions { align-items:stretch; flex-direction:column; } .liquidity-add,.liquidity-submit { width:100%; } .liquidity-result-grid { grid-template-columns:1fr; } .liquidity-integrity { align-items:flex-start; } .liquidity-recommendation-handoff { align-items:stretch; flex-direction:column; } .liquidity-recommendation-handoff a { justify-content:center; } }

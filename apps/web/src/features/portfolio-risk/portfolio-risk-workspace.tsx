@@ -936,7 +936,7 @@ export function PortfolioRiskWorkspace() {
           </div>
           <div className="sidebar-foot">
             <span>TEI FOUNDATION</span>
-            <span>v0.1.0 · DEVELOPMENT</span>
+            <span>v0.1.0</span>
           </div>
         </div>
       </aside>

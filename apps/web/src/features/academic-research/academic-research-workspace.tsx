@@ -495,7 +495,7 @@ export function AcademicResearchWorkspace() {
         </nav>
         <div className="sidebar-bottom">
           <div className="integrity-mini"><div className="integrity-icon"><ShieldCheck size={17} /></div><div><strong>Reproducible methods</strong><span>Versioned calculations</span></div></div>
-          <div className="sidebar-foot"><span>TEI FOUNDATION</span><span>DEVELOPMENT</span></div>
+          <div className="sidebar-foot"><span>TEI FOUNDATION</span></div>
         </div>
       </aside>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { sampleLabel, sampleProfile } from "@/features/market-data-sandbox/synthetic-market-names";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
@@ -341,7 +342,7 @@ function SyntheticMarketTicker() {
             const direction = item.change > 0.0001 ? "up" : item.change < -0.0001 ? "down" : "flat";
             return (
               <div className={`market-ticker-item is-${direction}`} key={`${item.ticker}-${index}`}>
-                <strong>{item.ticker}</strong>
+                <strong title={item.ticker}>{sampleProfile(item.ticker).short}</strong>
                 <b>{tickerFormat.format(item.price)} <small>TZS</small></b>
                 <span>{direction === "up" ? "▲" : direction === "down" ? "▼" : "—"} {direction === "flat" ? "0.00" : tickerPercent.format(Math.abs(item.change))}%</span>
               </div>
@@ -425,7 +426,7 @@ function SyntheticMarketWorkspacePreview() {
         <article><span>SAMPLE VOLUME</span><strong>{totalVolume.toLocaleString("en-TZ")}</strong></article>
       </div>
       <div className="market-table-wrap"><table><thead><tr><th>Simulation ID</th><th>Close (TZS)</th><th>Daily change</th><th>Volume</th><th>Turnover (TZS)</th><th>Session date</th><th>Provenance</th></tr></thead>
-        <tbody>{rows.map(row => <tr key={row.ticker}><td><strong>{row.ticker}</strong></td><td>{row.close.toLocaleString("en-TZ")}</td><td>{row.changePct >= 0 ? "+" : ""}{row.changePct.toFixed(2)}%</td><td>{row.volume.toLocaleString("en-TZ")}</td><td>{row.turnover.toLocaleString("en-TZ")}</td><td>{row.tradeDate}</td><td><strong>TEI_SYNTHETIC_DEMO</strong></td></tr>)}</tbody>
+        <tbody>{rows.map(row => <tr key={row.ticker}><td><strong>{sampleLabel(row.ticker)}</strong></td><td>{row.close.toLocaleString("en-TZ")}</td><td>{row.changePct >= 0 ? "+" : ""}{row.changePct.toFixed(2)}%</td><td>{row.volume.toLocaleString("en-TZ")}</td><td>{row.turnover.toLocaleString("en-TZ")}</td><td>{row.tradeDate}</td><td><strong>TEI_SYNTHETIC_DEMO</strong></td></tr>)}</tbody>
       </table></div>
       <p className="market-empty">Simulation is available without sign-in. Official-source ingestion, permissions and publication remain separate controlled workflows.</p>
     </section>

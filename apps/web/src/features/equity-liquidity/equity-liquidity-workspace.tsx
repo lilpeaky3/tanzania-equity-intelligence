@@ -182,14 +182,14 @@ export function EquityLiquidityWorkspace() {
         </nav>
         <div className="sidebar-bottom">
           <div className="integrity-mini"><div className="integrity-icon"><ShieldCheck size={17} /></div><div><strong>Evidence first</strong><span>Observed data only</span></div></div>
-          <div className="sidebar-foot"><span>TEI FOUNDATION</span><span>DEVELOPMENT</span></div>
+          <div className="sidebar-foot"><span>TEI FOUNDATION</span></div>
         </div>
       </aside>
 
       <section className="main-area">
         <header className="topbar">
           <div className="breadcrumb"><Link href="/">Workspace</Link><span className="crumb-separator">/</span><strong>Equity liquidity</strong></div>
-          <div className="topbar-actions"><div className="environment-pill"><span /> DEVELOPMENT</div><div className="avatar" aria-label="Guest workspace">G</div></div>
+          <div className="topbar-actions"><div className="avatar" aria-label="Guest workspace">G</div></div>
         </header>
 
         <div className="content liquidity-content">
