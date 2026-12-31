@@ -98,8 +98,8 @@ def test_bond_measures_match_quantlib(check):
         check.compare("Bond yield to maturity", "QuantLib", solved.annual_effective_yield,
                       ql.CashFlows.yieldRate(leg, price, theirs, ql.Compounded, ql.Annual, *when, 1e-12, 500, 0.1), tolerance=1e-7)
         check.compare("Bond modified duration", "QuantLib", risk.modified_duration,
-                      ql.CashFlows.duration(leg, interest, ql.Duration.Modified, *when), tolerance=1e-8)
-        check.compare("Bond convexity", "QuantLib", risk.convexity, ql.CashFlows.convexity(leg, interest, *when), tolerance=1e-8)
+                      ql.CashFlows.duration(leg, interest, ql.Duration.Modified, False, qd(settle)), tolerance=1e-8)
+        check.compare("Bond convexity", "QuantLib", risk.convexity, ql.CashFlows.convexity(leg, interest, False, qd(settle)), tolerance=1e-8)
 
 
 def test_treasury_bond_yield_matches_quantlib(check):
@@ -192,9 +192,9 @@ def test_portfolio_models_match_numpy_and_cvxpy(check):
         check.compare("Efficient frontier, lowest risk", "CVXPY", ours.standard_deviation, np.sqrt(problem.value / 1000), tolerance=1e-7)
 
 
-def test_cost_of_capital_matches_quantity_weighted_average(check):
+def test_cost_of_equity_matches_numpy(check):
     rng = random.Random(8)
     for _ in range(CASES):
         rf, beta, premium = d(rng.uniform(0.03, 0.15)), d(rng.uniform(-0.3, 2.2)), d(rng.uniform(0.03, 0.12))
-        capm = cost_of_capital.calculate_capm_cost_of_equity(risk_free_rate=rf, beta=beta, equity_risk_premium=premium)
+        capm = cost_of_capital.calculate_capm(risk_free_rate=rf, beta=beta, equity_risk_premium=premium)
         check.compare("CAPM cost of equity", "NumPy", capm.cost_of_equity, np.dot([1, float(beta)], [float(rf), float(premium)]), tolerance=1e-12)

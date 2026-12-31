@@ -61,6 +61,9 @@ jobs:
       fail-fast: false
       matrix:
         language: [javascript-typescript, python]
+    env:
+      # Scan the whole project every time, not only the changed lines.
+      CODEQL_ACTION_DIFF_INFORMED_QUERIES: false
     steps:
       - uses: actions/checkout@v4
       - uses: github/codeql-action/init@v3
