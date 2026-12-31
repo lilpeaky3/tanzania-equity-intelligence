@@ -141,3 +141,7 @@
   .tei-sidebar-collapsed .tei-sidebar-footer { display:grid; }
   .tei-sidebar-collapsed .tei-nav-item { justify-content:flex-start; padding:0 12px; }
 }
+
+/* One page background everywhere: older workspaces painted their own. */
+.tei-main { background:var(--canvas); }
+.tei-content > main { background:var(--canvas) !important; }
