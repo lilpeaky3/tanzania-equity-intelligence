@@ -103,3 +103,11 @@
 
 
 .pvw-return-basis-note{margin:10px 0 14px;padding:12px 14px;border:1px solid #d7e3df;border-left:3px solid #176f65;border-radius:7px;background:#f5faf7;color:#405a56;font-size:12px;line-height:1.55}
+
+.pvw-crosshair { stroke: #9db9b2; stroke-width: 1; stroke-dasharray: 4 3; }
+.pvw-hover-dot { fill: #fff; stroke: #177c71; stroke-width: 2.5; }
+.pvw-tip { fill: #fff; stroke: #cfe0db; filter: drop-shadow(0 4px 8px rgba(20,43,57,.14)); }
+.pvw-tip-label { fill: #142b39; font-size: 12px; font-weight: 600; }
+.pvw-frontier-efficient { animation: pvw-draw .9s cubic-bezier(.22,.61,.36,1) backwards; }
+@keyframes pvw-draw { from { stroke-dasharray: 3000; stroke-dashoffset: 3000; } to { stroke-dasharray: 3000; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .pvw-frontier-efficient { animation: none; } }
