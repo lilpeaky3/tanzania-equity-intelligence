@@ -4049,7 +4049,7 @@
 <style>
   .wl-card { padding: 0; overflow: hidden; }
   .wl { display: grid; grid-template-columns: minmax(300px, 37%) minmax(0, 1fr); isolation: isolate; background: radial-gradient(ellipse 60% 90% at 70% 45%, #1D5344, #0F2F27 58%, #0B1D18); }
-  .wl-stage { grid-area: 1 / 1 / 2 / 3; position: relative; height: 520px; height: clamp(440px, 46cqw, 620px); overflow: hidden; }
+  .wl-stage { grid-area: 1 / 1 / 2 / 3; position: relative; min-height: 520px; min-height: clamp(440px, 46cqw, 620px); overflow: hidden; }
   .wl-stage .m3 { inset: 0; width: 100%; height: 100%; cursor: pointer; touch-action: pan-y; }
   .wl-stage::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, #0B1D18 5%, rgba(11, 29, 24, 0.84) 25%, transparent 46%); }
   .wl-copy { grid-area: 1 / 1; z-index: 2; align-self: center; padding: 30px 8px 30px 34px; pointer-events: none; } .wl-copy .btn { pointer-events: auto; }
@@ -4068,7 +4068,7 @@
   .wl-ctl { display: flex; align-items: center; gap: 2px; padding: 0 10px; border-left: 1px solid var(--line); } .wl-ctl button { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 8px; color: #E9EEE6; } .wl-ctl button:hover { background: rgba(255, 255, 255, 0.1); color: var(--gold); }
   .wl-note { padding: 9px 34px 11px; background: #0B1D18; font-size: 12.5px; color: #A9BDB2; }
   @container (max-width: 760px) {
-    .wl { grid-template-columns: minmax(0, 1fr); } .wl-stage { grid-area: 1 / 1; height: 320px; } .wl-stage::after { background: linear-gradient(transparent 72%, #0F2F27); }
+    .wl { grid-template-columns: minmax(0, 1fr); } .wl-stage { grid-area: 1 / 1; height: 320px; min-height: 0; } .wl-stage::after { background: linear-gradient(transparent 72%, #0F2F27); }
     .wl-copy { grid-area: 2 / 1; padding: 6px 20px 24px; } .wl-stop { margin-top: 16px; padding-top: 14px; } .wl-note { padding-inline: 20px; }
   }
 </style>

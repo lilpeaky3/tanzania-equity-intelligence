@@ -155,10 +155,10 @@ function MarketMap({ items, cap, selected, onSelect }: { items: ReturnType<typeo
   return <>{[[1000, 430, styles.wide], [360, 560, styles.narrow]].map(([width, height, className]) => (
     <div key={String(className)} className={`${styles.map} ${className}`} style={{ aspectRatio: `${width} / ${height}` }}>
       {squarify(items, Number(width), Number(height)).map((tile) => {
-        const room = Math.min(tile.width / 5.2, tile.height / 2.6), text = Math.max(10, Math.min(26, room));
+        const name = shortName(tile.ticker), text = Math.min(26, (tile.width - 8) / (Math.max(5, name.length) * 0.7), tile.height / 1.5), both = Math.min(text, tile.height / 2.7);
         return <button key={tile.ticker} type="button" aria-pressed={tile.ticker === selected} aria-label={`${tile.ticker}, ${signed(tile.change)}, TZS ${whole.format(tile.close)}`} title={`${tile.ticker}\n${signed(tile.change)}\nClose TZS ${whole.format(tile.close)}\nDaily turnover TZS ${short.format(tile.size)}`} onClick={() => onSelect(tile.ticker)}
-          style={{ left: `${(tile.x / Number(width)) * 100}%`, top: `${(tile.y / Number(height)) * 100}%`, width: `${(tile.width / Number(width)) * 100}%`, height: `${(tile.height / Number(height)) * 100}%`, background: tileColour(tile.change, cap), fontSize: text }}>
-          {tile.width > 38 && tile.height > 26 ? <><strong>{shortName(tile.ticker)}</strong>{tile.height > 38 ? <span>{signed(tile.change)}</span> : null}</> : null}
+          style={{ left: `${(tile.x / Number(width)) * 100}%`, top: `${(tile.y / Number(height)) * 100}%`, width: `${(tile.width / Number(width)) * 100}%`, height: `${(tile.height / Number(height)) * 100}%`, background: tileColour(tile.change, cap), fontSize: both >= 13.5 ? both : text }}>
+          {text >= 11 ? <><strong>{name}</strong>{both >= 13.5 ? <span>{signed(tile.change)}</span> : null}</> : null}
         </button>;
       })}
     </div>
