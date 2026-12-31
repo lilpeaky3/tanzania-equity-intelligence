@@ -44,9 +44,9 @@ export function DataSources() {
       <section aria-labelledby="today">
         <h2 id="today">What TEI shows today</h2>
         <div className={styles.scroll} tabIndex={0} role="region" aria-label="Sources of each figure">
-          <table className={styles.status}>
+          <table className={`${styles.status} ${styles.stack}`}>
             <thead><tr><th scope="col">Figure</th><th scope="col">Today</th><th scope="col">Where it comes from</th><th scope="col">What comes next</th></tr></thead>
-            <tbody>{FIGURES.map((row) => <tr key={row.name}><th scope="row">{row.name}</th><td><span className={styles.state} data-state={STATES[row.state].look}>{STATES[row.state].label}</span></td><td>{row.from}</td><td>{row.next}</td></tr>)}</tbody>
+            <tbody>{FIGURES.map((row) => <tr key={row.name}><th scope="row">{row.name}</th><td><span className={styles.state} data-state={STATES[row.state].look}>{STATES[row.state].label}</span></td><td data-label="Source">{row.from}</td><td data-label="Next">{row.next}</td></tr>)}</tbody>
           </table>
         </div>
       </section>
@@ -55,9 +55,9 @@ export function DataSources() {
         <h2 id="live">How DSE prices go live</h2>
         <p>TEI’s side of every step is built and rehearsed on a test database with invented prices. The next move is step 1, a request to <a href="mailto:data@dse.co.tz">data@dse.co.tz</a>.</p>
         <div className={styles.scroll} tabIndex={0} role="region" aria-label="Steps to go live">
-          <table className={styles.status}>
+          <table className={`${styles.status} ${styles.stack}`}>
             <thead><tr><th scope="col">Step</th><th scope="col">Who</th><th scope="col">What TEI does</th></tr></thead>
-            <tbody>{STEPS.map((row, index) => <tr key={row.step}><th scope="row">{index + 1}. {row.step}</th><td>{row.who}</td><td>{row.tei}</td></tr>)}</tbody>
+            <tbody>{STEPS.map((row, index) => <tr key={row.step}><th scope="row">{index + 1}. {row.step}</th><td data-label="Who">{row.who}</td><td data-label="TEI">{row.tei}</td></tr>)}</tbody>
           </table>
         </div>
         <p className={styles.small}>When the agreement ends, DSE prices disappear from TEI that same moment. Imported prices are managed in the <Link href="/market-intelligence">Market Intelligence Centre</Link>.</p>

@@ -171,7 +171,7 @@ export function MarketIntelligenceWorkspace() {
             {SAMPLE_DATA ? <SyntheticMarketWorkspacePreview /> : null}
             <section className="market-card market-signin">
               <div className="market-kicker">VERIFIED DATA ACCESS</div><h2>Need official-source workflows?</h2>
-              <p>Sign in with an assigned market-data role to inspect registered sources, rights-cleared observations and controlled CSV intake.{SAMPLE_DATA ? " The simulation above is separate and does not substitute for verified DSE data." : ""} <Link href="/data-sources">See how DSE prices go live</Link>.</p>
+              <p>Sign in with an assigned market-data role to inspect registered sources, rights-cleared observations and controlled CSV intake.{SAMPLE_DATA ? " The simulation above is separate and does not substitute for verified DSE data." : ""} <Link href="/data-sources" style={{ textDecoration: "underline" }}>See how DSE prices go live</Link>.</p>
               <Link className="market-signin-link" href="/login">Continue to TEI sign in</Link>
             </section>
           </>

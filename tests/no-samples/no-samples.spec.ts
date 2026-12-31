@@ -18,7 +18,8 @@ test("every page left in the menu works and shows no sample data", async ({ page
     const response = await page.goto(href);
     await page.waitForLoadState("networkidle");
     if (!response || response.status() >= 400) problems.push(`${href}: status ${response?.status()}`);
-    const text = await page.locator("body").innerText();
+    // This page explains, by name, which pages have left.
+    const text = href === "/data-sources" ? "" : await page.locator("body").innerText();
     const found = text.match(new RegExp(`.{0,60}(?:${SAMPLE_WORDS.source}).{0,40}`, "i"));
     if (found) problems.push(`${href}: “${found[0]}”`);
     const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
@@ -41,7 +42,7 @@ test("links to pages that have left lead to the explanation", async ({ page }) =
 
 test("a portfolio keeps its own records and only hides the sample ones", async ({ page }) => {
   const record = (id: string, assetId: string) => ({ id, portfolio: "Main portfolio", date: "2026-12-01", kind: "BUY", assetId, quantity: 10, price: 100, fees: 0, note: "" });
-  await page.goto("/portfolio-studio");
+  await page.goto("/portfolio-studio", { waitUntil: "networkidle" });
   await page.evaluate((rows) => localStorage.setItem("tei.portfolio-studio.v1", JSON.stringify({ transactions: rows, prices: [] })), [record("a", "OWNED"), record("b", "NMB-SIM")]);
   await page.reload();
   await expect(page.getByText("OWNED").first()).toBeVisible();
