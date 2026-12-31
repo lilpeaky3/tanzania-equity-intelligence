@@ -19,7 +19,7 @@
 .tei-sidebar-footer strong { color: #fff; font-weight: 600; }
 .tei-main { margin-left:252px; min-height:100vh; }
 .tei-topbar { height:66px; background:rgba(254,253,249,.96); border-bottom:1px solid #E3E6DE; display:flex; align-items:center; justify-content:space-between; gap:14px; padding:0 28px; position:sticky; top:0; z-index:20; backdrop-filter:blur(12px); }
-.tei-breadcrumb { display:flex; gap:10px; align-items:center; min-width:0; color:#52645B; font-size:13.5px; }
+.tei-breadcrumb { display:flex; gap:10px; align-items:center; min-width:0; margin-right:auto; color:#52645B; font-size:13.5px; }
 .tei-breadcrumb b { color:#C6CDC3; }
 .tei-breadcrumb strong { color:#22352D; font-size:16px; font-weight:600; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .tei-topbar-actions { display:flex; align-items:center; gap:10px; }
@@ -78,6 +78,7 @@
 .tei-content .market-header,
 .tei-content .ps-top,
 .tei-content .rr-top,
+.tei-content .spa-topbar,
 .tei-content .thesis-topbar,
 .tei-content .live-issuer-header { display:none !important; }
 
@@ -108,6 +109,7 @@
 
 /* Legacy calculator workspaces already sit inside the global TEI shell.
    Their former sidebar is hidden there, so remove its reserved left offset. */
+.tei-content .thesis-main,
 .tei-content > main.app-shell > .main-area {
   margin-left: 0;
   min-width: 0;

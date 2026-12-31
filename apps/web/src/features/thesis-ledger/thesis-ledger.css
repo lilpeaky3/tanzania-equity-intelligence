@@ -1,6 +1,6 @@
 .thesis-workspace {
   --thesis-ink:#23352C; --thesis-muted:#55685E; --thesis-line:#E9EAE4;
-  --thesis-canvas:#f5f8f6; --thesis-paper:#fff; --thesis-teal:#1B4638;
+  --thesis-canvas:var(--canvas); --thesis-paper:#fff; --thesis-teal:#1B4638;
   --thesis-navy:#10231F; min-height:100vh; background:var(--thesis-canvas);
   color:var(--thesis-ink); font-size:13px;
 }

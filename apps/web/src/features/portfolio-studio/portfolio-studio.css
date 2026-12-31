@@ -1,13 +1,13 @@
 .ps-shell {
-  --ps-blue-950: #102a56;
-  --ps-blue-800: #174ea6;
-  --ps-blue-700: #1d5fc4;
-  --ps-blue-600: #2563eb;
-  --ps-blue-100: #dceaff;
+  --ps-blue-950: #1B4638;
+  --ps-blue-800: #1B4638;
+  --ps-blue-700: #1B4638;
+  --ps-blue-600: #1B4638;
+  --ps-blue-100: #E8EFEA;
   --ps-blue-50: #FAF9F5;
   min-height: 100vh;
-  background: #FAF9F5;
-  color: #23364e;
+  background: var(--canvas);
+  color: #333E39;
   font-family:var(--sans);
 }
 
@@ -29,14 +29,14 @@
 }
 
 .ps-top span {
-  color: #c2d5f2;
+  color: #D9DED6;
   font-size:12px;
   letter-spacing: .13em;
 }
 
 .ps-top span:last-child {
   margin-left: auto;
-  color: #9ec5ff;
+  color: #CDD4C9;
 }
 
 .ps-content {
@@ -57,7 +57,7 @@
 
 .ps-heading h1 {
   margin: 8px 0;
-  color: #18345e;
+  color: #1B4638;
   font-size: 31px;
   letter-spacing: -.04em;
 }
@@ -65,7 +65,7 @@
 .ps-heading p,
 .ps-help {
   margin: 0;
-  color: #718198;
+  color: #53655C;
   font-size: 12px;
   line-height: 1.6;
 }
@@ -94,7 +94,7 @@
 
 .ps-panel h2 {
   margin: 7px 0 15px;
-  color: #243d60;
+  color: #1B4638;
   font-size: 16px;
 }
 
@@ -104,14 +104,14 @@
 }
 
 .ps-panel-head > span {
-  color: #77869b;
+  color: #53655C;
   font-size:12px;
 }
 
 .ps-panel-head button,
 .ps-new-portfolio button {
   padding: 8px 11px;
-  border: 1px solid #cbdcf3;
+  border: 1px solid #DEE3DB;
   border-radius: 7px;
   background: #fff;
   color: var(--ps-blue-800);
@@ -122,7 +122,7 @@
 
 .ps-panel-head button.ps-active,
 .ps-portfolios button.ps-selected {
-  border-color: #8db4ed;
+  border-color: #BAC5B5;
   background: var(--ps-blue-50);
   color: var(--ps-blue-800);
 }
@@ -131,7 +131,7 @@
   display: grid;
   gap: 5px;
   padding: 13px 15px;
-  border: 1px solid #cbdcf3;
+  border: 1px solid #DEE3DB;
   border-radius: 9px;
   background: var(--ps-blue-50);
 }
@@ -142,7 +142,7 @@
 }
 
 .ps-notice span {
-  color: #6b7f9b;
+  color: #53655C;
   font-size:12px;
   line-height: 1.5;
 }
@@ -177,14 +177,14 @@
   border: 1px solid #E3ECE5;
   border-radius: 7px;
   background: #fff;
-  color: #344c68;
+  color: #46564E;
   font-size:12px;
   text-align: left;
   cursor: pointer;
 }
 
 .ps-portfolios small {
-  color: #8190a4;
+  color: #53655C;
   font-size:12px;
 }
 
@@ -200,7 +200,7 @@
   display: grid;
   min-width: 0;
   gap: 6px;
-  color: #536782;
+  color: #53655C;
   font-size:12px;
   font-weight: 700;
 }
@@ -214,7 +214,7 @@
   border: 1px solid #E1E4DF;
   border-radius: 6px;
   background: #fff;
-  color: #23364e;
+  color: #333E39;
   font: inherit;
 }
 
@@ -225,7 +225,7 @@
 .ps-form input:focus,
 .ps-form select:focus,
 .ps-new-portfolio input:focus {
-  border-color: #6a9ce8;
+  border-color: #1B4638;
   outline: 3px solid rgb(37 99 235 / 13%);
 }
 
@@ -245,14 +245,14 @@
 }
 
 .ps-metrics span {
-  color: #7788a0;
+  color: #53655C;
   font-size:12px;
   letter-spacing: .09em;
 }
 
 .ps-metrics strong {
   overflow-wrap: anywhere;
-  color: #204f9d;
+  color: #1B4638;
   font-size: 18px;
 }
 
@@ -273,7 +273,7 @@
 }
 
 .ps-field-hint {
-  color: #7a8aa0;
+  color: #53655C;
   font-size:12px;
   font-weight: 400;
 }
@@ -327,13 +327,13 @@
 }
 
 .ps-allocation-summary span {
-  color: #72839a;
+  color: #53655C;
   font-size:12px;
 }
 
 .ps-allocation-summary strong {
   overflow-wrap: anywhere;
-  color: #244e8d;
+  color: #1B4638;
   font-size: 13px;
 }
 
@@ -356,12 +356,12 @@
 }
 
 .ps-allocation-label strong {
-  color: #233c61;
+  color: #1B4638;
 }
 
 .ps-allocation-label span {
   overflow: hidden;
-  color: #75859a;
+  color: #53655C;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -383,7 +383,7 @@
   height: 100%;
   min-width: 2px;
   border-radius: inherit;
-  background: linear-gradient(90deg, #5ca0fa, #1d5fc4);
+  background: linear-gradient(90deg, #1B4638, #1B4638);
   transition: width 180ms ease;
 }
 
@@ -395,7 +395,7 @@
   margin-top: 18px;
   padding-top: 14px;
   border-top: 1px solid #ECF2ED;
-  color: #75859a;
+  color: #53655C;
   font-size:12px;
 }
 
@@ -418,7 +418,7 @@
 
 .ps-table-scroll th {
   background: #FAF9F5;
-  color: #6c7f99;
+  color: #53655C;
   font-size:12px;
   letter-spacing: .07em;
   text-transform: uppercase;
@@ -433,19 +433,19 @@
 }
 
 .ps-table-scroll td {
-  color: #53677f;
+  color: #53655C;
 }
 
 .ps-table-scroll td small {
   display: block;
   margin-top: 3px;
-  color: #8797ab;
+  color: #53655C;
   font-size:12px;
 }
 
 .ps-footnote {
   margin: 12px 0 0;
-  color: #8290a3;
+  color: #53655C;
   font-size:12px;
   line-height: 1.6;
 }
@@ -454,7 +454,7 @@
   padding: 13px;
   border-radius: 7px;
   background: #FAF9F5;
-  color: #73839a;
+  color: #53655C;
   font-size:12px;
 }
 
@@ -475,7 +475,7 @@
 .ps-footer {
   display: flex;
   justify-content: space-between;
-  color: #8290a3;
+  color: #53655C;
   font-size:12px;
 }
 
@@ -584,7 +584,7 @@
   --ps-green-50: #f0f8f3;
   --ps-amber-100: #fff1cc;
   --ps-amber-800: #805400;
-  --ps-blue-700: #376b9c;
+  --ps-blue-700: #1B4638;
   --ps-blue-100: #EDF3EE;
   background: #f4f6f3;
   color: #273A30;
@@ -696,7 +696,7 @@
 .ps-table-scroll th { background: #f2f6f2; color: #687b70; }
 .ps-table-scroll td, .ps-table-scroll th { border-bottom-color: #e7ede8; }
 .ps-table-scroll tbody tr:hover { background: #f8fbf8; }
-.ps-kind { color: #376b9c; }
+.ps-kind { color: #1B4638; }
 .ps-empty { background: #f4f7f4; color: #55685E; }
 .ps-test-badge {
   background: #fff1cc;

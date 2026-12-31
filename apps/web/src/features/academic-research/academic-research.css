@@ -233,7 +233,7 @@
 }
 .academic-run-history-item span,
 .academic-run-history-item time {
-  color: var(--muted-foreground, #64748b);
+  color: var(--muted-foreground, #53655C);
   font-size: 0.78rem;
 }
 .academic-run-history-item details {
@@ -246,7 +246,7 @@
 .academic-run-history-item code {
   overflow-wrap: anywhere;
   white-space: normal;
-  color: var(--muted-foreground, #64748b);
+  color: var(--muted-foreground, #53655C);
 }
 @media (max-width: 640px) {
   .academic-run-history-item {

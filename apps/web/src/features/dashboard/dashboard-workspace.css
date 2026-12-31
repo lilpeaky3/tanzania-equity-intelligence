@@ -1,4 +1,4 @@
-.tei-market-dashboard { --dash-ink:#283B32; --dash-muted:#55685E; --dash-soft:#55685E; --dash-line:#E9EAE4; --dash-teal:#1B4638; --dash-green:#23845e; --dash-red:#b45b50; --dash-gold:#b58b43; min-height:calc(100vh - 66px); background:#F6F6F4; color:var(--dash-ink); }
+.tei-market-dashboard { --dash-ink:#283B32; --dash-muted:#55685E; --dash-soft:#55685E; --dash-line:#E9EAE4; --dash-teal:#1B4638; --dash-green:#23845e; --dash-red:#b45b50; --dash-gold:#b58b43; min-height:calc(100vh - 66px); background:var(--canvas); color:var(--dash-ink); }
 .tei-dashboard-content { width:100%; max-width:1600px; margin:0 auto; padding:26px 34px 24px; }
 .tei-dashboard-hero { min-height:190px; display:flex; align-items:center; justify-content:space-between; gap:24px; overflow:hidden; position:relative; padding:27px 32px; border:1px solid #E2E5E0; border-radius:12px; background:linear-gradient(112deg,#fff 0%,#FAF9F5 60%,#E7EEE8 100%); }
 .tei-dashboard-hero:after { content:""; position:absolute; width:360px; height:360px; right:-150px; top:-205px; border:28px solid rgba(20,125,117,.10); border-radius:50%; pointer-events:none; }

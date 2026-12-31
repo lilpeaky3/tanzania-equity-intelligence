@@ -94,7 +94,7 @@
 
 /* Data lineage and consistency controls */
 .recommendation-notice { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #e3d9b8; border-radius: 7px; background: #fbf8ec; color: #6a5a35; font-size: 12px; line-height: 1.5; }
-.recommendation-simulation-banner { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #b9d7f0; border-radius: 7px; background: #F4F8F5; color: #234d6d; font-size: 12px; line-height: 1.5; }
+.recommendation-simulation-banner { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #D3DACF; border-radius: 7px; background: #F4F8F5; color: #1B4638; font-size: 12px; line-height: 1.5; }
 .recommendation-simulation-banner strong { letter-spacing: .08em; margin-right: 6px; }
 .recommendation-lineage { margin: 12px 0 0; padding: 12px 14px; border: 1px solid #E0E3DE; border-radius: 9px; background: #fff; }
 .recommendation-lineage-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; margin-bottom: 8px; font-size: 12px; }
@@ -103,7 +103,7 @@
 .recommendation-lineage table { width: 100%; border-collapse: collapse; font-size: 12px; min-width: 620px; }
 .recommendation-lineage th { text-align: left; color: #55685E; font-weight: 650; padding: 6px 8px; border-bottom: 1px solid #E3E6DE; white-space: nowrap; }
 .recommendation-lineage td { padding: 7px 8px; border-bottom: 1px solid #F3F4F0; vertical-align: top; color: #2E453A; }
-.recommendation-lineage td em { color: #234d6d; font-style: normal; font-weight: 650; }
+.recommendation-lineage td em { color: #1B4638; font-style: normal; font-weight: 650; }
 .recommendation-lineage-absent td { color: #55685E; }
 .recommendation-lineage-status { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size:12px; font-weight: 650; }
 .recommendation-lineage-match { background: #E9EFEA; color: #1B4638; }

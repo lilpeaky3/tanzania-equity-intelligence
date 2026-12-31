@@ -8,40 +8,40 @@
 .live-issuer-title,.live-issuer-section-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:18px}
 .live-issuer-title-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
 .live-issuer-title h1{font-size:32px;letter-spacing:-.04em;margin:8px 0}
-.live-issuer-title p,.live-issuer-section-heading p{color:#617083;margin:0}
-.live-issuer-kicker{font-size:12px;letter-spacing:.16em;font-weight:800;color:#62758a}
+.live-issuer-title p,.live-issuer-section-heading p{color:#53655C;margin:0}
+.live-issuer-kicker{font-size:12px;letter-spacing:.16em;font-weight:800;color:#53655C}
 .live-issuer-live,.live-issuer-status{font-size:12px;font-weight:700;letter-spacing:.08em;padding:7px 10px;border-radius:999px;background:#E7EFE9;color:#17633b;white-space:nowrap}
 .live-issuer-card{background:#fff;border:1px solid #E3EBE4;border-radius:14px;padding:22px;box-shadow:0 3px 12px rgba(20,40,60,.035)}
 .live-issuer-card h2{font-size:17px;margin:0 0 16px;letter-spacing:-.02em}
 .live-issuer-auth{max-width:480px;margin:8vh auto;padding:30px}
 .live-issuer-auth h1{font-size:28px;margin:8px 0}
-.live-issuer-auth p{color:#627083;line-height:1.55}
+.live-issuer-auth p{color:#53655C;line-height:1.55}
 .live-issuer-auth form{display:grid;gap:14px;margin:24px 0}
-.live-issuer-field{display:grid;gap:7px;font-size:12px;font-weight:700;color:#425166}
+.live-issuer-field{display:grid;gap:7px;font-size:12px;font-weight:700;color:#4C5C54}
 .live-issuer-field input,.live-issuer-field select,.live-issuer-row select{width:100%;min-height:40px;border:1px solid #DCE1DA;border-radius:8px;padding:8px 10px;background:#fff;color:#1C2A23;font:inherit;font-weight:400}
 .live-issuer-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:end}
 .live-issuer-primary,.live-issuer-secondary{min-height:40px;border-radius:8px;padding:9px 14px;font-size:12px;font-weight:700;cursor:pointer}
-.live-issuer-primary{background:#173d5b;border:1px solid #173d5b;color:#fff}
-.live-issuer-secondary{background:#fff;border:1px solid #D5DAD2;color:#29435b}
+.live-issuer-primary{background:#1B4638;border:1px solid #1B4638;color:#fff}
+.live-issuer-secondary{background:#fff;border:1px solid #D5DAD2;color:#3B4942}
 .live-issuer-primary:disabled,.live-issuer-secondary:disabled{opacity:.45;cursor:not-allowed}
 .live-issuer-row{display:flex;gap:10px;align-items:center}
 .live-issuer-row select{max-width:760px}
-.live-issuer-muted{font-size:12px;color:#718096;line-height:1.55;margin:12px 0 0}
+.live-issuer-muted{font-size:12px;color:#53655C;line-height:1.55;margin:12px 0 0}
 .live-issuer-error,.live-issuer-notice{padding:12px 14px;border-radius:9px;font-size:13px;line-height:1.45;margin:0}
 .live-issuer-error{background:#fff0f0;border:1px solid #f1cccc;color:#912d2d}
 .live-issuer-notice{background:#eef8f2;border:1px solid #cde7d7;color:#1b633c}
 .live-issuer-section-heading h2{font-size:20px;margin:6px 0}
 .live-issuer-metrics{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
-.live-issuer-metrics span{background:#F6F6F4;border-radius:8px;padding:8px 11px;font-size:12px;color:#43566a}
+.live-issuer-metrics span{background:#F6F6F4;border-radius:8px;padding:8px 11px;font-size:12px;color:#4E5F56}
 .live-issuer-list{display:grid;gap:8px;margin-top:16px}
 .live-issuer-list article{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:12px;border:1px solid #E7EEE8;border-radius:9px}
 .live-issuer-list article strong{display:block;font-size:13px}
-.live-issuer-list article small{display:block;font-size:12px;color:#6b7a8b;margin-top:4px;overflow-wrap:anywhere}
-.live-issuer-list article>span{font-size:12px;color:#586b7e;white-space:nowrap}
+.live-issuer-list article small{display:block;font-size:12px;color:#53655C;margin-top:4px;overflow-wrap:anywhere}
+.live-issuer-list article>span{font-size:12px;color:#53655C;white-space:nowrap}
 .live-issuer-candidate{display:grid!important;gap:12px!important}
 .live-issuer-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.live-issuer-validation{font-size:12px;font-weight:700;color:#47657d}
+.live-issuer-validation{font-size:12px;font-weight:700;color:#53655C}
 .live-issuer-candidate details{border-top:1px solid #E9F0EA;padding-top:10px}
-.live-issuer-candidate summary{font-size:12px;font-weight:700;cursor:pointer;color:#36516a}
+.live-issuer-candidate summary{font-size:12px;font-weight:700;cursor:pointer;color:#485850}
 .live-issuer-json{max-height:360px;overflow:auto;padding:14px;background:#18231E;color:#EAF0EB;border-radius:8px;font-size:12px}
 @media(max-width:700px){.live-issuer-content{padding:24px 14px 44px}.live-issuer-grid{grid-template-columns:1fr}.live-issuer-title h1{font-size:26px}.live-issuer-card{padding:16px}.live-issuer-header{padding:0 16px}.live-issuer-user{font-size:12px!important}.live-issuer-row{align-items:stretch;flex-direction:column}.live-issuer-row select{max-width:none}.live-issuer-section-heading{flex-direction:column}}

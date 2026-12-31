@@ -1,4 +1,4 @@
-.research-shell { min-height:calc(100vh - 66px); background:#F6F7F4; color:#263A30; }
+.research-shell { min-height:calc(100vh - 66px); background:var(--canvas); color:#263A30; }
 .research-content { max-width:1220px; margin:auto; padding:36px 24px 60px; display:grid; gap:18px; }
 .research-heading,.research-card-heading,.research-company-banner { display:flex; justify-content:space-between; align-items:flex-end; gap:18px; }
 .research-heading-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}

@@ -609,13 +609,13 @@ html:has(.issuer-report-workspace) {
 .issue-count { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; border-radius: 4px; background: #F5F6F3; color: #55685E; font-size:12px; }
 .error-count { background: #fff0ef; color: #a24f49; }
 .warning-count { background: #fff6e8; color: #98702f; }
-.info-count { background: #F2F6F3; color: #577694; }
+.info-count { background: #F2F6F3; color: #53655C; }
 .validation-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 14px; margin: 8px 0 0; padding: 0; list-style: none; }
 .validation-list-item { display: flex; align-items: flex-start; gap: 7px; color: #55685E; font-size:12px; line-height: 1.5; }
 .validation-list-item > span { flex: 0 0 auto; text-transform: uppercase; font:12px var(--mono, Consolas, monospace); }
 .validation-list-item.error > span { color: #ad514b; }
 .validation-list-item.warning > span { color: #a17935; }
-.validation-list-item.info > span { color: #5e7d99; }
+.validation-list-item.info > span { color: #53655C; }
 .validation-list-item p { margin: 0; }
 .validation-clear { margin: 8px 0 0; color: #55685E; font-size:12px; }
 .review-boundary { margin: 11px 0 0; padding: 9px 10px; border-radius: 5px; background: #f8faf9; color: #55685E; font-size:12px; line-height: 1.5; }
@@ -651,7 +651,7 @@ html:has(.issuer-report-workspace) {
 .validation-chip { padding: 3px 5px; border-radius: 3px; font: 7px var(--mono, Consolas, monospace); text-transform: uppercase; }
 .validation-error { background: #fff0ef; color: #a04f49; }
 .validation-warning { background: #fff6e8; color: #96702f; }
-.validation-info { background: #F2F6F3; color: #577694; }
+.validation-info { background: #F2F6F3; color: #53655C; }
 .no-issue { color: #55685E; font-size:12px; }
 .evidence-cell { min-width: 130px; color: #55685E; font-size:12px; white-space: nowrap; }
 .action-cell { width: 44px; padding-right: 14px !important; text-align: right; }
@@ -677,7 +677,7 @@ html:has(.issuer-report-workspace) {
 .table-legend > span { display: inline-flex; align-items: center; gap: 5px; }
 .legend-dot { width: 7px; height: 7px; border-radius: 50%; }
 .source-dot { background: #55685E; }
-.extraction-dot { background: #7195b4; }
+.extraction-dot { background: #53655C; }
 .correction-dot { background: #58A385; }
 .report-footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-top: 15px; color: #55685E; font-size:12px; }
 .report-footer > span:last-child { display: inline-flex; align-items: center; gap: 5px; }
