@@ -80,3 +80,22 @@ jobs:
             | .ruleId as $id | [($rules | map(select(.id == $id)) | first | .properties["security-severity"] // "-"),
                $id, .locations[0].physicalLocation.artifactLocation.uri, .locations[0].physicalLocation.region.startLine] | @tsv' findings/*.sarif | sort -rn | tee findings.txt
           echo "Findings: $(wc -l < findings.txt)"
+
+  no-samples:
+    name: Site with sample data switched off
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --config playwright.no-samples.config.ts
+        env:
+          SHOTS: ${{ github.workspace }}/shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: no-samples-screens
+          path: shots

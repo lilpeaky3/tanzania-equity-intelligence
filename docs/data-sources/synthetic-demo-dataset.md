@@ -4,6 +4,8 @@ Synthetic, deterministic, **not DSE data**. It exists so charts, filters, export
 imports and portfolio/risk workflows can be exercised without a licensed feed. It
 must never be presented as exchange-reported or used as evidence of market activity.
 
+To remove it, see [Switching off the sample data](../operations/dse-go-live-checklist.md#switching-off-the-sample-data).
+
 ## What it contains
 
 40 simulation instruments × 250 weekday trading days = 10,000 daily bars, comprising 28 DSE ticker-reference identities and 12 TEI-only simulation identities.

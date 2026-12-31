@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { SAMPLE_DATA } from "@/config/sample-data";
 import auctions from "../treasury/bot-auctions.json";
 import validation from "./model-validation.json";
 import styles from "./evidence.module.css";
@@ -15,8 +16,8 @@ const places = (difference: number) => (difference > 0 ? Math.min(15, Math.floor
 const READINESS: { area: string; state: State; evidence: string; needed: string }[] = [
   { area: "Financial models", state: "partly", evidence: `${validation.models.length} measures agree with outside libraries in ${checks.toLocaleString("en-GB")} comparisons.`, needed: "A review signed by a qualified person, such as a finance lecturer." },
   { area: "Treasury bonds and bills", state: "proven", evidence: `Yields match ${auctions.bonds.length + auctions.bills.length} published Bank of Tanzania auction results.`, needed: "Add new auctions as they are published." },
-  { area: "Share prices", state: "missing", evidence: "Prices are generated samples, labelled on every page that uses them.", needed: "A written data agreement with the Dar es Salaam Stock Exchange." },
-  { area: "Data rights", state: "partly", evidence: "Exchange data stays blocked without a named agreement, an approver and an end date. It stops when the agreement ends. Every change is kept in a history that cannot be edited.", needed: "Use it with a real agreement." },
+  { area: "Share prices", state: "missing", evidence: SAMPLE_DATA ? "Prices are generated samples, labelled on every page that uses them. One setting removes them all." : "Generated samples are switched off.", needed: "A written data agreement with the Dar es Salaam Stock Exchange." },
+  { area: "Data rights", state: "partly", evidence: "Exchange data stays blocked without a named agreement, an approver and an end date. It stops when the agreement ends. The whole go-live is rehearsed on a test database with invented prices. Every change is kept in a history that cannot be edited.", needed: "Use it with a real agreement." },
   { area: "Security", state: "partly", evidence: "Every change is scanned for code weaknesses and unsafe dependencies. Database rules and permissions are tested automatically.", needed: "An outside security test and a practised backup recovery." },
   { area: "User testing", state: "missing", evidence: "A five-task test with a standard usability score is ready to use.", needed: "Results from real people. Five or more is a useful start." },
   { area: "Commercial use", state: "missing", evidence: "TEI is a student research prototype.", needed: "A pilot customer, terms of use, a privacy notice and a support contact." },
@@ -67,11 +68,11 @@ export function Evidence() {
         <p className={styles.small}>Run on {date(validation.generated_at)}, and repeated on every change. This proves the arithmetic. It does not prove that an assumption, such as a growth rate, is right.</p>
       </section>
 
-      <section aria-labelledby="try">
+      {SAMPLE_DATA ? <section aria-labelledby="try">
         <h2 id="try">Help test TEI</h2>
         <p>The test takes about ten minutes, in English or Kiswahili. It asks for no name or contact details.</p>
         <Link className={`${styles.button} ${styles.primary}`} href="/user-test">Start the user test</Link>
-      </section>
+      </section> : null}
     </main>
   );
 }

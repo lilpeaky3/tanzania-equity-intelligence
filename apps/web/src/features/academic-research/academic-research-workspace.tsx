@@ -15,6 +15,7 @@ import {
   Sigma,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { SAMPLE_DATA } from "@/config/sample-data";
 import { postCalculation, type CalculationPath } from "@/lib/calculation-api";
 import {
   getSpreadsheetValue,
@@ -77,10 +78,10 @@ export function AcademicResearchWorkspace() {
   const [analysis, setAnalysis] = useState<AnalysisKind>("descriptive");
   const [xName, setXName] = useState("Independent variable (X)");
   const [yName, setYName] = useState("Dependent variable (Y)");
-  const [xValues, setXValues] = useState("0.12\n0.15\n0.11\n0.18\n0.14");
-  const [yValues, setYValues] = useState("0.08\n0.10\n0.07\n0.13\n0.09");
-  const [sourceReference, setSourceReference] = useState("Illustrative synthetic sample · TEI_SIMULATION");
-  const [sampleDefinition, setSampleDefinition] = useState("Five paired observations; dimensionless units; synthetic training data only");
+  const [xValues, setXValues] = useState(SAMPLE_DATA ? "0.12\n0.15\n0.11\n0.18\n0.14" : "");
+  const [yValues, setYValues] = useState(SAMPLE_DATA ? "0.08\n0.10\n0.07\n0.13\n0.09" : "");
+  const [sourceReference, setSourceReference] = useState(SAMPLE_DATA ? "Illustrative synthetic sample · TEI_SIMULATION" : "");
+  const [sampleDefinition, setSampleDefinition] = useState(SAMPLE_DATA ? "Five paired observations; dimensionless units; synthetic training data only" : "");
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<CalculationResult | null>(null);
@@ -549,11 +550,11 @@ export function AcademicResearchWorkspace() {
             <div className="academic-version-card"><span>CALCULATION ENGINE</span><strong>Decimal-based</strong><small><CheckCircle2 size={12} /> Versioned API methods</small></div>
           </section>
 
-          <section className="academic-integrity-banner">
+          {SAMPLE_DATA ? <section className="academic-integrity-banner">
             <div><LockKeyhole size={18} /></div>
             <section><strong>Simulation sample preloaded</strong><p>Five synthetic paired observations are ready for descriptive statistics, correlation and regression practice. Replace them with verified evidence for empirical research. Calculations use the same versioned engine.</p></section>
             <span><ShieldCheck size={14} /> SIMULATED INPUTS</span>
-          </section>
+          </section> : null}
 
           <section className="academic-account-panel">
             <div className="academic-account-heading">
@@ -590,7 +591,7 @@ export function AcademicResearchWorkspace() {
           <section className="academic-work-grid">
             <form className="academic-panel academic-input-panel" onSubmit={runAnalysis}>
               <div className="academic-panel-heading"><div><Sigma size={17} /><strong>Research input</strong></div><span>USER-SUPPLIED DATA</span></div>
-              <button type="button" onClick={loadExampleObservations}>Load sample observations</button>
+              {SAMPLE_DATA ? <button type="button" onClick={loadExampleObservations}>Load sample observations</button> : null}
               <SpreadsheetImport
                 title="Import research observations"
                 instructions={analysis === "descriptive"

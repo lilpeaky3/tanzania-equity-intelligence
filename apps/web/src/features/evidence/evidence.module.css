@@ -34,4 +34,17 @@
 .page :is(input, select, textarea, button, a):focus-visible, .scale label:has(input:focus-visible) { outline: 3px solid #b57f1f; outline-offset: 2px; }
 .code { display: block; overflow-wrap: anywhere; padding: 12px; border-radius: 8px; background: var(--canvas); font-size: 14px; }
 .big { font-size: 34px; font-weight: 650; letter-spacing: -0.03em; }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 8px 32px; }
+.page h3 { margin: 6px 0 4px; font-size: 15px; }
+.page ul { margin: 0; padding-left: 20px; }
+.page li { margin: 5px 0; }
+.page .links { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 0 20px; padding: 0; list-style: none; }
+.page .links li { margin: 0; }
+.page .links a { display: flex; align-items: center; min-height: 44px; }
+.row label { display: inline-flex; align-items: center; gap: 8px; }
+.hiddenFile { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.button:focus-within { outline: 3px solid #b57f1f; outline-offset: 2px; }
+.result { margin-top: 16px !important; padding: 14px 16px; border-radius: 10px; background: #f4ebd7; overflow-wrap: anywhere; }
+.result[data-ok="true"] { background: #e4f4ec; }
+.result p { margin: 6px 0 0; }
 @media (max-width: 680px) { .page { padding: 22px 12px 44px; } .page section { padding: 16px 14px; } .page h1 { font-size: 27px; } }

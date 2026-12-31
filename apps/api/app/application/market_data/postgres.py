@@ -374,6 +374,7 @@ class PostgresMarketDataImportStore:
                    where q.instrument_code=any(%s)
                      and rights.rights_status='permitted'
                      and 'analytics'=any(rights.permitted_uses)
+                     and (rights.rights_expires_at is null or rights.rights_expires_at>now())
                    order by q.instrument_code""",
                 (list(instrument_codes),),
             )
@@ -388,6 +389,7 @@ class PostgresMarketDataImportStore:
                    join public.tei_market_data_sources s on s.id=q.source_id
                    where s.rights_status='permitted'
                      and 'analytics'=any(s.permitted_uses)
+                     and (s.rights_expires_at is null or s.rights_expires_at>now())
                    order by q.instrument_code""",
             )
         return [dict(row) for row in rows]
@@ -429,6 +431,7 @@ class PostgresMarketDataImportStore:
                from public.tei_market_daily_summaries m
                join public.tei_market_data_sources s on s.id=m.source_id
                where s.rights_status='permitted' and 'analytics'=any(s.permitted_uses)
+                 and (s.rights_expires_at is null or s.rights_expires_at>now())
                order by m.trade_date desc limit 1"""
         )
         index_rows = self._fetchall(
@@ -437,6 +440,7 @@ class PostgresMarketDataImportStore:
                from public.tei_index_daily_levels d
                join public.tei_market_data_sources s on s.id=d.source_id
                where s.rights_status='permitted' and 'analytics'=any(s.permitted_uses)
+                 and (s.rights_expires_at is null or s.rights_expires_at>now())
                order by d.trade_date desc,d.index_code"""
         )
         breadth_rows = self._fetchall(
@@ -465,6 +469,7 @@ class PostgresMarketDataImportStore:
                    where a.instrument_code=%s
                      and s.rights_status='permitted'
                      and 'analytics'=any(s.permitted_uses)
+                     and (s.rights_expires_at is null or s.rights_expires_at>now())
                    order by a.ex_date desc limit %s""",
                 (instrument_code, limit),
             )
@@ -478,6 +483,7 @@ class PostgresMarketDataImportStore:
                    join public.tei_market_data_sources s on s.id=a.source_id
                    where s.rights_status='permitted'
                      and 'analytics'=any(s.permitted_uses)
+                     and (s.rights_expires_at is null or s.rights_expires_at>now())
                    order by a.ex_date desc limit %s""",
                 (limit,),
             )

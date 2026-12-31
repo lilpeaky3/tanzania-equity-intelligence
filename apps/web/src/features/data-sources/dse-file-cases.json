@@ -1,0 +1,178 @@
+{
+  "columns": {
+    "equity_daily_bar": [
+      "instrument_code",
+      "trade_date",
+      "open_price",
+      "high_price",
+      "low_price",
+      "close_price",
+      "volume",
+      "turnover",
+      "deal_count",
+      "currency_code",
+      "source_record_reference"
+    ],
+    "index_daily_level": [
+      "index_code",
+      "trade_date",
+      "close_level",
+      "currency_code",
+      "source_record_reference"
+    ]
+  },
+  "cases": [
+    {
+      "name": "a clean day",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,99,104,2000,206000,12,TZS,report-1\nBBB,2027-01-04,100,105,99,104,2000,206000,12,TZS,report-1\n",
+      "good": 2,
+      "problems": 0,
+      "repeated": 0
+    },
+    {
+      "name": "the same share and day twice",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,99,104,2000,206000,12,TZS,report-1\nAAA,2027-01-04,100,105,99,104,2000,206000,12,TZS,report-1\n",
+      "good": 1,
+      "problems": 0,
+      "repeated": 1
+    },
+    {
+      "name": "a date written the other way round",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,04/01/2027,100,105,99,104,2000,206000,12,TZS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "a date that does not exist",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-02-30,100,105,99,104,2000,206000,12,TZS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "a high below the close",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,103,99,104,2000,206000,12,TZS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "a low above the open",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,101,104,2000,206000,12,TZS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "a negative volume",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,99,104,-5,206000,12,TZS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "a thousands separator",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,99,104,2000,\"206,000\",12,TZS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "an empty close",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,99,,2000,206000,12,TZS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "a deal count with decimals",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,99,104,2000,206000,12.5,TZS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "a missing share code",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\n,2027-01-04,100,105,99,104,2000,206000,12,TZS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "a currency that is not three letters",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,99,104,2000,206000,12,TSHS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "a lower-case currency",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,99,104,2000,206000,12,tzs,report-1\n",
+      "good": 1,
+      "problems": 0,
+      "repeated": 0
+    },
+    {
+      "name": "no source reference",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,99,104,2000,206000,12,TZS,\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "spaces around values",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\n AAA ,2027-01-04, 100 ,105,99,104,2000,206000,12, TZS ,report-1\n",
+      "good": 1,
+      "problems": 0,
+      "repeated": 0
+    },
+    {
+      "name": "one good row and one bad row",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference\nAAA,2027-01-04,100,105,99,104,2000,206000,12,TZS,report-1\nBBB,2027-01-04,100,1,99,104,2000,206000,12,TZS,report-1\n",
+      "good": 1,
+      "problems": 1,
+      "repeated": 0
+    },
+    {
+      "name": "an extra column",
+      "kind": "equity_daily_bar",
+      "csv": "instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference,sector\nAAA,2027-01-04,100,105,99,104,2000,206000,12,TZS,report-1,Banking\n",
+      "good": 1,
+      "problems": 0,
+      "repeated": 0
+    },
+    {
+      "name": "a clean index",
+      "kind": "index_daily_level",
+      "csv": "index_code,trade_date,close_level,currency_code,source_record_reference\nDSEI,2027-01-04,2150.35,TZS,report-1\n",
+      "good": 1,
+      "problems": 0,
+      "repeated": 0
+    },
+    {
+      "name": "an index level that is not a number",
+      "kind": "index_daily_level",
+      "csv": "index_code,trade_date,close_level,currency_code,source_record_reference\nDSEI,2027-01-04,n/a,TZS,report-1\n",
+      "good": 0,
+      "problems": 1,
+      "repeated": 0
+    }
+  ]
+}

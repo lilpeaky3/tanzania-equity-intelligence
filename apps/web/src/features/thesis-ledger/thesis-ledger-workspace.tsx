@@ -18,6 +18,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCallback, useMemo, useState, useSyncExternalStore, type SetStateAction } from "react";
+import { SAMPLE_DATA } from "@/config/sample-data";
 import { DEMO_THESES } from "./demo-data";
 import { calculateLedgerMetrics, canRevisePrediction } from "./ledger";
 import { validateEvidence, validatePrediction, validateThesisDraft } from "./validation";
@@ -113,15 +114,29 @@ function subscribeToThesisStorage(onChange: () => void): () => void {
   };
 }
 
+const STARTING_THESES: InvestmentThesis[] = SAMPLE_DATA ? DEMO_THESES : [];
+const isDemo = (thesis: InvestmentThesis) => DEMO_THESES.some((demo) => demo.id === thesis.id);
+
 function parseThesisSnapshot(snapshot: string | null): InvestmentThesis[] {
-  if (!snapshot) return DEMO_THESES;
+  if (!snapshot) return STARTING_THESES;
   try {
     const parsed: unknown = JSON.parse(snapshot);
     return Array.isArray(parsed) && parsed.every(isInvestmentThesis)
-      ? parsed
-      : DEMO_THESES;
+      ? (SAMPLE_DATA ? parsed : parsed.filter((thesis) => !isDemo(thesis)))
+      : STARTING_THESES;
   } catch {
-    return DEMO_THESES;
+    return STARTING_THESES;
+  }
+}
+
+/** With sample data off, saved demonstration theses are kept out of sight, not lost. */
+function hiddenDemos(snapshot: string | null): InvestmentThesis[] {
+  if (SAMPLE_DATA || !snapshot) return [];
+  try {
+    const parsed: unknown = JSON.parse(snapshot);
+    return Array.isArray(parsed) && parsed.every(isInvestmentThesis) ? parsed.filter(isDemo) : [];
+  } catch {
+    return [];
   }
 }
 
@@ -130,7 +145,7 @@ function updateThesisStore(
 ): void {
   const current = parseThesisSnapshot(getThesisSnapshot());
   const next = typeof updater === "function" ? updater(current) : updater;
-  memorySnapshot = JSON.stringify(next);
+  memorySnapshot = JSON.stringify([...next, ...hiddenDemos(getThesisSnapshot())]);
   try {
     window.localStorage.setItem(STORAGE_KEY, memorySnapshot);
   } catch {
@@ -163,7 +178,7 @@ export function ThesisLedgerWorkspace() {
 
   function updateSelected(updater: (current: InvestmentThesis) => InvestmentThesis) {
     setTheses((current) =>
-      current.map((item) => (item.id === selectedId ? updater(item) : item)),
+      current.map((item) => (item.id === activeThesisId ? updater(item) : item)),
     );
   }
 
@@ -429,7 +444,7 @@ export function ThesisLedgerWorkspace() {
       <main className="thesis-main" id="thesis-content">
         <header className="thesis-topbar">
           <div className="thesis-breadcrumb"><Link href="/">Workspace overview</Link><span>/</span><strong>Thesis ledger</strong></div>
-          <div className="thesis-topbar-status"><span>Demo workspace</span></div>
+          <div className="thesis-topbar-status"><span>{SAMPLE_DATA ? "Demo workspace" : "Saved in this browser"}</span></div>
         </header>
 
         <div className="thesis-content">
@@ -449,11 +464,11 @@ export function ThesisLedgerWorkspace() {
             </div>
           </header>
 
-          <div className="thesis-demo-banner" role="note">
+          {SAMPLE_DATA ? <div className="thesis-demo-banner" role="note">
             <ShieldCheck size={18} />
             <div><strong>Synthetic demonstration records</strong><span>No market prices, real filing claims or company figures are supplied. Browser changes are saved locally only.</span></div>
             <span className="demo-badge">DEMO DATA</span>
-          </div>
+          </div> : null}
 
           {draftOpen ? (
             <section className="thesis-form-panel" aria-labelledby="new-thesis-title">
@@ -484,6 +499,7 @@ export function ThesisLedgerWorkspace() {
             <article><span>EVIDENCE BALANCE</span><strong>{metrics.supportingEvidence}/{metrics.contradictingEvidence}</strong><small>Supporting / contradicting</small></article>
           </section>
 
+          {thesis ? <>
           <section className="thesis-selector" aria-label="Select thesis">
             <label>Company thesis<select value={thesis.id} onChange={(event) => { setSelectedId(event.target.value); setErrors([]); }}>{theses.map((item) => <option key={item.id} value={item.id}>{item.companyId} · {item.title}</option>)}</select></label>
             <span className={`status-badge status-${thesis.status.toLowerCase().replace(" ", "-")}`}>{thesis.status}</span>
@@ -596,8 +612,10 @@ export function ThesisLedgerWorkspace() {
             </section>
           ) : null}
 
+          </> : <p>No theses yet. Select “New thesis” to record your first one.</p>}
+
           <footer className="thesis-report-footer">
-            <div><strong>Data-source and methodology disclosure</strong><p>Synthetic interface data only. No source rights are assumed. Currency, source publication date and observation date remain distinct. This workspace does not provide market prices or investment recommendations.</p></div>
+            <div><strong>Data-source and methodology disclosure</strong><p>{SAMPLE_DATA ? "Synthetic interface data only. " : ""}No source rights are assumed. Currency, source publication date and observation date remain distinct. This workspace does not provide market prices or investment recommendations.</p></div>
             <button type="button" className="secondary-button" onClick={() => window.print()}><ArrowLeft size={15} /> Print report</button>
           </footer>
         </div>
