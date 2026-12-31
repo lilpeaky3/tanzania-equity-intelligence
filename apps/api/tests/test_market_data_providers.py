@@ -359,3 +359,53 @@ def test_live_ingestion_deduplicates_equal_records_within_one_batch():
     assert len(store.bars) == 1
     assert result["duplicates"] == 1
     assert result["conflicts"] == 0
+
+
+@pytest.mark.parametrize(
+    ("changes", "duplicates", "conflicts"),
+    [({}, 1, 0), ({"close_price": Decimal("0.01")}, 0, 1)],
+)
+def test_refetched_bar_conflicts_only_when_market_values_change(changes, duplicates, conflicts):
+    from datetime import timedelta
+
+    from app.application.market_data.ingestion import MarketDataIngestionService
+
+    source = make_source(permitted_uses=("analytics",))
+    bar = make_bar(source)
+    # What PostgreSQL returns for the same bar captured by yesterday's run.
+    stored = {
+        name: getattr(bar, name)
+        for name in (
+            "instrument_code", "trade_date", "open_price", "high_price", "low_price",
+            "close_price", "volume", "turnover", "deal_count", "currency_code",
+            "source_record_reference", "adjustment_basis", "adjustment_method",
+        )
+    }
+    stored["adjustment_basis"] = str(stored["adjustment_basis"])
+    stored["open_price"] = bar.open_price + Decimal("0.0000")  # same value, database scale
+    stored["captured_at"] = bar.captured_at - timedelta(days=1)
+    stored.update(changes)
+
+    class Store:
+        def transaction(self):
+            return nullcontext()
+
+        def get_daily_bar(self, source_id, instrument_code, trade_date):
+            return stored
+
+        def __getattr__(self, name):
+            return lambda *args, **kwargs: None
+
+    class Provider:
+        last_raw_payload = None
+
+        def fetch_daily_bars(self, query):
+            return DailyBarBatch(
+                source_code="DSE_OFFICIAL", fetched_at=NOW,
+                request_reference="fixture-refetch", records=(bar,),
+            )
+
+    result = MarketDataIngestionService(Store(), Provider(), source).run(
+        instrument_code="TEST", start_date=date(2026, 12, 1), end_date=date(2026, 12, 7),
+    )
+    assert (result["accepted"], result["duplicates"], result["conflicts"]) == (0, duplicates, conflicts)

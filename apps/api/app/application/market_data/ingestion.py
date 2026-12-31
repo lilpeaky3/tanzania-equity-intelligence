@@ -21,6 +21,20 @@ def _canonical_bar(bar: EquityDailyBar) -> dict[str, str]:
     return {field_name: str(value) for field_name, value in values.items()}
 
 
+# Values that define an observation. Capture metadata is excluded: it changes on
+# every fetch and must not turn an identical re-delivery into a conflict.
+_OBSERVATION_FIELDS = (
+    "open_price", "high_price", "low_price", "close_price", "volume", "turnover",
+    "deal_count", "currency_code", "source_record_reference",
+    "adjustment_basis", "adjustment_method",
+)
+
+
+def _matches_stored_bar(existing: dict, bar: EquityDailyBar) -> bool:
+    """Compare typed values, so numeric scale (100 vs 100.00) is not a difference."""
+    return all(existing[name] == getattr(bar, name) for name in _OBSERVATION_FIELDS)
+
+
 class MarketDataIngestionService:
     def __init__(self, store, provider, source) -> None:
         self.store = store
@@ -122,15 +136,7 @@ class MarketDataIngestionService:
                         bar.trade_date,
                     )
                     if existing is not None:
-                        comparable_existing = dict(existing)
-                        comparable_incoming = _canonical_bar(bar)
-                        for key in ("id", "batch_id", "source_id"):
-                            comparable_existing.pop(key, None)
-                        canonical_existing = {
-                            key: str(value) for key, value in comparable_existing.items()
-                        }
-                        canonical_incoming = comparable_incoming
-                        if canonical_existing != canonical_incoming:
+                        if not _matches_stored_bar(existing, bar):
                             conflicts += 1
                             self.store.record_conflict(
                                 run_id=run_id,
@@ -138,8 +144,10 @@ class MarketDataIngestionService:
                                 series_type="equity_daily_bar",
                                 instrument_code=bar.instrument_code,
                                 trade_date=bar.trade_date,
-                                existing_values=canonical_existing,
-                                incoming_values=canonical_incoming,
+                                existing_values={
+                                    name: str(value) for name, value in existing.items()
+                                },
+                                incoming_values=_canonical_bar(bar),
                                 detected_at=batch.fetched_at,
                             )
                         else:

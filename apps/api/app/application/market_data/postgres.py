@@ -409,7 +409,9 @@ class PostgresMarketDataImportStore:
                 turnover=excluded.turnover,deal_count=excluded.deal_count,
                 currency_code=excluded.currency_code,
                 source_record_reference=excluded.source_record_reference,
-                captured_at=excluded.captured_at,data_kind=excluded.data_kind""",
+                captured_at=excluded.captured_at,data_kind=excluded.data_kind
+               where public.tei_market_data_quotes.trade_date is null
+                  or excluded.trade_date >= public.tei_market_data_quotes.trade_date""",
             (source_id, quote["instrument_code"], quote["quoted_at"], quote.get("trade_date"),
              quote.get("open_price"), quote.get("high_price"), quote.get("low_price"),
              quote.get("close_price"), quote.get("previous_close"), quote.get("last_price"),

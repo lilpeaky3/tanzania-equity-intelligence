@@ -132,6 +132,14 @@
     }
     .nav-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
     .nav-btn.active { background: #29483A; color: #fff; font-weight: 600; }
+    .ws-link { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--r-ctl); color: #D5DED8; font-size: 14.5px; text-decoration: none; cursor: pointer; list-style: none; }
+    .ws-link::-webkit-details-marker { display: none; }
+    .ws-link:hover, .ws-list div a:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
+    .ws-list .ws-link::after { content: "+"; margin-left: auto; }
+    .ws-list[open] .ws-link::after { content: "\2212"; }
+    .ws-list div a { display: flex; align-items: center; min-height: 38px; padding: 0 12px 0 42px; border-radius: var(--r-ctl); color: #D5DED8; font-size: 14px; text-decoration: none; }
+    .sidebar.collapsed .ws-list { display: none; }
+    .sidebar.collapsed .ws-link { justify-content: center; padding: 0; }
     .sidebar :focus-visible { outline-color: #fff; outline-offset: -2px; border-radius: var(--r-ctl); }
     .side-foot { padding: 14px 18px 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 12.5px; line-height: 1.5; }
     .side-foot strong { display: block; color: #fff; font-weight: 600; }
@@ -441,7 +449,9 @@
       .sidebar.collapsed .sidebar-label { display: revert; }
       .sidebar.collapsed .nav-btn { justify-content: flex-start; padding: 0 12px; }
       .collapse-btn { display: none; } .close-btn, .menu-btn { display: grid; }
-      .nav-btn { min-height: 44px; }
+      .nav-btn, .ws-link, .ws-list div a { min-height: 44px; }
+      .sidebar.collapsed .ws-list { display: block; }
+      .sidebar.collapsed .ws-link { justify-content: flex-start; padding: 0 12px; }
       .backdrop.open { display: block; }
       .topbar { flex-wrap: wrap; padding: 10px 20px 0; }
       .quick { width: calc(100% + 40px); margin: 0 -20px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
@@ -697,6 +707,27 @@
         <h2 class="sidebar-label">Core intelligence</h2>
         <button type="button" data-view="overview" class="nav-btn active" onclick="navigate('overview')"><svg class="icon"><use href="#i-overview"/></svg><span class="sidebar-label">Overview</span></button>
         <button type="button" data-view="market" class="nav-btn" onclick="navigate('market')"><svg class="icon"><use href="#i-market"/></svg><span class="sidebar-label">Market Intelligence</span></button>
+      </div>
+      <div class="ws-group">
+        <h2 class="sidebar-label">Full workspaces</h2>
+        <a class="ws-link" href="/login" target="_top" title="Sign in"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c.6-4 3.300-6 7-6s6.400 2 7 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sidebar-label">Sign in</span></a>
+        <details class="ws-list">
+          <summary class="ws-link"><svg class="icon"><use href="#i-research"/></svg><span class="sidebar-label">Open a workspace</span></summary>
+          <div>
+            <a href="/market-intelligence" target="_top">Market Intelligence Centre</a>
+            <a href="/market-data-sandbox" target="_top">DSE Data Sandbox</a>
+            <a href="/equity-screener" target="_top">Stock screener</a>
+            <a href="/treasury-calculator" target="_top">Treasury calculator</a>
+            <a href="/fixed-income" target="_top">Bond calculation</a>
+            <a href="/valuation-studio" target="_top">Valuation Studio</a>
+            <a href="/portfolio-studio" target="_top">Portfolio Management</a>
+            <a href="/portfolio-risk" target="_top">Portfolio risk</a>
+            <a href="/recommendations" target="_top">Recommendations</a>
+            <a href="/issuer-reports" target="_top">Issuer reports</a>
+            <a href="/company-research" target="_top">Company analysis</a>
+            <a href="/academic-research" target="_top">Academic research lab</a>
+          </div>
+        </details>
       </div>
       <div>
         <h2 class="sidebar-label">Markets and assets</h2>
@@ -1225,7 +1256,7 @@
     </div>
   </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
   <script>
     /* =====================================================================
        SYNTHETIC DEMO DATA. Every figure in this block is illustrative.

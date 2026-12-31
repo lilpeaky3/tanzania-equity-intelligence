@@ -1,6 +1,6 @@
 .tei-auth-page { min-height:calc(100vh - 66px); display:grid; place-items:center; padding:36px 20px; background:#f5f8f7; }
 .tei-auth-card { width:min(100%,460px); border:1px solid #e1e9e6; border-radius:14px; background:#fff; padding:30px; box-shadow:0 12px 36px rgba(20,43,57,.07); }
-.tei-auth-back { display:inline-block; margin-bottom:30px; color:#46867b; font-size:12px; }
+.tei-auth-back { display:block; width:fit-content; margin-bottom:30px; color:#46867b; font-size:12px; }
 .tei-auth-eyebrow { color:#6f9d94; font:12px var(--mono); letter-spacing:.12em; }
 .tei-auth-card h1 { margin:9px 0; color:#203944; font-size:26px; }
 .tei-auth-card > p { margin:0 0 22px; color:#7f8e91; font-size:12px; line-height:1.6; }
