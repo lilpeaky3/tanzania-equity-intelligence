@@ -1470,3 +1470,13 @@
 .risk-chart-axis-title { fill: #6b7c78; font-size:12px; }
 .risk-chart-axis { font-size:12px; }
 .risk-chart-area { fill: rgba(23, 124, 113, .08); }
+
+.risk-chart-crosshair { stroke: #9db9b2; stroke-width: 1; stroke-dasharray: 4 3; }
+.risk-chart-hover-dot { fill: #fff; stroke: #177c71; stroke-width: 2.5; }
+.risk-chart-tip { fill: #fff; stroke: #cfe0db; filter: drop-shadow(0 4px 8px rgba(20,43,57,.14)); }
+.risk-chart-tip-label { fill: #6b7f84; font-size: 11px; }
+.risk-chart-tip-value { fill: #142b39; font-size: 13px; font-weight: 700; }
+.risk-chart { touch-action: pan-y; }
+.risk-chart-draw { animation: risk-chart-draw .9s cubic-bezier(.22,.61,.36,1) backwards; }
+@keyframes risk-chart-draw { from { stroke-dasharray: 3000; stroke-dashoffset: 3000; } to { stroke-dasharray: 3000; stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .risk-chart-draw { animation: none; } }
