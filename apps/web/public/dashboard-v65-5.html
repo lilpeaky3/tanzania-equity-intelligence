@@ -714,6 +714,7 @@
         <details class="ws-list">
           <summary class="ws-link"><svg class="icon"><use href="#i-research"/></svg><span class="sidebar-label">Open a workspace</span></summary>
           <div>
+            <a href="/investor-tools" target="_top">Investor tools</a>
             <a href="/market-intelligence" target="_top">Market Intelligence Centre</a>
             <a href="/market-data-sandbox" target="_top">DSE Data Sandbox</a>
             <a href="/equity-screener" target="_top">Stock screener</a>
@@ -4058,6 +4059,7 @@
   .wl-stop h3 { font-size: 15px; font-weight: 500; color: var(--muted); }
   .wl-big { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin-top: 4px; font-size: 30px; font-weight: 600; line-height: 1.2; letter-spacing: -0.025em; color: #FEFDF9; } .wl-big .chg { font-size: 16px; letter-spacing: 0; }
   .wl-stop p { margin: 8px 0 18px; font-size: 14.5px; color: #C7D3CB; }
+  .wl-live { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 20px; font-size: 13.5px; color: #A9BDB2; pointer-events: auto; } .wl-live a { color: var(--gold); text-decoration: underline; text-underline-offset: 3px; }
   .wl-bar { display: flex; align-items: stretch; border-top: 1px solid var(--line); background: #0B1D18; }
   .wl-tabs { display: flex; flex: 1; overflow-x: auto; scrollbar-width: none; } .wl-tabs::-webkit-scrollbar { display: none; }
   .wl-tabs button { position: relative; flex: 1 0 auto; min-height: 54px; padding: 0 16px; font-size: 13.5px; font-weight: 500; text-align: center; color: #A9BDB2; transition: color var(--ease), background var(--ease); }
@@ -4087,7 +4089,7 @@
   hero.insertAdjacentHTML('afterend', `<div class="card deep wl-card" id="welcomeCard" role="region" aria-label="Welcome tour">
     <div class="wl"><div class="wl-stage" id="welcomeStage"></div>
       <div class="wl-copy"><p class="wl-hi"><span lang="sw">Karibu</span>. <span id="wlHi"></span></p><h2>Where would you like to start?</h2>
-        <div class="wl-stop" id="wlStop"><h3 id="wlTitle"></h3><div class="wl-big" id="wlBig"></div><p id="wlText"></p><button type="button" class="btn gold" id="wlGo"></button></div></div></div>
+        <div class="wl-stop" id="wlStop"><h3 id="wlTitle"></h3><div class="wl-big" id="wlBig"></div><p id="wlText"></p><button type="button" class="btn gold" id="wlGo"></button></div><p class="wl-live">Working tools, no sign-in: <a href="/investor-tools" target="_top">Investor tools</a> <a href="/treasury-calculator" target="_top">Treasury calculator</a> <a href="/portfolio-risk" target="_top">Portfolio risk</a></p></div></div>
     <div class="wl-bar"><div class="wl-tabs" id="wlTabs">${STOPS.map((s, i) => `<button type="button" data-stop="${i}">${s.tab}<i></i></button>`).join('')}</div>
       <div class="wl-ctl"><button type="button" data-turn="-1" aria-label="Previous stop"><svg class="icon"><use href="#i-left"/></svg></button><button type="button" id="wlPause"><svg class="icon"><use href="#i-pause"/></svg></button><button type="button" data-turn="1" aria-label="Next stop"><svg class="icon flip"><use href="#i-left"/></svg></button></div></div>
     <p class="wl-note">All figures are synthetic demo data. The coins and notes are TEI artwork, not real currency.</p></div>`);
@@ -4108,11 +4110,11 @@
 
   /* ---------- The scene, built from the same models the pages use ---------- */
   const ease = x => 1 - (1 - x) ** 3, soft = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
-  function model({ T, lib, MODELS, coin, note, mesh, group, pedestal }) {
+  function model({ T, lib, MODELS, coin, note, mesh, group, pedestal, flutter, tumble }) {
     const world = new T.Group(), TAU = Math.PI * 2; let seed = 41, began = null, before = null, flow = 0; const rnd = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
     const items = STOPS.map(s => { const m = MODELS[s.model](), g = group(m.g, pedestal()); world.add(g); return { m, g }; });
     const rail = [0, 0.16].map((d, i) => { const r = mesh(new T.TorusGeometry(1, i ? 0.0018 : 0.0045, 6, 160), lib.glow(i ? 0x5CCB9A : 0xDEC48A, 1.8)); r.rotation.x = Math.PI / 2; world.add(r); return { r, d }; });
-    const swarm = Array.from({ length: 32 }, (_, i) => { const bill = i % 5 === 4, o = bill ? note(i) : coin(i % 3 === 1, true); world.add(o); return { o, bill, a: i / 32 * TAU + rnd() * 0.3, r: 1.22 + rnd() * 0.5, y: rnd() * 2.5 - 0.75, s: bill ? 0.3 + rnd() * 0.1 : 0.12 + rnd() * 0.11, v: 0.8 + rnd() * 0.5, k: rnd() * 6 }; });
+    const swarm = Array.from({ length: 26 }, (_, i) => { const bill = i % 3 === 2, o = bill ? note(i) : coin(i % 3 === 1); o.traverse(x => { x.userData.airy = true; }); world.add(o); return { o, bill, a: i / 26 * TAU + rnd() * 0.3, r: 1.22 + rnd() * 0.5, y: rnd(), s: bill ? 0.3 + rnd() * 0.1 : 0.1 + rnd() * 0.07, v: 0.8 + rnd() * 0.5, k: rnd() * 6 }; });
     const dots = new Float32Array(210 * 3); for (let i = 0; i < 210; i++) { const a = rnd() * TAU, r = 0.7 + rnd() * 1.4; dots.set([Math.cos(a) * r, rnd() * 3.8 - 1.4, Math.sin(a) * r], i * 3); }
     const dustGeo = new T.BufferGeometry(); dustGeo.setAttribute('position', new T.BufferAttribute(dots, 3)); const dust = new T.Points(dustGeo, new T.PointsMaterial({ color: 0xF0D59A, size: 0.035, transparent: true, opacity: 0.75, depthWrite: false })); world.add(dust);
     return {
@@ -4121,13 +4123,13 @@
         const still = Skyline.state().paused, dt = before === null ? 0.016 : Math.min(0.05, Math.max(0, t - before)), big = wide(), aspect = stage.clientWidth / Math.max(1, stage.clientHeight), cx = big ? 0.185 * 4.82 * aspect : 0, far = big ? 3 : 2.3; before = t;
         if (began === null) began = t; const enter = still ? 1 : ease(Math.min(1, (t - began) / 2.4));
         if (since === null) since = t; if (paused || held || still) since += dt; const done = Math.max(0, Math.min(1, (t - since) / HOLD)); tabs[cur].lastElementChild.style.transform = `scaleX(${still ? 1 : done})`; if (done >= 1 && !still) turn(1, false);
-        pos = still ? target : pos + (target - pos) * (1 - Math.exp(-dt * 3.4)); boost *= Math.exp(-dt * 1.6); flow += dt * (0.13 + boost * 1.1);
+        pos = still ? target : pos + (target - pos) * (1 - Math.exp(-dt * 3.4)); boost *= Math.exp(-dt * 1.6); flow += dt * (0.05 + boost * 0.8);
         items.forEach((it, i) => {
           const a = (i - pos) / N * TAU, c = Math.cos(a), s = (0.4 + 0.52 * ((c + 1) / 2) ** 2) * soft(-0.75, -0.2, c) * soft(i * 0.09, i * 0.09 + 0.5, enter); it.g.visible = s > 0.02; if (!it.g.visible) return;
           it.g.scale.setScalar(s); it.g.position.set(cx + Math.sin(a) * far, -1.3 + 1.3 * s + (1 - enter) * -1.2, (c - 1) * far); it.g.rotation.y = Math.sin(t * 0.45 + i) * 0.4 - Math.sin(a) * 0.5; it.m.tick(t);
         });
         rail.forEach(x => { x.r.scale.setScalar(far * (1 + x.d) * enter); x.r.position.set(cx, -1.36, -far); });
-        swarm.forEach(p => { const a = p.a + flow * p.v, r = far * p.r * (1 + (1 - enter) * 1.6); p.o.scale.setScalar(Math.max(0.001, p.s * enter)); p.o.position.set(cx + Math.cos(a) * r * 1.15, p.y + Math.sin(a * 2 + p.k) * 0.3, -far + Math.sin(a) * r * 0.82); p.o.rotation.set(p.bill ? -0.5 + Math.sin(t + p.k) * 0.4 : t * 0.8 + p.k, t * (p.bill ? 0.5 : 1.3) + p.k, p.bill ? Math.sin(t * 0.7 + p.k) * 0.4 : 0.2); });
+        swarm.forEach(p => { const a = p.a + flow * p.v, r = far * p.r * (1 + (1 - enter) * 1.6); p.o.scale.setScalar(Math.max(0.001, p.s * enter)); const drop = (p.y + t * (p.bill ? 0.035 : 0.075)) % 1, f = p.bill ? flutter(p.o, t, p.k, 0.22) : (tumble(p.o, t, p.k), { x: 0, y: 0 }); p.o.position.set(cx + Math.cos(a) * r * 1.15 + f.x, 2.5 - drop * 4.4 + f.y, -far + Math.sin(a) * r * 0.82); p.o.scale.multiplyScalar(Math.min(1, drop * 9, (1 - drop) * 9)); });
         dust.position.set(cx, 0, -far); dust.scale.set(far, 1, far); dust.rotation.y = flow * 0.35; dust.material.opacity = 0.75 * enter;
       }
     };
@@ -4172,7 +4174,7 @@
   const VIEW = { overview: 'welcome', market: 'candles', equities: 'stacks', 'fixed-income': 'cash', portfolio: 'ring', valuation: 'scale', research: 'globe', learning: 'cap', statements: 'papers', signals: 'pillars', risk: 'gyro', evidence: 'vault', 'sim-market': 'candles', 'sim-company': 'tower', 'sim-bonds': 'cash', 'sim-portfolio': 'bars', 'sim-research': 'papers', 'sim-tests': 'core' };
   const canvas = document.createElement('canvas'); canvas.className = 'm3'; canvas.setAttribute('aria-hidden', 'true');
   let on = true; try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* stays on */ }
-  let T = null, R = null, scene, camera, root, lib, model = null, ambient, host = null, name = '', W = 0, H = 0, raf = 0, last = 0, time = 0, seen = true, dead = false, yaw = 0, spin = 0, lean = 0, leanTo = 0, slow = 0, sharp = 1.5;
+  let T = null, R = null, key = null, scene, camera, root, lib, model = null, ambient, host = null, name = '', W = 0, H = 0, raf = 0, last = 0, time = 0, seen = true, dead = false, yaw = 0, spin = 0, lean = 0, leanTo = 0, slow = 0, sharp = 1.5;
   const built = {};
 
   /* ---------- Small builders ---------- */
@@ -4182,48 +4184,120 @@
   function paint(w, h, draw, repeat) { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; if (repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(...repeat); } return t; }
 
   /* ---------- Original artwork. No real currency is copied ---------- */
-  const coinArt = back => (g, s) => {
-    const c = s / 2; g.fillStyle = '#9b9b9b'; g.fillRect(0, 0, s, s); if (back) { g.translate(s, s); g.rotate(PI); }
-    g.strokeStyle = '#fff'; g.lineWidth = s * 0.05; g.beginPath(); g.arc(c, c, s * 0.465, 0, PI * 2); g.stroke(); g.fillStyle = '#eee';
-    for (let i = 0; i < 80; i++) { const a = i / 80 * PI * 2; g.beginPath(); g.arc(c + Math.cos(a) * s * 0.415, c + Math.sin(a) * s * 0.415, s * 0.008, 0, PI * 2); g.fill(); }
-    const words = back ? 'DEMO TOKEN  •  NO CASH VALUE  •  ' : 'TANZANIA EQUITY INTELLIGENCE  •  '; g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `600 ${s * 0.058}px Inter, sans-serif`;
-    [...words].forEach((ch, i) => { g.save(); g.translate(c, c); g.rotate(i / words.length * PI * 2); g.fillText(ch, 0, -s * 0.355); g.restore(); });
-    if (back) { [0.1, 0.17, 0.14, 0.24, 0.31].forEach((h, i) => g.fillRect(s * (0.31 + i * 0.08), s * 0.64 - s * h, s * 0.055, s * h)); g.fillRect(s * 0.29, s * 0.655, s * 0.42, s * 0.018); }
-    else { g.font = `700 ${s * 0.25}px Inter, sans-serif`; g.fillText('TEI', c, s * 0.5); g.font = `600 ${s * 0.055}px Inter, sans-serif`; g.fillText('DEMO', c, s * 0.66); }
-  };
-  function noteArt(g, w, h) {
-    const bg = g.createLinearGradient(0, 0, w, h); bg.addColorStop(0, '#cfe6d3'); bg.addColorStop(0.5, '#f3ead0'); bg.addColorStop(1, '#a9d0bb'); g.fillStyle = bg; g.fillRect(0, 0, w, h); g.lineWidth = 1.2;
-    for (let k = 0; k < 26; k++) { g.strokeStyle = k % 2 ? 'rgba(18, 57, 47, 0.28)' : 'rgba(181, 127, 31, 0.32)'; g.beginPath(); for (let x = 0; x <= w; x += 6) { const y = h / 2 + Math.sin(x * 0.012 + k * 0.24) * h * 0.36 * Math.cos(k * 0.12); x ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); }
-    g.fillStyle = 'rgba(18, 57, 47, 0.24)'; g.beginPath(); g.moveTo(w * 0.32, h * 0.8); g.lineTo(w * 0.5, h * 0.3); g.lineTo(w * 0.56, h * 0.36); g.lineTo(w * 0.62, h * 0.31); g.lineTo(w * 0.8, h * 0.8); g.fill();
-    g.strokeStyle = '#12392F'; g.lineWidth = 10; g.strokeRect(14, 14, w - 28, h - 28); g.lineWidth = 2; g.strokeRect(28, 28, w - 56, h - 56);
-    g.fillStyle = '#12392F'; g.beginPath(); g.arc(w * 0.17, h * 0.5, h * 0.25, 0, PI * 2); g.fill(); g.fillStyle = '#DEC48A'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${h * 0.2}px Inter, sans-serif`; g.fillText('TEI', w * 0.17, h * 0.51);
-    g.fillStyle = '#12392F'; g.font = `700 ${h * 0.27}px Inter, sans-serif`; g.fillText('1000', w * 0.79, h * 0.42); g.font = `600 ${h * 0.085}px Inter, sans-serif`; g.fillText('SPECIMEN  •  NO CASH VALUE', w * 0.57, h * 0.85); g.fillText('DEMO NOTE', w * 0.79, h * 0.62);
+  const SERIF = 'Georgia, "Times New Roman", serif', FINE = Math.min(screen.width, screen.height) < 700 ? 512 : 1024;
+  // Turns a drawing of heights (black low, white high) into the maps a struck or printed surface needs
+  function relief(w, h, draw, { depth = 3, soften = 2, low = 0.55, rough = [0.42, 0.2], wear = 0 } = {}) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true }); draw(g, w, h);
+    const src = g.getImageData(0, 0, w, h).data, r = seeded(911); let a = new Float32Array(w * h); for (let i = 0; i < a.length; i++) a[i] = src[i * 4] / 255;
+    for (let n = 0; n < soften; n++) { const b = new Float32Array(a.length); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const l = x ? x - 1 : x, q = x < w - 1 ? x + 1 : x, u = (y ? y - 1 : y) * w, d = (y < h - 1 ? y + 1 : y) * w, m = y * w; b[m + x] = (a[u + l] + a[u + q] + a[d + l] + a[d + q] + 2 * (a[u + x] + a[d + x] + a[m + l] + a[m + q]) + 4 * a[m + x]) / 16; } a = b; }
+    const out = [0, 1, 2].map(() => { const k = document.createElement('canvas'); k.width = w; k.height = h; const x = k.getContext('2d'); return { k, x, d: x.createImageData(w, h) }; }), scale = depth * w / 512;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const i = y * w + x, j = i * 4, dx = (a[y * w + Math.min(w - 1, x + 1)] - a[y * w + Math.max(0, x - 1)]) * scale, dy = (a[Math.min(h - 1, y + 1) * w + x] - a[Math.max(0, y - 1) * w + x]) * scale, len = Math.hypot(dx, dy, 1), grain = (r() - 0.5) * wear;
+      out[0].d.data.set([(-dx / len * 0.5 + 0.5) * 255, (dy / len * 0.5 + 0.5) * 255, (1 / len * 0.5 + 0.5) * 255, 255], j);
+      const tone = (low + (1 - low) * Math.min(1, a[i] * 1.15) + grain * 0.4) * 255; out[1].d.data.set([tone, tone, tone, 255], j);
+      const ro = (rough[0] + (rough[1] - rough[0]) * a[i] + grain) * 255; out[2].d.data.set([ro, ro, ro, 255], j);
+    }
+    return out.map((o, i) => { o.x.putImageData(o.d, 0, 0); const t = new T.CanvasTexture(o.k); t.anisotropy = 8; if (i === 1) t.encoding = T.sRGBEncoding; return t; });
   }
+  function around(g, text, c, radius, size, from = 0) { g.font = `700 ${size}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; [...text].forEach((ch, i) => { g.save(); g.translate(c, c); g.rotate(from + i / text.length * PI * 2); g.fillText(ch, 0, -radius); g.restore(); }); }
+  function branch(g, s, side) { g.save(); g.translate(s / 2, s / 2); g.scale(side, 1); g.strokeStyle = g.fillStyle = '#b4b4b4'; g.lineWidth = s * 0.006; g.beginPath(); g.arc(0, 0, s * 0.265, PI * 0.56, PI * 1.02, false); g.stroke(); for (let i = 0; i < 9; i++) { const a = PI * (0.6 + i * 0.05); [-1, 1].forEach(o => { g.save(); g.translate(Math.cos(a) * s * 0.265, Math.sin(a) * s * 0.265); g.rotate(a + PI / 2 + o * 0.6); g.beginPath(); g.ellipse(s * 0.022, 0, s * 0.026, s * 0.009, 0, 0, PI * 2); g.fill(); g.restore(); }); } g.restore(); }
+  const coinArt = back => (g, s) => {
+    const c = s / 2; g.fillStyle = '#474747'; g.fillRect(0, 0, s, s);
+    g.fillStyle = '#a8a8a8'; for (let i = 0; i < 96; i++) { const a = i / 96 * PI * 2; g.beginPath(); g.arc(c + Math.cos(a) * s * 0.432, c + Math.sin(a) * s * 0.432, s * 0.0085, 0, PI * 2); g.fill(); }
+    g.strokeStyle = '#8d8d8d'; g.lineWidth = s * 0.005; g.beginPath(); g.arc(c, c, s * 0.325, 0, PI * 2); g.stroke();
+    g.fillStyle = '#d2d2d2'; around(g, back ? 'DEMO TOKEN • NO CASH VALUE • ' : 'TANZANIA EQUITY INTELLIGENCE • ', c, s * 0.375, s * 0.052);
+    if (back) {
+      const m = g.createLinearGradient(0, s * 0.38, 0, s * 0.62); m.addColorStop(0, '#a0a0a0'); m.addColorStop(1, '#505050'); g.fillStyle = m; g.beginPath(); g.moveTo(s * 0.24, s * 0.62); g.lineTo(s * 0.42, s * 0.42); g.quadraticCurveTo(s * 0.47, s * 0.375, s * 0.54, s * 0.4); g.lineTo(s * 0.77, s * 0.62); g.fill();
+      [0.07, 0.115, 0.1, 0.165, 0.225].forEach((h, i) => { const x = s * (0.325 + i * 0.075), b = g.createLinearGradient(x, 0, x + s * 0.05, 0); b.addColorStop(0, '#e6e6e6'); b.addColorStop(1, '#b0b0b0'); g.fillStyle = b; g.fillRect(x, s * 0.62 - s * h, s * 0.05, s * h); });
+      g.fillStyle = '#d8d8d8'; g.fillRect(s * 0.26, s * 0.632, s * 0.48, s * 0.013); g.font = `700 ${s * 0.07}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('2026', c, s * 0.7);
+    } else { branch(g, s, 1); branch(g, s, -1); g.fillStyle = '#e8e8e8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${s * 0.2}px ${SERIF}`; g.fillText('TEI', c, s * 0.475); g.font = `700 ${s * 0.056}px ${SERIF}`; g.fillText('DEMO', c, s * 0.62); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, q = s * (i % 2 ? 0.012 : 0.028); g.lineTo(c + Math.cos(a) * q, s * 0.305 + Math.sin(a) * q); } g.fill(); }
+    const r = seeded(back ? 71 : 37); g.lineWidth = 1; for (let i = 0; i < 90; i++) { const x = r() * s, y = r() * s, a = r() * PI, l = s * (0.02 + r() * 0.07); g.strokeStyle = `rgba(${r() > 0.5 ? '255,255,255' : '0,0,0'},0.13)`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+  };
+  const INK = '#123F35', OCHRE = '#9A6420';
+  // A rosette of fine engraved line, the kind printers use because it is hard to copy
+  function rosette(g, x, y, r, petals, inner, ink, width = 1) { g.strokeStyle = ink; g.lineWidth = width; for (let k = 0; k < 9; k++) { g.beginPath(); for (let i = 0; i <= 360; i++) { const a = i / 360 * PI * 2, q = r * (inner + (1 - inner) * (0.5 + 0.5 * Math.sin(a * petals + k * 0.7)) * (1 - k * 0.07)); g.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } g.closePath(); g.stroke(); } }
+  const noteArt = back => (g, w, h) => {
+    const r = seeded(back ? 5 : 3), bg = g.createLinearGradient(0, 0, w, h * 0.3); (back ? ['#c4a669', '#a9bb88', '#c09a55'] : ['#8db592', '#d0b877', '#6da287']).forEach((c, i) => bg.addColorStop(i / 2, c)); g.fillStyle = '#d9d3b8'; g.fillRect(0, 0, w, h); g.fillStyle = bg; g.fillRect(w * 0.022, h * 0.05, w * 0.956, h * 0.9);
+    g.save(); g.beginPath(); g.rect(w * 0.022, h * 0.05, w * 0.956, h * 0.9); g.clip();
+    for (let k = 0; k < 64; k++) { g.lineWidth = 1; g.strokeStyle = k % 3 ? 'rgba(18,63,53,0.26)' : 'rgba(154,100,32,0.36)'; g.beginPath(); for (let x = 0; x <= w; x += 5) g.lineTo(x, h * (0.5 + 0.52 * Math.sin(k * 0.1 - 3.1 + Math.sin(x / w * PI * 4 + k * 0.05) * 0.55))); g.stroke(); }
+    rosette(g, w * (back ? 0.5 : 0.64), h * 0.5, h * 0.4, 12, 0.34, 'rgba(154,100,32,0.5)'); rosette(g, w * (back ? 0.2 : 0.36), h * 0.55, h * 0.3, 8, 0.3, 'rgba(18,63,53,0.34)');
+    // Mountain, cut in hatching rather than flat colour
+    const mx = back ? 0.2 : 0.29, ridge = x => { const u = (x / w - mx) / 0.42; return u < 0 || u > 1 ? 1 : 0.8 - 0.4 / (1 + Math.pow(Math.abs(u - 0.5) / 0.19, 2.7)) + 0.03 / (1 + Math.pow(0.5 / 0.19, 2.7)) + 0.007 * Math.sin(u * 47) + 0.005 * Math.sin(u * 91); };
+    for (let x = w * mx; x < w * (mx + 0.42); x += 4) { const top = ridge(x) * h, u = (x / w - mx) / 0.42; g.lineWidth = u > 0.52 ? 2.5 : 1.4; g.strokeStyle = u > 0.52 ? 'rgba(18,63,53,0.72)' : 'rgba(18,63,53,0.5)'; g.beginPath(); g.moveTo(x, top + (top < h * 0.5 ? h * 0.06 * (0.6 + 0.4 * Math.sin(x * 0.09)) : 0)); g.lineTo(x + h * 0.03, h * 0.79); g.stroke(); }
+    g.strokeStyle = INK; g.lineWidth = 2.4; g.beginPath(); for (let x = w * mx; x < w * (mx + 0.42); x += 3) g.lineTo(x, ridge(x) * h); g.stroke();
+    if (back) [0.62, 0.72, 0.8, 0.88].forEach((x, i) => { const top = h * [0.34, 0.24, 0.42, 0.3][i], bw = w * 0.06; g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(w * x, top, bw, h * 0.79 - top); g.lineWidth = 1; for (let y = top + 7; y < h * 0.79; y += 7) { g.beginPath(); g.moveTo(w * x, y); g.lineTo(w * x + bw, y); g.stroke(); } for (let q = 1; q < 6; q++) { g.beginPath(); g.moveTo(w * x + bw * q / 6, top); g.lineTo(w * x + bw * q / 6, h * 0.79); g.stroke(); } });
+    g.restore();
+    [[0.03, 5], [0.036, 1.5]].forEach(([p, lw]) => { g.strokeStyle = INK; g.lineWidth = lw; g.strokeRect(w * p, h * p * 2, w * (1 - p * 2), h * (1 - p * 4)); });
+    const text = (t, x, y, size, ink = INK, align = 'center', face = SERIF) => { g.font = `700 ${h * size}px ${face}`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = ink; g.fillText(t, w * x, h * y); };
+    text('TANZANIA EQUITY INTELLIGENCE', back ? 0.5 : 0.44, 0.15, 0.062); text('SPECIMEN  •  DEMO NOTE  •  NO CASH VALUE', back ? 0.5 : 0.44, 0.865, 0.052, '#7A2F22');
+    if (back) { text('1000', 0.12, 0.27, 0.17); text('TEI', 0.12, 0.62, 0.15, OCHRE); }
+    else {
+      g.fillStyle = 'rgba(217,211,184,0.72)'; g.beginPath(); g.ellipse(w * 0.15, h * 0.5, h * 0.24, h * 0.29, 0, 0, PI * 2); g.fill(); rosette(g, w * 0.15, h * 0.5, h * 0.26, 16, 0.6, INK, 1.3); text('TEI', 0.15, 0.505, 0.17);
+      text('1000', 0.845, 0.31, 0.2); text('1000', 0.075, 0.2, 0.09); text('TEI 2026001', 0.845, 0.72, 0.056, '#7A2F22', 'center', '"Courier New", monospace');
+      const foil = g.createLinearGradient(w * 0.735, 0, w * 0.765, h); ['#d9e6df', '#8fc3b4', '#e8dca8', '#a9b8d6', '#d9e6df'].forEach((c, i) => foil.addColorStop(i / 4, c)); g.fillStyle = foil; g.fillRect(w * 0.738, h * 0.075, w * 0.016, h * 0.85);
+      for (let i = 0; i < 9; i++) { g.save(); g.translate(w * 0.746, h * (0.13 + i * 0.093)); g.rotate(-PI / 2); g.font = `700 ${h * 0.022}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = INK; g.fillText('TEI', 0, 0); g.restore(); }
+    }
+    // Handling: soft folds, cotton fibres and dirtier edges
+    [0.25, 0.5, 0.75].forEach(x => { const f = g.createLinearGradient(w * (x - 0.012), 0, w * (x + 0.012), 0); f.addColorStop(0, 'rgba(60,45,20,0)'); f.addColorStop(0.5, 'rgba(60,45,20,0.2)'); f.addColorStop(1, 'rgba(255,250,230,0.12)'); g.fillStyle = f; g.fillRect(w * (x - 0.012), 0, w * 0.024, h); });
+    for (let i = 0; i < 700; i++) { const x = r() * w, y = r() * h, a = r() * 6.3; g.strokeStyle = r() > 0.12 ? 'rgba(80,65,35,0.12)' : r() > 0.5 ? 'rgba(150,40,40,0.4)' : 'rgba(40,70,150,0.4)'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * 9, y + Math.sin(a) * 9); g.stroke(); }
+    const edge = g.createRadialGradient(w / 2, h / 2, h * 0.5, w / 2, h / 2, w * 0.58); edge.addColorStop(0, 'rgba(70,50,20,0)'); edge.addColorStop(1, 'rgba(70,50,20,0.26)'); g.fillStyle = edge; g.fillRect(0, 0, w, h);
+  };
+  // Raised ink, folds and cotton texture, seen only when light rakes across the note
+  function notePress(g, w, h) { const r = seeded(19), px = g.createImageData(w, h); for (let i = 0; i < w * h; i++) { const v = 118 + r() * 26; px.data.set([v, v, v, 255], i * 4); } g.putImageData(px, 0, 0); [0.25, 0.5, 0.75].forEach((x, i) => { g.fillStyle = i % 2 ? 'rgba(0,0,0,0.75)' : 'rgba(255,255,255,0.75)'; g.fillRect(w * x - 1.5, 0, 3, h); }); g.fillStyle = 'rgba(0,0,0,0.5)'; g.fillRect(0, h * 0.5 - 1, w, 2); g.strokeStyle = g.fillStyle = 'rgba(255,255,255,0.8)'; g.lineWidth = 3; g.strokeRect(w * 0.032, h * 0.064, w * 0.936, h * 0.872); g.font = `700 ${h * 0.2}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('1000', w * 0.845, h * 0.31); g.fillText('TEI', w * 0.15, h * 0.505); }
 
   /* ---------- Shared materials and parts ---------- */
   function makeLib() {
-    const metal = (color, roughness = 0.24, more = {}) => new T.MeshStandardMaterial({ color, metalness: 1, roughness, ...more }), front = paint(512, 512, coinArt(false)), rear = paint(512, 512, coinArt(true)), ridge = paint(8, 4, (g, w, h) => { g.fillStyle = '#fff'; g.fillRect(0, 0, w, h); g.fillStyle = '#555'; g.fillRect(0, 0, 3, h); }, [110, 1]);
-    const note = paint(1024, 470, noteArt), edge = paint(16, 64, (g, w, h) => { for (let y = 0; y < h; y += 2) { g.fillStyle = y % 4 ? '#dfe5d2' : '#9fb7a4'; g.fillRect(0, y, w, 2); } });
-    const L = { gold: metal(0xE3A93C), silver: metal(0xCBD3D0, 0.2), dark: new T.MeshStandardMaterial({ color: 0x14382E, metalness: 0.75, roughness: 0.32 }), green: metal(0x2C8A67, 0.28), paper: new T.MeshStandardMaterial({ map: note, roughness: 0.72, side: T.DoubleSide }), sheaf: new T.MeshStandardMaterial({ map: edge, roughness: 0.9 }) };
-    L.glow = (c, k = 1.4) => new T.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: k, roughness: 0.4 }); L.glass = (c, o = 0.6) => new T.MeshPhysicalMaterial({ color: c, metalness: 0.1, roughness: 0.1, clearcoat: 1, transparent: true, opacity: o, side: T.DoubleSide });
-    const faces = m => [0, 1, 2].map(i => { const x = m.clone(); const t = [ridge, front, rear][i]; x.map = t; x.bumpMap = t; x.bumpScale = i ? 0.035 : 0.02; return x; }); L.goldCoin = faces(L.gold); L.silverCoin = faces(L.silver);
-    L.disc = new T.CylinderGeometry(1, 1, 0.17, 72).rotateY(PI / 2).rotateX(PI / 2); L.rim = new T.TorusGeometry(0.965, 0.036, 10, 72); L.barGeo = new T.CylinderGeometry(0.5, 0.64, 0.4, 4).rotateY(PI / 4).scale(1.75, 1, 0.85); L.barMat = L.gold.clone(); L.barMat.flatShading = true;
-    L.waves = [0, 1.7, 3.1, 4.6].map(phase => { const geo = new T.PlaneGeometry(2.3, 1.056, 36, 10); return { geo, phase, flat: geo.attributes.position.array.slice() }; });
-    L.wave = t => L.waves.forEach(w => { const p = w.geo.attributes.position, a = w.flat; for (let i = 0; i < p.count; i++) { const x = a[i * 3], y = a[i * 3 + 1]; p.array[i * 3 + 2] = 0.13 * Math.sin(x * 2 + t * 1.7 + w.phase) + 0.05 * Math.sin(y * 3 + x * 1.3 + t * 1.2 + w.phase); } p.needsUpdate = true; w.geo.computeVertexNormals(); });
+    const metal = (color, roughness = 0.24, more = {}) => new T.MeshStandardMaterial({ color, metalness: 1, roughness, ...more }), N2 = k => new T.Vector2(k, k);
+    const faces = [false, true].map(b => relief(FINE, FINE, coinArt(b), { depth: 5.5, soften: FINE > 600 ? 3 : 1, low: 0.64, rough: [0.36, 0.2], wear: 0.05 }));
+    const reed = relief(16, 4, (g, w, h) => { for (let x = 0; x < w; x++) { const v = Math.round(127 + 127 * Math.sin(x / w * PI * 2)); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } }, { depth: 60, soften: 0, low: 0.45, rough: [0.5, 0.25] }); reed.forEach(t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(130, 1); });
+    const front = paint(1536, 704, noteArt(false)), rear = paint(1536, 704, noteArt(true)), press = relief(768, 352, notePress, { depth: 1.5, soften: 1 })[0]; front.anisotropy = rear.anisotropy = 8; const mirrored = rear.clone(); mirrored.needsUpdate = true; mirrored.wrapS = T.RepeatWrapping; mirrored.repeat.x = -1;
+    const edge = paint(512, 128, (g, w, h) => { const r = seeded(23); for (let y = 0; y < h; y++) { const v = 0.72 + r() * 0.26; g.fillStyle = `rgb(${214 * v},${208 * v},${176 * v})`; g.fillRect(0, y, w, 1); if (r() > 0.6) { g.fillStyle = `rgba(30,60,45,${0.12 + r() * 0.25})`; g.fillRect(r() * w, y, w * r() * 0.5, 1); } } });
+    const band = paint(128, 256, (g, w, h) => { g.fillStyle = '#e4d9b8'; g.fillRect(0, 0, w, h); g.fillStyle = '#9c2f27'; g.fillRect(0, 0, 9, h); g.fillRect(w - 9, 0, 9, h); g.save(); g.translate(w / 2, h / 2); g.rotate(-PI / 2); g.fillStyle = INK; g.font = `700 38px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TEI  DEMO', 0, 0); g.restore(); });
+    const paper = (map, side) => new T.MeshStandardMaterial({ map, side, color: 0xC9C4B4, roughness: 0.86, normalMap: press, normalScale: N2(0.5), envMapIntensity: 0.5 });
+    const L = { gold: metal(0xE6BC68, 0.25), silver: metal(0xD2D5D3, 0.24), dark: new T.MeshPhysicalMaterial({ color: 0x0B1F19, metalness: 0.35, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.7 }), green: metal(0x2C8A67, 0.3), paper: paper(front, T.FrontSide), paperBack: paper(mirrored, T.BackSide), sheaf: new T.MeshStandardMaterial({ map: edge, roughness: 0.95, envMapIntensity: 0.6 }), band: new T.MeshStandardMaterial({ map: band, roughness: 0.8, envMapIntensity: 0.6 }) };
+    L.glow = (c, k = 1.4) => new T.MeshStandardMaterial({ color: 0x000000, emissive: c, emissiveIntensity: k * 0.55, roughness: 1, envMapIntensity: 0 }); L.glass = (c, o = 0.6) => new T.MeshPhysicalMaterial({ color: c, metalness: 0.1, roughness: 0.14, clearcoat: 1, transparent: true, opacity: o, side: T.DoubleSide, envMapIntensity: 0.6 });
+    // Struck faces and a reeded edge, worn bright on the high points
+    const strike = m => { const make = ([normalMap, map, roughnessMap], k) => { const x = m.clone(); Object.assign(x, { map, normalMap, roughnessMap, roughness: 1, normalScale: N2(k) }); return x; }; return [make(faces[0], 1), make(reed, 1), make(faces[1], 1)]; }; L.goldCoin = strike(L.gold); L.silverCoin = strike(L.silver);
+    const HALF = 0.075, FIELD = 0.052, face = new T.LatheGeometry([[0, FIELD], [0.45, FIELD], [0.89, FIELD], [0.905, FIELD + 0.006], [0.92, HALF - 0.004], [0.935, HALF], [0.965, HALF], [0.985, HALF - 0.004], [1, HALF - 0.018]].reverse().map(([x, y]) => new T.Vector2(x, y)), 96).rotateX(PI / 2), p = face.attributes.position, uv = face.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) / 2 + 0.5, p.getY(i) / 2 + 0.5);
+    L.coinParts = [face, new T.CylinderGeometry(1, 1, (HALF - 0.018) * 2, 96, 1, true).rotateX(PI / 2), face.clone().rotateY(PI)];
+    L.barGeo = new T.CylinderGeometry(0.5, 0.64, 0.4, 4).rotateY(PI / 4).scale(1.75, 1, 0.85); L.barMat = metal(0xDDB053, 0.22); L.barMat.flatShading = true;
+    // A strapped bundle: the band pulls the middle in and the sheets sit slightly proud at the ends
+    L.brick = new T.BoxGeometry(2.1, 0.44, 0.96, 28, 1, 1); { const q = L.brick.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i); if (q.getY(i) > 0) q.setY(i, 0.215 - 0.03 * Math.exp(-((x / 0.3) ** 2)) + 0.012 * Math.sin(x * 5)); } L.brick.computeVertexNormals(); } L.strap = new T.BoxGeometry(0.36, 0.415, 0.985);
+    // Paper bends along one axis at a time, with a slow twist. It does not ripple like cloth
+    L.waves = [0, 1.7, 3.1, 4.6].map(phase => { const geo = new T.PlaneGeometry(2.3, 1.056, 40, 12); return { geo, phase, flat: geo.attributes.position.array.slice() }; });
+    L.wave = t => L.waves.forEach(w => { const q = w.geo.attributes.position, a = w.flat, bend = 0.15 * Math.sin(t * 1.5 + w.phase) + 0.05, twist = 0.13 * Math.sin(t * 1.1 + w.phase * 1.7), tip = 0.035 * Math.sin(t * 3.1 + w.phase); for (let i = 0; i < q.count; i++) { const x = a[i * 3], y = a[i * 3 + 1]; q.array[i * 3 + 2] = bend * (x * x - 0.44) + twist * x * y + tip * x * x * x; } q.needsUpdate = true; w.geo.computeVertexNormals(); });
+    L.restGeo = new T.PlaneGeometry(2.3, 1.056, 40, 12); { const q = L.restGeo.attributes.position; for (let i = 0; i < q.count; i++) { const x = q.getX(i), y = q.getY(i); q.setZ(i, 0.05 * x * x + 0.02 * x * y + 0.012 * Math.sin(x * 4)); } L.restGeo.computeVertexNormals(); }
     return L;
   }
-  const coin = (silver, plain) => { const m = silver ? lib.silver : lib.gold, g = group(mesh(lib.disc, silver ? lib.silverCoin : lib.goldCoin)); if (!plain) g.add(mesh(lib.rim, m, 0, 0, 0.082), mesh(lib.rim, m, 0, 0, -0.082)); return g; };
-  const note = i => mesh(lib.waves[i % 4].geo, lib.paper);
-  const bundle = () => group(mesh(new T.BoxGeometry(2.1, 0.44, 0.96), [lib.sheaf, lib.sheaf, lib.paper, lib.paper, lib.sheaf, lib.sheaf]), mesh(new T.BoxGeometry(0.34, 0.46, 0.98), lib.gold));
-  const flatStack = (n, x, z = 0, silver = false) => { const g = new T.Group(); for (let i = 0; i < n; i++) { const c = coin(silver, true); c.scale.setScalar(0.52); c.rotation.set(-PI / 2, 0, i * 0.7); c.position.set(x + Math.sin(i * 2.3) * 0.02, -1.1 + i * 0.1, z); g.add(c); } return g; };
-  function pedestal() { const ring = mesh(new T.TorusGeometry(1.98, 0.022, 8, 120), lib.glow(0xDEC48A, 2.2), 0, -1.22, 0), wide = mesh(new T.TorusGeometry(2.35, 0.01, 6, 120), lib.glow(0x5CCB9A, 1.8), 0, -1.27, 0); ring.rotation.x = wide.rotation.x = PI / 2; return group(mesh(new T.CylinderGeometry(1.95, 2.1, 0.14, 96), lib.dark, 0, -1.28, 0), ring, wide); }
+  const coin = silver => group(...(silver ? lib.silverCoin : lib.goldCoin).map((m, i) => mesh(lib.coinParts[i], m)));
+  const sheet = geo => group(mesh(geo, lib.paper), mesh(geo, lib.paperBack));
+  const note = i => sheet(lib.waves[i % 4].geo);
+  const bundle = () => group(mesh(lib.brick, [lib.sheaf, lib.sheaf, lib.paper, lib.sheaf, lib.sheaf, lib.sheaf]), mesh(lib.strap, lib.band));
+  // Stacks as a hand leaves them: every coin a little off centre and turned its own way
+  const CS = 0.46, STEP = 0.075 * 2 * CS, FLOOR = -1.21;
+  function flatStack(n, x, z = 0, silver = false) { const r = seeded(100 + n * 7), g = new T.Group(), put = new T.Object3D(), parts = (silver ? lib.silverCoin : lib.goldCoin).map((m, i) => { const q = new T.InstancedMesh(lib.coinParts[i], m, n); q.frustumCulled = false; g.add(q); return q; }); for (let i = 0; i < n; i++) { put.scale.setScalar(CS); put.rotation.set(-PI / 2, 0, r() * 6.28); put.position.set(x + (r() - 0.5) * 0.045, FLOOR + STEP * (i + 0.5), z + (r() - 0.5) * 0.045); put.updateMatrix(); parts.forEach(q => q.setMatrixAt(i, put.matrix)); } return g; }
+  function pedestal() { const ring = mesh(new T.TorusGeometry(1.98, 0.012, 8, 120), lib.glow(0xDEC48A, 2), 0, -1.215, 0), wide = mesh(new T.TorusGeometry(2.35, 0.007, 6, 120), lib.glow(0x5CCB9A, 1.5), 0, -1.27, 0); ring.rotation.x = wide.rotation.x = PI / 2; return group(mesh(new T.CylinderGeometry(1.95, 2.1, 0.14, 96), lib.dark, 0, -1.28, 0), ring, wide); }
+
+  /* ---------- How money moves ---------- */
+  const mix = (a, b, k) => a + (b - a) * k, ramp = (a, b, x) => { const k = Math.max(0, Math.min(1, (x - a) / (b - a))); return k * k * (3 - 2 * k); };
+  // One coin's life: spin on its edge, lose energy, rattle flat, rest, get flicked up and land on its edge again
+  const SPIN = (() => {
+    const DT = 1 / 120, END = 11, fall = 4.2, flat = 7.4, flick = 9.4, turn = [0]; const lean = t => t < fall ? PI / 2 - 0.1 * ramp(1.5, fall, t) : t < flat ? (PI / 2 - 0.1) * Math.pow(1 - (t - fall) / (flat - fall), 1.35) : 0;
+    for (let i = 1; i <= END / DT; i++) { const t = i * DT, a = lean(t), v = t < fall ? mix(7.5, 4.6, t / fall) : t < flat ? Math.min(19, 4.4 / Math.sqrt(Math.max(0.05, Math.sin(a)))) : t < flick ? 0 : 1.6; turn.push(turn[i - 1] + v * DT); }
+    return { END, at(t) { const a = lean(t), phi = turn[Math.min(turn.length - 1, Math.floor(t / DT))], up = t < flick ? 0 : (t - flick) / (END - flick); return { tip: up ? PI / 2 + up * PI * 5 - up * PI / 2 : PI / 2 - a, phi, roll: t < flat ? -phi * Math.cos(a) : 0, sin: Math.sin(a), up }; } };
+  })();
+  function spinCoin(o, t, x, y, z, r, high = 1.5) { const s = SPIN.at(((t % SPIN.END) + SPIN.END) % SPIN.END), rest = r * 0.075; o.rotation.order = 'YXZ'; o.rotation.set(-s.tip, s.phi, s.roll); o.position.set(x + s.up * (1 - s.up) * 0.2, y + (s.up ? mix(rest, r, s.up) + high * 4 * s.up * (1 - s.up) : Math.max(rest, r * s.sin)), z); }
+  // Falling paper glides side to side, dips at each turn, and drops fastest edge-on
+  function flutter(o, t, seed, swing = 0.4) { const a = t * 1.55 + seed, s = Math.sin(a); o.rotation.order = 'YXZ'; o.rotation.set(-0.85 + Math.cos(a) * 0.32, Math.sin(seed * 3) * 0.7 + Math.sin(t * 0.3 + seed) * 0.35, -s * 0.62); return { x: -Math.cos(a) * swing, y: Math.cos(a * 2) * 0.09 }; }
+  // A tossed coin turns about a line across its face at a steady rate
+  function tumble(o, t, seed, speed = 2.6) { o.rotation.order = 'ZYX'; o.rotation.set(t * speed + seed, 0.35 * Math.sin(seed * 5), 0.6 * Math.sin(seed * 2.3)); }
 
   /* ---------- The models ---------- */
   const MODELS = {
-    welcome: () => window.TEIWelcome.model({ T, lib, MODELS, coin, note, mesh, group, pedestal }),
+    welcome: () => window.TEIWelcome.model({ T, lib, MODELS, coin, note, mesh, group, pedestal, flutter, tumble }),
     rain() {
-      const g = new T.Group(), r = seeded(77), list = []; for (let i = 0; i < 20; i++) { const bill = i % 5 > 2, o = bill ? note(i) : coin(i % 4 === 1); o.scale.setScalar(bill ? 0.36 + r() * 0.12 : 0.2 + r() * 0.13); list.push({ o, x: r() - 0.5, y: r(), z: r() * 3 - 2, v: 0.045 + r() * 0.04, a: 0.5 + r() * 0.9, b: r() * 6, bill }); g.add(o); }
-      return { g, bare: true, tick(t) { const wide = 4.9 * W / H; list.forEach(p => { const y = (p.y + t * p.v) % 1; p.o.position.set(p.x * wide + Math.sin(t * 0.5 + p.b) * 0.3, 2.9 - y * 5.6, p.z); p.o.rotation.set(p.bill ? -0.7 + Math.sin(t * p.a + p.b) * 0.5 : t * p.a * 0.7 + p.b, t * p.a + p.b, p.bill ? Math.sin(t * 0.7 + p.b) * 0.5 : 0.3); }); } };
+      const g = new T.Group(), r = seeded(77), list = []; for (let i = 0; i < 20; i++) { const bill = i % 5 > 2, o = bill ? note(i) : coin(i % 4 === 1); o.scale.setScalar(bill ? 0.36 + r() * 0.12 : 0.17 + r() * 0.1); list.push({ o, x: r() - 0.5, y: r(), z: r() * 3 - 2, v: bill ? 0.05 + r() * 0.03 : 0.1 + r() * 0.05, b: r() * 6, bill }); g.add(o); }
+      return { g, bare: true, tick(t) { const wide = 4.9 * W / H; list.forEach(p => { const y = (p.y + t * p.v) % 1, f = p.bill ? flutter(p.o, t, p.b) : (tumble(p.o, t, p.b), { x: 0, y: 0 }); p.o.position.set(p.x * wide + f.x, 2.9 - y * 5.6 + f.y, p.z); }); } };
     },
     candles() {
       const g = new T.Group(), v = RANGE_SERIES['3M'], lo = Math.min(...v), k = 2.1 / (Math.max(...v) - lo), up = lib.glass(0x2FBF86, 0.78), down = lib.glass(0xE85B55, 0.78), wick = lib.silver, y = x => -1.1 + (x - lo) * k, pts = [];
@@ -4231,8 +4305,28 @@
       const path = new T.CatmullRomCurve3(pts), c = coin(); c.scale.setScalar(0.26); g.add(mesh(new T.TubeGeometry(path, 80, 0.022, 8), lib.glow(0xDEC48A, 2)), c);
       return { g, tick(t) { const p = path.getPoint((Math.sin(t * 0.5) + 1) / 2); c.position.set(p.x, p.y + 0.2, p.z); c.rotation.y = t * 2.4; } };
     },
-    stacks() { const big = coin(), g = group(flatStack(4, -1.4, 0.2), flatStack(8, -0.45, -0.1, true), flatStack(12, 0.55, 0.1), flatStack(17, 1.45, -0.1), big); big.scale.setScalar(0.62); return { g, tick(t) { big.position.set(-0.95, 0.72 + Math.sin(t * 1.2) * 0.08, 0.2); big.rotation.y = t * 1.1; } }; },
-    cash() { const a = bundle(), b = bundle(), c = bundle(), n1 = note(0), n2 = note(2), k = coin(); a.position.set(-0.1, -0.98, 0.52); b.position.set(0.1, -0.98, -0.52); b.rotation.y = 0.08; c.position.set(0, -0.53, 0); c.rotation.y = 0.35; k.scale.setScalar(0.42); return { g: group(a, b, c, n1, n2, k), tick(t) { n1.position.set(-0.95, 0.5 + Math.sin(t) * 0.12, 0.3); n1.rotation.set(-0.35, 0.35 + Math.sin(t * 0.6) * 0.25, 0.18); n2.position.set(1, 0.85 + Math.cos(t * 0.9) * 0.12, -0.4); n2.rotation.set(-0.3, -0.45 + Math.cos(t * 0.5) * 0.25, -0.2); k.position.set(0.25, 0.2 + Math.sin(t * 1.4) * 0.05, 0.75); k.rotation.y = t * 1.5; } }; },
+    stacks() {
+      const hero = coin(), drop = coin(), top = FLOOR + STEP * 20, g = group(flatStack(5, -1.44, -0.3), flatStack(9, -0.48, -0.5, true), flatStack(14, 0.48, -0.5), flatStack(20, 1.44, -0.3), hero, drop); hero.scale.setScalar(0.46); drop.scale.setScalar(CS);
+      return { g, tick(t) {
+        spinCoin(hero, t, -0.35, FLOOR, 0.85, 0.46, 1.6);
+        // A coin is let go above the tall stack, lands, chatters and stays until the next one
+        const k = (t + 5) % 9, fall = Math.min(k, 0.62), hit = k - 0.62, bounce = hit > 0 && hit < 0.3 ? 0.07 * Math.sin(hit / 0.3 * PI) : 0, chatter = hit > 0 ? Math.exp(-hit * 5) * 0.12 : 0;
+        drop.rotation.order = 'YXZ'; drop.position.set(1.44, top + STEP / 2 + (hit < 0 ? 1.9 * (1 - (fall / 0.62) ** 2) : bounce), -0.3); drop.rotation.set(-PI / 2 + (hit < 0 ? 0.16 : chatter * Math.cos(hit * 34)), hit < 0 ? 0.6 : 0.6 + chatter * Math.sin(hit * 34), 0); drop.scale.setScalar(CS * (k > 8.7 ? Math.max(0.001, (9 - k) / 0.3) : Math.min(1, 0.001 + k / 0.12)));
+      } };
+    },
+    cash() {
+      const a = bundle(), b = bundle(), c = bundle(), k = coin(), k2 = flatStack(6, -1, 1.06), k3 = flatStack(4, 1.08, 1, true), PILE = FLOOR + 0.86;
+      a.position.set(-0.05, FLOOR + 0.215, 0.02); a.rotation.y = -0.05; b.position.set(0.05, FLOOR + 0.215, -0.98); b.rotation.y = 0.07; c.position.set(0.02, FLOOR + 0.64, -0.46); c.rotation.y = 0.3; k.scale.setScalar(0.36);
+      const bills = [0, 1].map(i => { const air = note(i * 2), lie = sheet(lib.restGeo); return { air, lie, g: group(air, lie), off: i * 6 }; });
+      return { g: group(a, b, c, k, k2, k3, ...bills.map(x => x.g)), tick(t) {
+        spinCoin(k, t + 3, 0.08, FLOOR, 1.3, 0.36, 1.2);
+        // Each note drifts down onto the pile, lies there, then a breeze takes it
+        bills.forEach((x, i) => { const u = (t + 4.5 + x.off) % 12, side = i ? 1 : -1, down = ramp(0, 3.4, u), off = ramp(9.6, 12, u), lie = u > 3.4 && u < 9.6, home = [side * 0.14, PILE + 0.035 + i * 0.02, -0.44 + i * 0.05]; x.lie.visible = lie; x.air.visible = !lie; x.g.scale.setScalar(0.86);
+          if (lie) { x.g.position.set(...home); x.g.rotation.set(-PI / 2, 0, 0.3 + side * 0.22); const w = Math.max(0, 1 - (u - 3.4) * 2); x.g.rotation.x += 0.05 * w * Math.sin(u * 14); return; }
+          x.g.rotation.order = 'XYZ'; const f = flutter(x.air, t, i * 2.4, 0.5), k4 = off ? off : 1 - down, q = 1 - Math.min(1, k4 * 3); x.air.rotation.x = mix(x.air.rotation.x, 0, q); x.air.rotation.y *= 1 - q; x.air.rotation.z *= 1 - q; x.g.rotation.set(-PI / 2 * q, 0, (0.3 + side * 0.22) * q);
+          x.g.position.set(home[0] + side * (off ? off * 3.4 : (1 - down) * 0.9) + f.x * (1 - q), home[1] + (off ? off * 2.1 : (1 - down) * 2.7) + f.y * (1 - q), home[2] + (1 - q) * 0.25); });
+      } };
+    },
     ring() {
       const g = new T.Group(), tilt = group(g), c = coin(); tilt.rotation.x = -0.95; tilt.position.y = -0.15; c.scale.setScalar(0.52); let now = '';
       const build = (eq, fi) => { while (g.children.length) { g.children[0].geometry.dispose(); g.remove(g.children[0]); } let a = 0; [[eq, lib.green], [fi, lib.gold], [100 - eq - fi, lib.silver]].forEach(([p, m]) => { if (p <= 0) return; const b = a + p / 100 * PI * 2, gap = p >= 100 ? 0 : 0.025, s = new T.Shape(); s.absarc(0, 0, 1.6, a + gap, b - gap, false); s.absarc(0, 0, 0.95, b - gap, a + gap, true); g.add(mesh(new T.ExtrudeGeometry(s, { depth: 0.45, bevelSize: 0.03, bevelThickness: 0.03, bevelSegments: 2, curveSegments: 48 }), m)); a = b; }); };
@@ -4259,31 +4353,36 @@
     core() { const box = new T.BoxGeometry(0.42, 0.42, 0.42), shell = [lib.dark, lib.green, lib.silver], cubes = []; for (let x = -2; x <= 2; x++) for (let z = -2; z <= 2; z++) { const lit = !x && !z, m = mesh(box, lit ? lib.glow(0xDEC48A, 1.8) : shell[(x * x + z * 3 + 9) % 3], x * 0.5, 0, z * 0.5); cubes.push({ m, d: Math.hypot(x, z) }); } const c = coin(); c.scale.setScalar(0.45); return { g: group(...cubes.map(q => q.m), c), tick(t) { cubes.forEach(q => { q.m.position.y = -0.7 + Math.sin(t * 1.6 - q.d * 1.1) * 0.24; }); c.position.y = 0.6 + Math.sin(t * 1.6) * 0.12; c.rotation.y = t * 1.3; } }; }
   };
   // Coins and notes drifting beside every page model
-  function floaters() { const list = [[-3.1, 0.7, -1, 0], [3.1, 0.95, -1.2, 1], [-2.75, -0.65, 0.3, 2], [2.85, -0.5, 0.4, 3], [-3.9, -0.1, -1.5, 4], [3.95, 0.1, -1.4, 5]].map(([x, y, z, i]) => { const bill = i % 2 === 1, o = bill ? note(i) : coin(i === 2); o.scale.setScalar(bill ? 0.42 : 0.27); return { o, x, y, z, i, bill }; }); return { g: group(...list.map(f => f.o)), tick(t) { list.forEach(f => { f.o.position.set(f.x + Math.sin(t * 0.4 + f.i) * 0.12, f.y + Math.sin(t * 0.8 + f.i * 1.7) * 0.16, f.z); f.o.rotation.set(f.bill ? -0.4 + Math.sin(t * 0.6 + f.i) * 0.3 : 0.25, f.bill ? Math.sin(t * 0.5 + f.i) * 0.6 : t * 1.1 + f.i, f.bill ? Math.sin(t * 0.4 + f.i) * 0.25 : 0.15); }); } }; }
+  function floaters() { const list = [[-3.1, 0.7, -1, 0], [3.1, 0.95, -1.2, 1], [-2.75, -0.65, 0.3, 2], [2.85, -0.5, 0.4, 3], [-3.9, -0.1, -1.5, 4], [3.95, 0.1, -1.4, 5]].map(([x, y, z, i]) => { const bill = i % 2 === 1, o = bill ? note(i) : coin(i === 2); o.scale.setScalar(bill ? 0.44 : 0.22); return { o, x, y, z, i, bill, v: bill ? 0.16 : 0.42 }; }); return { g: group(...list.map(f => f.o)), tick(t) { list.forEach(f => { const y = 2.4 - ((2.4 - f.y + t * f.v) % 5), p = f.bill ? flutter(f.o, t, f.i * 1.7, 0.28) : (tumble(f.o, t, f.i * 1.3), { x: 0, y: 0 }); f.o.position.set(f.x + p.x, y + p.y, f.z); }); } }; }
 
   /* ---------- Stage ---------- */
   const fetchThree = () => new Promise((done, fail) => { if (window.THREE) { done(window.THREE); return; } const s = document.createElement('script'); s.src = SRC; s.onload = () => window.THREE ? done(window.THREE) : fail(new Error('3D library missing')); s.onerror = () => fail(new Error('3D library blocked')); document.head.append(s); });
   let starting = null;
   const start = () => starting || (starting = fetchThree().then(lib3 => {
     T = lib3; if (T.ColorManagement) { T.ColorManagement.legacyMode = false; T.ColorManagement.enabled = true; }
-    R = new T.WebGLRenderer({ canvas, alpha: true, antialias: true }); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.2;
+    R = new T.WebGLRenderer({ canvas, alpha: true, antialias: true }); R.outputEncoding = T.sRGBEncoding; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.02;
     scene = new T.Scene(); camera = new T.PerspectiveCamera(32, 2, 0.1, 40); camera.position.set(0, 0.55, 8.4); camera.lookAt(0, 0.02, 0); root = new T.Group(); scene.add(root);
-    const room = new T.Scene(), panel = (c, k, x, y, z, w, h, d) => room.add(mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k) }), x, y, z)); room.background = new T.Color(0x10241E);
-    panel(0xFFF1D0, 7, 0, 6, 0, 6, 0.1, 6); panel(0xFFFFFF, 6, -6, 2, 2, 0.1, 5, 4); panel(0xF0C878, 4, 6, 1, -1, 0.1, 4, 5); panel(0x3FA982, 1.6, 0, -6, 0, 12, 0.1, 12); panel(0xFFFFFF, 3.5, 1.5, 2, 7, 4, 2, 0.1);
-    const bake = new T.PMREMGenerator(R); scene.environment = bake.fromScene(room, 0.03).texture; bake.dispose();
-    const key = new T.DirectionalLight(0xFFF0D2, 1.6), back = new T.DirectionalLight(0x6FE0B4, 0.8); key.position.set(-4, 6, 6); back.position.set(5, 2, -5); scene.add(key, back);
+    // Showroom light: long overhead strips and soft side boxes over a dark floor, so metal shows crisp streaks
+    const room = new T.Scene(), panel = (c, k, x, y, z, w, h, d) => room.add(mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k) }), x, y, z)); room.background = new T.Color(0x4A5148);
+    [-4.2, -1.4, 1.4, 4.2].forEach(x => panel(0xFFF4DE, 9, x, 6, 0, 0.5, 0.1, 11)); panel(0xE9DCC0, 1.1, 0, 6.6, 0, 16, 0.1, 16); panel(0xFFF7E8, 3.2, -7, 1.5, 2, 0.1, 5, 5); panel(0xF3D7A0, 2.4, 7, 1, 0, 0.1, 4, 6); panel(0xFFFFFF, 1.7, 0, 1.2, 8, 9, 3.2, 0.1); panel(0x3A3A2C, 1, 0, -6, 0, 16, 0.1, 16);
+    const bake = new T.PMREMGenerator(R); scene.environment = bake.fromScene(room, 0.015).texture; bake.dispose();
+    R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
+    key = new T.DirectionalLight(0xFFF0D8, 1.9); const back = new T.DirectionalLight(0x9FD8C0, 0.5); key.position.set(-3.2, 7.5, 5); back.position.set(5, 2, -5); scene.add(key, back);
+    key.castShadow = true; key.shadow.mapSize.set(FINE, FINE); Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 20 }); key.shadow.bias = -0.0006; key.shadow.normalBias = 0.015; key.shadow.radius = 3;
     lib = makeLib();
   }));
+  // Solid things cast and catch shadows. Light and glass do not
+  const shade = g => g.traverse(o => { if (!o.isMesh || o.userData.airy) return; const m = [].concat(o.material)[0]; o.castShadow = !m.transparent && !(m.emissiveIntensity > 0 && m.envMapIntensity === 0); o.receiveShadow = !m.transparent; });
   function setModel() {
     while (root.children.length) root.remove(root.children[0]); while (scene.userData.side) { scene.remove(scene.userData.side); scene.userData.side = null; }
-    const made = built[name] || (built[name] = MODELS[name]()); model = made; root.add(made.g); if (made.bare) return;
-    built.base = built.base || pedestal(); root.add(built.base); ambient = ambient || floaters(); scene.add(ambient.g); scene.userData.side = ambient.g;
+    const made = built[name] || (built[name] = MODELS[name]()); model = made; root.add(made.g); shade(made.g); if (made.bare) return;
+    built.base = built.base || pedestal(); root.add(built.base); shade(built.base); ambient = ambient || floaters(); scene.add(ambient.g); scene.userData.side = ambient.g;
   }
   const still = () => Skyline.state().paused, live = () => on && !dead && R && host && model && seen && !document.hidden && W > 0;
   function shot() { lib.wave(time); model.tick(time); if (!model.bare) { ambient.tick(time); root.rotation.set(0.06 + lean, yaw + Math.sin(time * 0.35) * 0.42, 0); } else root.rotation.set(0, 0, 0); R.render(scene, camera); }
   function frame(ts) {
     raf = 0; if (!live()) return; const gap = last ? ts - last : 16; last = ts;
-    if (gap < 400) { slow += (gap - slow) * 0.05; if (slow > 38 && sharp > 0.8) { sharp = Math.max(0.8, sharp - 0.3); slow = 20; size(); } }
+    if (gap < 400) { slow += (gap - slow) * 0.05; if (slow > 38 && sharp > 0.8) { sharp = Math.max(0.8, sharp - 0.3); slow = 20; if (sharp < 1) key.castShadow = false; size(); } }
     time += Math.min(0.05, gap / 1000); if (Math.abs(spin) > 0.0005) { yaw += spin; spin *= 0.95; } else if (!drag) yaw *= 0.985; lean += (leanTo - lean) * 0.06; shot(); if (!still()) raf = requestAnimationFrame(frame);
   }
   function wake() { if (raf || !live()) return; if (still()) { shot(); return; } last = 0; raf = requestAnimationFrame(frame); }
@@ -4309,7 +4408,7 @@
   document.querySelectorAll('#settings .set')[1].after(row); const label = () => { $('set3d').textContent = on ? 'On' : 'Off'; $('set3d').setAttribute('aria-pressed', on); }; label();
   $('set3d').addEventListener('click', () => { on = !on; try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (e) { /* this visit only */ } label(); show(currentView); });
   const baseInit = window.initChartsForView; window.initChartsForView = v => { baseInit(v); show(v); };
-  window.TEI3D = Object.freeze({ version: '65.4', state: () => ({ on, name, W, H, moving: !!raf, dead }) });
+  window.TEI3D = Object.freeze({ version: '65.5', state: () => ({ on, name, W, H, moving: !!raf, dead }) });
   frameBanner(currentView); show(currentView);
 })();
 </script>
