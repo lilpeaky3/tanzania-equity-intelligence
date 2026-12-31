@@ -15,7 +15,7 @@ const saved = {
   input_payload: { observations: ["1", "2", "3"] }, result_payload: result, result_sha256: resultFingerprint(result), source_references: [],
 };
 const replies = (row: object, replayed: object) => vi.fn(async (url: string | URL) =>
-  new Response(JSON.stringify(String(url).startsWith("https://db.test") ? [row] : { result: replayed }), { status: 200 }));
+  new Response(JSON.stringify(new URL(url).host === "db.test" ? [row] : { result: replayed }), { status: 200 }));
 const replay = async (body: unknown = { runId }) => {
   const { POST } = await import("./route");
   return POST(new Request("https://tei.test", { method: "POST", body: JSON.stringify(body) }) as NextRequest);

@@ -38,11 +38,13 @@ end $$;
 -- ---------- 2. Rights history ----------
 create table if not exists public.tei_market_data_rights_log (
   id bigint generated always as identity primary key,
-  source_id uuid not null references public.tei_market_data_sources(id),
+  -- No foreign key: the history stays even if a source is removed.
+  source_id uuid not null,
+  source_code text not null,
   changed_at timestamptz not null default now(),
   changed_by text not null default current_user,
   rights_before jsonb,
-  rights_after jsonb not null
+  rights_after jsonb
 );
 create index if not exists tei_market_data_rights_log_source_idx
   on public.tei_market_data_rights_log (source_id, changed_at desc);
@@ -53,19 +55,18 @@ language plpgsql security definer set search_path = '' as $$
 declare
   keys text[] := array['rights_status','terms_version','terms_url','rights_reviewed_at','permitted_uses',
                        'rights_review_notes','agreement_reference','rights_approved_by','rights_expires_at'];
-  before jsonb := case when tg_op = 'UPDATE' then
-    (select jsonb_object_agg(key, value) from jsonb_each(to_jsonb(old)) where key = any(keys)) end;
+  before jsonb := (select jsonb_object_agg(key, value) from jsonb_each(to_jsonb(old)) where key = any(keys));
   after jsonb := (select jsonb_object_agg(key, value) from jsonb_each(to_jsonb(new)) where key = any(keys));
 begin
   if before is distinct from after then
-    insert into public.tei_market_data_rights_log (source_id, changed_by, rights_before, rights_after)
-    values (new.id, session_user, before, after);
+    insert into public.tei_market_data_rights_log (source_id, source_code, changed_by, rights_before, rights_after)
+    values (coalesce(new.id, old.id), coalesce(new.source_code, old.source_code), session_user, before, after);
   end if;
-  return new;
+  return null;
 end $$;
 drop trigger if exists tei_market_data_sources_log_rights on public.tei_market_data_sources;
 create trigger tei_market_data_sources_log_rights
-  after insert or update on public.tei_market_data_sources
+  after insert or update or delete on public.tei_market_data_sources
   for each row execute function public.tei_log_rights_change();
 
 create or replace function public.tei_reject_rights_log_change() returns trigger

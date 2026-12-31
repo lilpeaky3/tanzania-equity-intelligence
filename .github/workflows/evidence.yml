@@ -68,3 +68,11 @@ jobs:
           languages: ${{ matrix.language }}
           queries: security-extended
       - uses: github/codeql-action/analyze@v3
+        with:
+          output: findings
+      - name: List every finding
+        run: |
+          jq -r '.runs[] | (.tool.driver.rules + [.tool.extensions[]?.rules[]?]) as $rules | .results[]
+            | .ruleId as $id | [($rules | map(select(.id == $id)) | first | .properties["security-severity"] // "-"),
+               $id, .locations[0].physicalLocation.artifactLocation.uri, .locations[0].physicalLocation.region.startLine] | @tsv' findings/*.sarif | sort -rn | tee findings.txt
+          echo "Findings: $(wc -l < findings.txt)"
