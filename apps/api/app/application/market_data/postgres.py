@@ -64,7 +64,7 @@ class PostgresMarketDataImportStore:
         row = self._execute(
             """select id,source_code,display_name,source_type,rights_status,
                       terms_version,terms_url,rights_reviewed_at,permitted_uses,
-                      rights_review_notes
+                      rights_review_notes,agreement_reference,rights_approved_by,rights_expires_at
                from public.tei_market_data_sources where source_code=%s""",
             (source_code,), returning=True,
         )
@@ -215,7 +215,7 @@ class PostgresMarketDataImportStore:
         rows = self._fetchall(
             """select source_code,display_name,source_type,rights_status,
                       terms_version,terms_url,rights_reviewed_at,permitted_uses,
-                      rights_review_notes
+                      rights_review_notes,agreement_reference,rights_approved_by,rights_expires_at
                from public.tei_market_data_sources order by source_code"""
         )
         return [dict(row) for row in rows]

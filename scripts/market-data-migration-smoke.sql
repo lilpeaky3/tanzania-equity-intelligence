@@ -8,6 +8,7 @@ END $$;
 \ir ../supabase/migrations/20261208000600_tei_dse_market_capitalisation.sql
 \ir ../supabase/migrations/20261208000700_tei_market_data_series_expansion.sql
 \ir ../supabase/migrations/20261214000100_tei_market_data_live_ingestion.sql
+\ir ../supabase/migrations/20261231120000_tei_rights_expiry_and_least_privilege.sql
 
 DO $$
 DECLARE
@@ -76,8 +77,17 @@ BEGIN
     RAISE EXCEPTION 'unassessed market-cap or summary data leaked into analytics views';
   END IF;
 
+  BEGIN
+    UPDATE public.tei_market_data_sources
+       SET rights_status='permitted',terms_version='ci-test-v1',rights_reviewed_at=now(),permitted_uses=ARRAY['analytics']
+     WHERE id=source_uuid;
+    RAISE EXCEPTION 'exchange data was permitted without an agreement';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+
   UPDATE public.tei_market_data_sources
      SET rights_status='permitted',terms_version='ci-test-v1',
+         agreement_reference='CI-AGREEMENT',rights_approved_by='ci',rights_expires_at=now()+interval '1 day',
          rights_reviewed_at=now(),permitted_uses=ARRAY['analytics'],
          rights_review_notes='CI-only permission fixture'
    WHERE id=source_uuid;
@@ -88,5 +98,32 @@ BEGIN
   IF (SELECT count(*) FROM public.tei_analytics_equity_market_caps WHERE instrument_code='CI_TEST') <> 1
      OR (SELECT count(*) FROM public.tei_analytics_market_daily_summaries WHERE trade_date=date '2026-12-01') <> 1 THEN
     RAISE EXCEPTION 'permitted market-cap or summary data missing from analytics views';
+  END IF;
+
+  -- The agreement ends: the same rows must disappear from every analytics view.
+  UPDATE public.tei_market_data_sources SET rights_expires_at=now()-interval '1 minute' WHERE id=source_uuid;
+  IF EXISTS (SELECT 1 FROM public.tei_analytics_equity_daily_bars WHERE instrument_code='CI_TEST')
+     OR EXISTS (SELECT 1 FROM public.tei_analytics_equity_market_caps WHERE instrument_code='CI_TEST')
+     OR EXISTS (SELECT 1 FROM public.tei_analytics_market_daily_summaries WHERE trade_date=date '2026-12-01')
+     OR EXISTS (SELECT 1 FROM public.tei_market_data_coverage WHERE source_code='DSE_OFFICIAL' AND analytics_eligible) THEN
+    RAISE EXCEPTION 'expired data is still visible to analytics';
+  END IF;
+
+  IF (SELECT count(*) FROM public.tei_market_data_rights_log WHERE source_id=source_uuid) <> 2 THEN
+    RAISE EXCEPTION 'rights changes were not recorded';
+  END IF;
+  BEGIN
+    DELETE FROM public.tei_market_data_rights_log;
+    RAISE EXCEPTION USING MESSAGE='rights history could be deleted', ERRCODE='ZZ001';
+  EXCEPTION WHEN raise_exception THEN NULL;
+  END;
+
+  IF EXISTS (
+    SELECT 1 FROM pg_class c
+     WHERE c.relnamespace='public'::regnamespace AND c.relkind IN ('r','p')
+       AND (has_table_privilege('anon',c.oid,'INSERT') OR has_table_privilege('anon',c.oid,'UPDATE')
+         OR has_table_privilege('anon',c.oid,'DELETE') OR has_table_privilege('anon',c.oid,'TRUNCATE')
+         OR has_table_privilege('authenticated',c.oid,'TRUNCATE'))) THEN
+    RAISE EXCEPTION 'browser roles can still write to a table they should not';
   END IF;
 END $$;

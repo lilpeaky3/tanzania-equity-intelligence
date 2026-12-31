@@ -42,14 +42,17 @@ class MarketDataSource(EvidenceModel):
     rights_reviewed_at: datetime | None = None
     permitted_uses: tuple[Annotated[str, Field(min_length=2, max_length=80)], ...] = ()
     rights_review_notes: Annotated[str | None, Field(max_length=2000)] = None
+    agreement_reference: Annotated[str | None, Field(min_length=3, max_length=200)] = None
+    rights_approved_by: Annotated[str | None, Field(min_length=2, max_length=200)] = None
+    rights_expires_at: datetime | None = None
 
-    @field_validator("rights_reviewed_at")
+    @field_validator("rights_reviewed_at", "rights_expires_at")
     @classmethod
     def rights_review_timestamp_must_be_aware(
         cls, value: datetime | None
     ) -> datetime | None:
         if value is not None and (value.tzinfo is None or value.utcoffset() is None):
-            raise ValueError("rights_reviewed_at must include a timezone")
+            raise ValueError("rights review and expiry times must include a timezone")
         return value
 
     @model_validator(mode="after")
@@ -61,6 +64,13 @@ class MarketDataSource(EvidenceModel):
                 raise ValueError("permitted source requires a recorded terms_version")
             if not self.permitted_uses:
                 raise ValueError("permitted source requires at least one permitted use")
+            if self.source_type in (MarketDataSourceType.EXCHANGE, MarketDataSourceType.LICENSED_VENDOR) and not (
+                self.agreement_reference and self.rights_approved_by and self.rights_expires_at
+            ):
+                raise ValueError(
+                    "permitted exchange or vendor source requires agreement_reference, "
+                    "rights_approved_by, and rights_expires_at"
+                )
         return self
 
 

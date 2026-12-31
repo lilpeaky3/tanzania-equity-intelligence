@@ -83,6 +83,6 @@ The intended primary-source hierarchy includes the Dar es Salaam Stock Exchange 
 
 Never commit credentials, access tokens, service-role keys, private source documents, or production environment files. Use `.env.example` for variable names and descriptions only. End-user authentication and authorization must be enforced server-side before private evidence or governed observations are exposed.
 
-## License
+## Software ownership and permissions
 
-All rights reserved unless a separate license is added by the project owner.
+TEI is proprietary software. **All rights are reserved by the project owner.** No open-source licence is granted, and no permission to use, copy, modify, publish, distribute, sublicense, or create derivative works is granted merely by accessing this repository. Any permitted access or use must be expressly authorized in writing by the project owner. See [PROPRIETARY.md](PROPRIETARY.md) for the project notice and contribution conditions.

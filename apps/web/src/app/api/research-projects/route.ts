@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { validateResearchProjectPayload } from "@/lib/research-project-validation";
 import {
   getResearchSession,
   supabaseRequestHeaders,
@@ -7,7 +8,6 @@ import {
 
 export const runtime = "nodejs";
 
-type ProjectContent = Record<string, unknown>;
 
 async function readPayload(response: Response) {
   const raw = await response.text();
@@ -116,32 +116,20 @@ export async function POST(request: NextRequest) {
     const session = await getResearchSession();
     if (!session) return NextResponse.json({ detail: "Sign in before saving a research project." }, { status: 401 });
 
-    let body: {
-      id?: unknown;
-      title?: unknown;
-      content?: unknown;
-      changeSummary?: unknown;
-    };
+    let body: unknown;
     try { body = await request.json(); } catch {
       return NextResponse.json({ detail: "The project payload must be valid JSON." }, { status: 400 });
     }
 
-    const title = typeof body.title === "string" ? body.title.trim() : "";
-    if (!title || title.length > 200) {
-      return NextResponse.json({ detail: "Project title must contain between 1 and 200 characters." }, { status: 400 });
+    const validated = validateResearchProjectPayload(body);
+    if (!validated.ok) {
+      return NextResponse.json({ detail: validated.detail }, { status: 400 });
     }
-    if (
-      typeof body.content !== "object" ||
-      body.content === null ||
-      Array.isArray(body.content) ||
-      JSON.stringify(body.content).length > 1_000_000
-    ) {
-      return NextResponse.json({ detail: "Project content must be a JSON object no larger than 1 MB." }, { status: 400 });
-    }
+    const payload = validated.value;
 
     const headers = supabaseRequestHeaders(session.accessToken);
     const workspaceId = await getWorkspaceId(session.user.id, headers);
-    const projectId = typeof body.id === "string" ? body.id : null;
+    const projectId = payload.id ?? null;
     let savedId = projectId;
     let revisionNumber = 1;
 
@@ -177,7 +165,7 @@ export async function POST(request: NextRequest) {
       const updateResponse = await fetch(`${supabaseRestUrl("research_projects")}?${updateQuery}`, {
         method: "PATCH",
         headers: { ...headers, prefer: "return=minimal" },
-        body: JSON.stringify({ title, updated_at: new Date().toISOString() }),
+        body: JSON.stringify({ title: payload.title, updated_at: new Date().toISOString() }),
         cache: "no-store",
       });
       await readPayload(updateResponse);
@@ -188,7 +176,7 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({
           workspace_id: workspaceId,
           owner_id: session.user.id,
-          title,
+          title: payload.title,
           project_type: "academic_research",
           status: "draft",
           description: "Saved from the TEI Academic Research Lab.",
@@ -207,8 +195,8 @@ export async function POST(request: NextRequest) {
         project_id: savedId,
         owner_id: session.user.id,
         revision_number: revisionNumber,
-        content: body.content as ProjectContent,
-        change_summary: typeof body.changeSummary === "string" ? body.changeSummary.slice(0, 500) : "Saved research workspace",
+        content: payload.content,
+        change_summary: payload.changeSummary,
       }),
       cache: "no-store",
     });
