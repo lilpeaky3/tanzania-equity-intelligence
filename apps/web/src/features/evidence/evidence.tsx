@@ -9,6 +9,9 @@ const STATES: Record<State, string> = { proven: "Proven", partly: "Partly", miss
 const checks = validation.models.reduce((sum, model) => sum + model.comparisons, 0);
 const date = (value: string) => new Date(value).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
 
+/** How many decimal places agree. Computers hold about 15, so more is not claimed. */
+const places = (difference: number) => (difference > 0 ? Math.min(15, Math.floor(-Math.log10(difference) + 1e-9)) : 15);
+
 const READINESS: { area: string; state: State; evidence: string; needed: string }[] = [
   { area: "Financial models", state: "partly", evidence: `${validation.models.length} measures agree with outside libraries in ${checks.toLocaleString("en-GB")} comparisons.`, needed: "A review signed by a qualified person, such as a finance lecturer." },
   { area: "Treasury bonds and bills", state: "proven", evidence: `Yields match ${auctions.bonds.length + auctions.bills.length} published Bank of Tanzania auction results.`, needed: "Add new auctions as they are published." },
@@ -54,11 +57,11 @@ export function Evidence() {
 
       <section aria-labelledby="models">
         <h2 id="models">TEI against outside finance libraries</h2>
-        <p>Each model ran on random inputs and was compared with a library that shares none of TEI’s code. The largest difference is relative to the size of the answer. A result above the limit fails the build.</p>
+        <p>Each model ran on random inputs and was compared with a library that shares none of TEI’s code. The table shows how many decimal places agreed in the worst case, relative to the size of the answer. Falling below the required number stops the change.</p>
         <div className={styles.scroll} tabIndex={0} role="region" aria-label="Model comparison table">
           <table className={styles.numbers}>
-            <thead><tr><th scope="col">Measure</th><th scope="col">Compared with</th><th scope="col">Comparisons</th><th scope="col">Largest difference</th><th scope="col">Limit</th></tr></thead>
-            <tbody>{validation.models.map((model) => <tr key={model.model}><th scope="row">{model.model}</th><td>{model.reference}</td><td>{model.comparisons}</td><td>{model.largest_difference.toExponential(0)}</td><td>{model.tolerance.toExponential(0)}</td></tr>)}</tbody>
+            <thead><tr><th scope="col">Measure</th><th scope="col">Compared with</th><th scope="col">Comparisons</th><th scope="col">Decimal places agreed</th><th scope="col">Required</th></tr></thead>
+            <tbody>{validation.models.map((model) => <tr key={model.model}><th scope="row">{model.model}</th><td>{model.reference}</td><td>{model.comparisons}</td><td>{places(model.largest_difference)}</td><td>{places(model.tolerance)}</td></tr>)}</tbody>
           </table>
         </div>
         <p className={styles.small}>Run on {date(validation.generated_at)}, and repeated on every change. This proves the arithmetic. It does not prove that an assumption, such as a growth rate, is right.</p>

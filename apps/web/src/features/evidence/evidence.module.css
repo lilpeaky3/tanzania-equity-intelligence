@@ -15,7 +15,8 @@
 .state[data-state="proven"] { background: #e4f4ec; color: #0c5a3c; }
 .state[data-state="partly"] { background: #f4ebd7; color: #6b4a0d; }
 .state[data-state="missing"] { background: #fbe7e5; color: #8f2a22; }
-.small { color: var(--muted); font-size: 13.5px; }
+.page .small { margin-top: 12px; color: var(--muted); font-size: 13.5px; }
+.row + .task { margin-top: 18px; }
 .task { display: grid; gap: 10px; padding: 18px 0; border-top: 1px solid var(--line); }
 .task p { margin: 0; font-weight: 500; }
 .row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
