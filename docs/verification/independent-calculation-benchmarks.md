@@ -5,6 +5,15 @@ example-based unit tests. The production calculation engines remain
 Decimal-based; where possible, benchmark tests use hand expansion, a closed
 form or a numerically different method.
 
+## Outside libraries and published results
+
+`apps/api/validation` compares TEI with QuantLib, statsmodels, SciPy, CVXPY,
+pyxirr, NumPy and numpy-financial on seeded random inputs. The "Independent
+evidence" workflow runs it on every change and weekly.
+`apps/api/tests/test_bank_of_tanzania_auctions.py` checks the Treasury engine
+against published Bank of Tanzania auctions. The current results are shown on
+the `/evidence` page, from `apps/web/src/features/evidence/model-validation.json`.
+
 ## Existing independent benchmark coverage
 
 | Engine | Independent verification |

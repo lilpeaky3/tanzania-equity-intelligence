@@ -24,6 +24,7 @@ import {
 } from "@/features/recommendations/recommendation-handoff";
 import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
 import { seriesFor, SANDBOX_TRADING_DAYS } from "@/features/market-data-sandbox/synthetic-market-data";
+import { SAMPLE_DATA } from "@/config/sample-data";
 
 const syntheticStart = SANDBOX_FIRST_DATE;
 const syntheticEnd = SANDBOX_LAST_DATE;
@@ -46,9 +47,9 @@ export function MarketIntelligenceWorkspace() {
   const [seriesType, setSeriesType] = useState<MarketSeriesType>("equity_daily_bar");
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [fileInputKey, setFileInputKey] = useState(0);
-  const [instrument, setInstrument] = useState(SANDBOX_TICKERS[0]);
-  const [start, setStart] = useState(syntheticStart);
-  const [end, setEnd] = useState(syntheticEnd);
+  const [instrument, setInstrument] = useState(SAMPLE_DATA ? SANDBOX_TICKERS[0] : "");
+  const [start, setStart] = useState(SAMPLE_DATA ? syntheticStart : "");
+  const [end, setEnd] = useState(SAMPLE_DATA ? syntheticEnd : "");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -155,10 +156,10 @@ export function MarketIntelligenceWorkspace() {
         <div className="market-title-row">
           <div><div className="market-kicker">DSE · MARKET INTELLIGENCE</div><h1>Market Intelligence Centre</h1>
             <p>Explore registered sources, data coverage and permitted historical equity observations.</p>
-            <p><Link className="market-signin-link" href="/market-data-sandbox">Open synthetic market simulation · no market-data role required</Link></p></div>
+            {SAMPLE_DATA ? <p><Link className="market-signin-link" href="/market-data-sandbox">Open synthetic market simulation · no market-data role required</Link></p> : null}</div>
           <Link className="market-back" href="/">← Workspace overview</Link>
         </div>
-        <SyntheticMarketTicker />
+        {SAMPLE_DATA ? <SyntheticMarketTicker /> : null}
         <section className="market-integrity">
           <strong>Evidence and rights controls are enforced</strong>
           <span>Analytics requests are served only from sources explicitly permitted for analytics. No prices are fabricated or substituted when coverage is absent.</span>
@@ -167,10 +168,10 @@ export function MarketIntelligenceWorkspace() {
         {notice ? <p className="market-notice" role="status">{notice}</p> : null}
         {authLoading ? <p className="market-empty" role="status">Checking your TEI sign-in session…</p> : !user ? (
           <>
-            <SyntheticMarketWorkspacePreview />
+            {SAMPLE_DATA ? <SyntheticMarketWorkspacePreview /> : null}
             <section className="market-card market-signin">
               <div className="market-kicker">VERIFIED DATA ACCESS</div><h2>Need official-source workflows?</h2>
-              <p>Sign in with an assigned market-data role to inspect registered sources, rights-cleared observations and controlled CSV intake. The simulation above is separate and does not substitute for verified DSE data.</p>
+              <p>Sign in with an assigned market-data role to inspect registered sources, rights-cleared observations and controlled CSV intake.{SAMPLE_DATA ? " The simulation above is separate and does not substitute for verified DSE data." : ""} <Link href="/data-sources" style={{ textDecoration: "underline" }}>See how DSE prices go live</Link>.</p>
               <Link className="market-signin-link" href="/login">Continue to TEI sign in</Link>
             </section>
           </>
@@ -275,12 +276,12 @@ export function MarketIntelligenceWorkspace() {
               </div> : null}
             </section>
             <section className="market-card">
-              <div className="market-kicker">CONNECTED MARKET-DATA WORKFLOW</div><h2>Daily price history</h2><p>Start with NMB-SIM and the populated sample period to query the 10,000 observations stored in TEI. Results are read from the same permitted-analytics API used by the platform, not generated in this page.</p>
+              <div className="market-kicker">CONNECTED MARKET-DATA WORKFLOW</div><h2>Daily price history</h2><p>{SAMPLE_DATA ? "Start with NMB-SIM and the populated sample period to query the 10,000 observations stored in TEI. " : "Enter a share code and two dates. "}Results are read from the same permitted-analytics API used by the platform, not generated in this page.</p>
               <form className="market-query" onSubmit={loadBars}>
                 <label>Instrument code<input value={instrument} onChange={event => setInstrument(event.target.value)} required maxLength={32} /></label>
                 <label>From<input type="date" value={start} onChange={event => setStart(event.target.value)} required /></label>
                 <label>To<input type="date" value={end} onChange={event => setEnd(event.target.value)} required /></label>
-                <button disabled={busy || !instrument.trim() || end < start}>{busy ? "Loading…" : "Load observations"}</button>
+                <button disabled={busy || !instrument.trim() || !start || !end || end < start}>{busy ? "Loading…" : "Load observations"}</button>
               </form>
               {bars.length ? <>
                 <DailyPriceChart instrument={instrument.trim().toUpperCase()} bars={bars} />

@@ -61,6 +61,9 @@ def make_market_source(**changes):
         "rights_status": SourceRightsStatus.PERMITTED,
         "terms_version": "test-v1",
         "rights_reviewed_at": NOW,
+        "agreement_reference": "TEST-AGREEMENT",
+        "rights_approved_by": "test reviewer",
+        "rights_expires_at": datetime(2099, 1, 1, tzinfo=timezone.utc),
         "permitted_uses": ("trading_calendar", "corporate_action"),
     }
     values.update(changes)

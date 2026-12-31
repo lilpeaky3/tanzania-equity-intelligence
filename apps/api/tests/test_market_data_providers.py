@@ -51,6 +51,9 @@ def make_source(**overrides):
         "terms_version": "test-fixture-only",
         "terms_url": "https://example.org/terms",
         "rights_reviewed_at": NOW,
+        "agreement_reference": "TEST-AGREEMENT",
+        "rights_approved_by": "test reviewer",
+        "rights_expires_at": datetime(2099, 1, 1, tzinfo=timezone.utc),
         "permitted_uses": ("academic_research",),
     }
     values.update(overrides)

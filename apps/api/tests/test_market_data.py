@@ -12,6 +12,7 @@ from app.domains.market_data import (
     MarketDataSource,
     PriceAdjustmentBasis,
     validate_bar_for_analytics,
+    validate_source_for_analytics,
 )
 from app.domains.market_data.models import MarketDataSourceType
 
@@ -28,6 +29,9 @@ def make_source(**overrides):
         "terms_version": "education-agreement-v1",
         "terms_url": "https://example.org/terms",
         "rights_reviewed_at": NOW,
+        "agreement_reference": "TEST-AGREEMENT",
+        "rights_approved_by": "test reviewer",
+        "rights_expires_at": datetime(2099, 1, 1, tzinfo=timezone.utc),
         "permitted_uses": ("academic_research", "internal_analysis"),
     }
     values.update(overrides)
@@ -139,3 +143,15 @@ def test_blank_use_case_is_rejected():
     bar = make_bar(source.id)
     with pytest.raises(MarketDataInputError, match="explicit"):
         validate_bar_for_analytics(bar, source, use_case=" ")
+
+
+def test_exchange_data_cannot_be_permitted_without_a_dated_agreement():
+    for field in ("agreement_reference", "rights_approved_by", "rights_expires_at"):
+        with pytest.raises(ValidationError, match="agreement_reference"):
+            make_source(**{field: None})
+
+
+def test_expired_permission_blocks_analytics():
+    source = make_source(rights_expires_at=datetime(2020, 1, 1, tzinfo=timezone.utc))
+    with pytest.raises(MarketDataInputError, match="expired"):
+        validate_source_for_analytics(source, use_case=source.permitted_uses[0])

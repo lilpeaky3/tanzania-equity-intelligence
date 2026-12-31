@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { storeResearchSession, supabaseConfig } from "@/lib/research-session";
+import { isEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -10,7 +11,7 @@ export async function POST(request: NextRequest) {
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
   const password = typeof body.password === "string" ? body.password : "";
   const displayName = typeof body.displayName === "string" ? body.displayName.trim() : "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || password.length < 12 || password.length > 256) {
+  if (!isEmail(email) || password.length < 12 || password.length > 256) {
     return NextResponse.json({ detail: "Use a valid email and a password between 12 and 256 characters." }, { status: 400 });
   }
   if (displayName.length > 120) return NextResponse.json({ detail: "Display name must be 120 characters or fewer." }, { status: 400 });

@@ -36,6 +36,11 @@ function hash(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex");
 }
 
+/** Fingerprint of a saved or replayed result. Key order does not matter. */
+export function resultFingerprint(result: unknown): string {
+  return hash({ result });
+}
+
 export function validateCalculationRunPayload(body: unknown): CalculationRunValidation {
   if (!isObject(body)) return { ok: false, detail: "The calculation-run payload must be a JSON object." };
 
@@ -71,7 +76,7 @@ export function validateCalculationRunPayload(body: unknown): CalculationRunVali
   }
 
   const inputSha256 = hash({ calculationKey, methodVersion, engineVersion, input: value.input, assumptions: value.assumptions });
-  const resultSha256 = hash({ result: value.result });
+  const resultSha256 = resultFingerprint(value.result);
   if (!SHA256_PATTERN.test(inputSha256) || !SHA256_PATTERN.test(resultSha256)) {
     return { ok: false, detail: "The calculation snapshot could not be fingerprinted." };
   }

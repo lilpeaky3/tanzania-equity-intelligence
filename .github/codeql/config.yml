@@ -1,0 +1,3 @@
+# Old prototype copies are kept for the record and are never served.
+paths-ignore:
+  - docs/prototypes

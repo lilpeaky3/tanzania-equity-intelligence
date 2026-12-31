@@ -1,5 +1,6 @@
 """Use-rights and provenance gates for normalized market observations."""
 
+from datetime import UTC, datetime
 from uuid import UUID
 
 from app.domains.governance.evidence import SourceRightsStatus
@@ -27,6 +28,8 @@ def validate_source_for_analytics(
         raise MarketDataInputError(
             "Market data source rights must be assessed and permitted before analytics."
         )
+    if source.rights_expires_at is not None and source.rights_expires_at <= datetime.now(UTC):
+        raise MarketDataInputError("Permission to use this market data source has expired.")
     if requested_use not in source.permitted_uses:
         raise MarketDataInputError(
             f"Source permission does not include the requested use case: {requested_use}."

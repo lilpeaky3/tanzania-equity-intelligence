@@ -22,6 +22,7 @@ import {
 } from "./recommendation-draft";
 import { assessRecommendationIntegrity, type LineageRow } from "./recommendation-integrity";
 import { prepareSubmission } from "./recommendation-submission";
+import { SAMPLE_DATA } from "@/config/sample-data";
 import { isSyntheticInstrumentCode, syntheticSubjectReport } from "./synthetic-subject";
 
 type User = { id: string; email: string | null };
@@ -94,7 +95,7 @@ export function RecommendationCenter() {
       let handoffIssuerCode = "";
       const query = new URLSearchParams(window.location.search);
       const requestedInstrument = query.get("instrument") ?? "";
-      const demoInstrument = query.get("demo") === "synthetic"
+      const demoInstrument = SAMPLE_DATA && query.get("demo") === "synthetic"
         ? (isSyntheticInstrumentCode(requestedInstrument) ? requestedInstrument : "NMB-SIM")
         : "";
       if (demoInstrument) setSyntheticDemo(true);
@@ -140,7 +141,7 @@ export function RecommendationCenter() {
         } catch {
           if (active) setError("Could not restore recommendation data from this browser session.");
         }
-        const simulationCode = isSyntheticInstrumentCode(handoffIssuerCode) ? handoffIssuerCode : "";
+        const simulationCode = SAMPLE_DATA && isSyntheticInstrumentCode(handoffIssuerCode) ? handoffIssuerCode : "";
         let availableReports: IssuerReportRecord[] = [];
         try {
           availableReports = await issuerReportApi.listReports();

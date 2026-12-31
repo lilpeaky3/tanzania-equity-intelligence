@@ -5,7 +5,9 @@ on:
     paths:
       - "apps/api/app/application/market_data/**"
       - "apps/api/tests/test_synthetic_market_data*"
-      - "supabase/migrations/*market_data*"
+      - "apps/api/tests/test_dse_go_live_rehearsal_postgres.py"
+      - "supabase/migrations/**"
+      - "scripts/go-live/**"
       - "scripts/market-data-migration-smoke.sql"
       - ".github/workflows/synthetic-market-data-benchmark.yml"
   workflow_dispatch:
@@ -49,3 +51,8 @@ jobs:
         env:
           TEI_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
         run: python -m pytest tests/test_synthetic_market_data_postgres_benchmark.py -q -s
+      - name: Rehearse the day DSE data goes live
+        working-directory: apps/api
+        env:
+          TEI_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: python -m pytest tests/test_dse_go_live_rehearsal_postgres.py -q

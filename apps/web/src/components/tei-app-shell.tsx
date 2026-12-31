@@ -3,87 +3,14 @@
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import {
-  Activity,
-  BarChart3,
-  Building2,
-  Calculator,
-  ChartNoAxesCombined,
-  FileText,
-  FlaskConical,
-  Landmark,
-  Menu,
-  Search,
-  Wallet,
-  X,
-} from "lucide-react";
+import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { setLanguage, useLanguage, useText } from "@/lib/i18n";
+import { SAMPLE_DATA } from "@/config/sample-data";
+import { navigation, navigationGroups } from "./navigation";
 import "./tei-app-shell.css";
 
-const navigationGroups = [
-  {
-    label: "Overview", sw: "Muhtasari",
-    items: [
-      { label: "Dashboard", sw: "Dashibodi", href: "/", icon: Activity },
-    ],
-  },
-  {
-    label: "Markets", sw: "Masoko",
-    items: [
-      { label: "Market Intelligence Centre", sw: "Kituo cha taarifa za soko", href: "/market-intelligence", icon: ChartNoAxesCombined },
-      { label: "DSE Data Sandbox", sw: "Data za majaribio za DSE", href: "/market-data-sandbox", icon: FlaskConical },
-      { label: "Investor Tools", sw: "Zana za mwekezaji", href: "/investor-tools", icon: BarChart3 },
-      { label: "Stock Screener", sw: "Kichujio cha hisa", href: "/equity-screener", icon: Search },
-      { label: "Bond calculation", sw: "Hesabu za hatifungani", href: "/fixed-income", icon: Landmark },
-      { label: "Treasury calculator", sw: "Kikokotoo cha dhamana za Serikali", href: "/treasury-calculator", icon: Landmark },
-      { label: "Equity liquidity", sw: "Ukwasi wa hisa", href: "/equity-liquidity", icon: Activity },
-    ],
-  },
-  {
-    label: "Research", sw: "Utafiti",
-    items: [
-      { label: "Issuer Reports", sw: "Ripoti za kampuni", href: "/issuer-reports", icon: Building2 },
-      { label: "Company Analysis", sw: "Uchambuzi wa kampuni", href: "/company-research", icon: Building2 },
-      { label: "Investment Recommendations", sw: "Mapendekezo ya uwekezaji", href: "/recommendations", icon: ChartNoAxesCombined },
-      { label: "Research Report Generator", sw: "Tengeneza ripoti ya utafiti", href: "/research-report", icon: FileText },
-      { label: "Thesis Ledger", sw: "Daftari la hoja", href: "/thesis-ledger", icon: FileText },
-    ],
-  },
-  {
-    label: "Portfolio", sw: "Jalada",
-    items: [
-      { label: "Portfolio Management", sw: "Usimamizi wa jalada", href: "/portfolio-studio", icon: Wallet },
-      { label: "Portfolio Risk", sw: "Hatari ya jalada", href: "/portfolio-risk", icon: Wallet },
-      { label: "Portfolio Analytics", sw: "Uchambuzi wa jalada", href: "/portfolio-analytics", icon: BarChart3 },
-      { label: "Portfolio Returns", sw: "Mapato ya jalada", href: "/portfolio-returns", icon: Activity },
-      { label: "Performance & Risk Metrics", sw: "Vipimo vya matokeo na hatari", href: "/financial-metrics", icon: BarChart3 },
-    ],
-  },
-  {
-    label: "Valuation Studio", sw: "Uthamini",
-    items: [
-      { label: "DCF Valuation", sw: "Uthamini wa DCF", href: "/valuation-studio?method=dcf", icon: Calculator },
-      { label: "Dividend Discount Model", sw: "Modeli ya gawio", href: "/valuation-studio?method=ddm", icon: Calculator },
-      { label: "Relative Valuation", sw: "Uthamini wa kulinganisha", href: "/valuation-studio?method=relative", icon: BarChart3 },
-      { label: "Asset-Based Valuation", sw: "Uthamini wa mali", href: "/valuation-studio?method=asset-based", icon: Landmark },
-      { label: "Internal Rate of Return", sw: "Kiwango cha ndani cha mapato", href: "/valuation-studio?method=irr", icon: Activity },
-      { label: "Cost of Capital", sw: "Gharama ya mtaji", href: "/cost-of-capital", icon: Calculator },
-      { label: "Valuation History", sw: "Historia ya uthamini", href: "/valuation-studio?method=history", icon: FileText },
-      { label: "Sensitivity & Scenario", sw: "Hali tofauti", href: "/valuation-studio?method=sensitivity", icon: FlaskConical },
-    ],
-  },
-  {
-    label: "Learning", sw: "Kujifunza",
-    items: [
-      { label: "Learning Centre", sw: "Kituo cha kujifunza", href: "/academic-research", icon: FlaskConical },
-    ],
-  },
-];
-
-const navigation = navigationGroups.flatMap(group => group.items);
-
 /** Pages whose own text is available in Kiswahili. The menu is translated everywhere. */
-const TRANSLATED = ["/investor-tools", "/treasury-calculator"];
+const TRANSLATED = ["/investor-tools", "/treasury-calculator", "/user-test"];
 
 export function TeiAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -93,6 +20,7 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
   const t = useText();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const [user, setUser] = useState<{ id: string; email: string | null; displayName: string | null } | null>(null);
   const [accountError, setAccountError] = useState("");
@@ -162,8 +90,8 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
   };
   const current = navigation.find(isActive);
 
-  // V65.3 owns the home-screen navigation and visual shell.
-  if (pathname === "/") return <>{children}</>;
+  // The sample dashboard brings its own menu. Without samples, home is an ordinary page.
+  if (pathname === "/" && SAMPLE_DATA) return <>{children}</>;
 
   return (
     <div className="tei-app-shell">
@@ -186,34 +114,53 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
         </Link>
 
         <nav id="tei-primary-navigation" className="tei-nav" aria-label="Main navigation">
-          {navigationGroups.map(group => (
-            <div className="tei-nav-group" key={group.label}>
-              <span className="tei-nav-label">{t(group.label, group.sw)}</span>
-              {group.items.map(item => {
-                const Icon = item.icon;
-                const active = isActive(item);
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    aria-label={t(item.label, item.sw)}
-                    title={t(item.label, item.sw)}
-                    className={active ? "tei-nav-item tei-nav-active" : "tei-nav-item"}
-                    aria-current={active ? "page" : undefined}
-                    onClick={() => setMobileOpen(false)}
+          {navigationGroups.map((group, index) => {
+            const single = group.items.length === 1;
+            const open = single || (toggled[group.label] ?? group.items.some(isActive));
+            return (
+              <div className="tei-nav-group" key={group.label}>
+                {single ? null : (
+                  <button
+                    type="button"
+                    className="tei-nav-label"
+                    aria-expanded={open}
+                    aria-controls={`tei-nav-group-${index}`}
+                    onClick={() => setToggled(value => ({ ...value, [group.label]: !open }))}
                   >
-                    <Icon size={17} strokeWidth={1.8} />
-                    <span>{t(item.label, item.sw)}</span>
-                  </Link>
-                );
-              })}
-            </div>
-          ))}
+                    <span>{t(group.label, group.sw)}</span>
+                    <ChevronDown size={16} aria-hidden="true" />
+                  </button>
+                )}
+                <div className="tei-nav-items" id={`tei-nav-group-${index}`} data-open={open}>
+                  {group.items.map(item => {
+                    const Icon = item.icon;
+                    const active = isActive(item);
+                    return (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        aria-label={t(item.label, item.sw)}
+                        title={t(item.label, item.sw)}
+                        className={active ? "tei-nav-item tei-nav-active" : "tei-nav-item"}
+                        aria-current={active ? "page" : undefined}
+                        onClick={() => setMobileOpen(false)}
+                      >
+                        <Icon size={17} strokeWidth={1.8} />
+                        <span>{t(item.label, item.sw)}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
         </nav>
 
         <div className="tei-sidebar-footer">
           <strong>{t("Student research prototype", "Mfumo wa majaribio wa mwanafunzi")}</strong>
-          <span>{t("For learning, not investment advice. Sample figures are labelled on each page.", "Kwa kujifunza, si ushauri wa uwekezaji. Takwimu za mfano zimetajwa kwenye kila ukurasa.")}</span>
+          <span>{SAMPLE_DATA
+            ? t("For learning, not investment advice. Sample figures are labelled on each page.", "Kwa kujifunza, si ushauri wa uwekezaji. Takwimu za mfano zimetajwa kwenye kila ukurasa.")
+            : t("For learning, not investment advice.", "Kwa kujifunza, si ushauri wa uwekezaji.")}</span>
         </div>
       </aside>
 

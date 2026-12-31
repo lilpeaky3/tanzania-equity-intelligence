@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseConfig } from "@/lib/research-session";
+import { isEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -11,7 +12,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ detail: "Enter a valid email address." }, { status: 400 });
   }
   const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+  if (!isEmail(email)) {
     return NextResponse.json({ detail: "Enter a valid email address." }, { status: 400 });
   }
 
