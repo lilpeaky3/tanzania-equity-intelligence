@@ -4364,7 +4364,7 @@
     scene = new T.Scene(); camera = new T.PerspectiveCamera(32, 2, 0.1, 40); camera.position.set(0, 0.55, 8.4); camera.lookAt(0, 0.02, 0); root = new T.Group(); scene.add(root);
     // Showroom light: long overhead strips and soft side boxes over a dark floor, so metal shows crisp streaks
     const room = new T.Scene(), panel = (c, k, x, y, z, w, h, d) => room.add(mesh(new T.BoxGeometry(w, h, d), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k) }), x, y, z)); room.background = new T.Color(0x4A5148);
-    [-4.2, -1.4, 1.4, 4.2].forEach(x => panel(0xFFF4DE, 9, x, 6, 0, 0.5, 0.1, 11)); panel(0xE9DCC0, 1.1, 0, 6.6, 0, 16, 0.1, 16); panel(0xFFF7E8, 3.2, -7, 1.5, 2, 0.1, 5, 5); panel(0xF3D7A0, 2.4, 7, 1, 0, 0.1, 4, 6); panel(0xFFFFFF, 1.7, 0, 1.2, 8, 9, 3.2, 0.1); panel(0x3A3A2C, 1, 0, -6, 0, 16, 0.1, 16);
+    [-4.2, -1.4, 1.4, 4.2].forEach(x => panel(0xFFF4DE, 9, x, 6, 0, 0.5, 0.1, 11)); panel(0xE9DCC0, 1.1, 0, 6.6, 0, 16, 0.1, 16); panel(0xFFF7E8, 3.2, -7, 1.5, 2, 0.1, 5, 5); panel(0xF3D7A0, 2.4, 7, 1, 0, 0.1, 4, 6); panel(0xFFFFFF, 1.7, 0, 1.2, 8, 9, 3.2, 0.1); panel(0x7A6C4C, 1, 0, -6, 0, 16, 0.1, 16);
     const bake = new T.PMREMGenerator(R); scene.environment = bake.fromScene(room, 0.015).texture; bake.dispose();
     R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap;
     key = new T.DirectionalLight(0xFFF0D8, 1.9); const back = new T.DirectionalLight(0x9FD8C0, 0.5); key.position.set(-3.2, 7.5, 5); back.position.set(5, 2, -5); scene.add(key, back);
