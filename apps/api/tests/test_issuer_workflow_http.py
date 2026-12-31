@@ -46,7 +46,8 @@ def test_auth_dependency_verifies_user_and_loads_global_and_issuer_roles(monkeyp
     assert actor.issuer_roles == (("TBL", Role.REVIEWER),)
     assert actor.has_any_role_for_issuer({Role.REVIEWER}, "TBL")
     assert not actor.has_any_role_for_issuer({Role.REVIEWER}, "NMB")
-    assert actor.correlation_id == f"req-{actor_id}"
+    assert actor.correlation_id.startswith("req-")
+    assert actor.correlation_id != f"req-{actor_id}"
 
 
 def test_issuer_report_routes_fail_closed_without_durable_service():

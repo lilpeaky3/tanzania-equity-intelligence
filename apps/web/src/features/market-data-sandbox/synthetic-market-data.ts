@@ -21,6 +21,7 @@ import {
   SANDBOX_TICKERS,
   SANDBOX_TRADING_DAYS,
   tickerFor,
+  canonicalTickerFor,
 } from "./synthetic-market-constants";
 
 export {
@@ -33,6 +34,7 @@ export {
   SANDBOX_TICKERS,
   SANDBOX_TRADING_DAYS,
   tickerFor,
+  canonicalTickerFor,
 } from "./synthetic-market-constants";
 
 export const TRADING_DAYS_PER_YEAR = 252;
@@ -152,7 +154,7 @@ export const SANDBOX_ROWS: readonly SandboxRow[] = [...SERIES.values()]
 
 /** Ascending, full-history series for one instrument. */
 export function seriesFor(ticker: string): readonly SandboxRow[] {
-  return SERIES.get(ticker) ?? [];
+  return SERIES.get(canonicalTickerFor(ticker)) ?? [];
 }
 
 /** Simple period returns of consecutive closes (length = closes.length - 1). */
@@ -255,14 +257,15 @@ const round = (value: number, places: number) => {
  * (-30% to +45%) so the simulation produces a spread of recommendations.
  */
 export function syntheticFundamentals(ticker: string): SyntheticFundamentals | null {
-  const series = SERIES.get(ticker);
-  const index = SANDBOX_TICKERS.indexOf(ticker);
+  const canonicalTicker = canonicalTickerFor(ticker);
+  const series = SERIES.get(canonicalTicker);
+  const index = SANDBOX_TICKERS.indexOf(canonicalTicker);
   if (!series || index < 0) return null;
   const random = mulberry32(5000 + index * 104729);
   const gap = -0.3 + 0.75 * random();
   const latest = series[series.length - 1].close;
   return {
-    ticker,
+    ticker: canonicalTicker,
     fairValue: round(latest * (1 + gap), 2),
     roePct: round(3 + 22 * random(), 1),
     debtToEquity: round(0.1 + 2.5 * random(), 2),

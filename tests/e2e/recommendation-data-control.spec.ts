@@ -46,18 +46,18 @@ test("a real issuer's DCF cannot be scored with another instrument's price", asy
   await page.route("**/api/calculations/recommendation", route => { posted += 1; return route.abort(); });
   await stageHandoff(page, {
     ...crdbValuation,
-    // Market Intelligence defaults to the synthetic instrument SYNTH01.
+    // Market Intelligence defaults to the synthetic instrument NMB-SIM.
     currentSharePrice: "296",
     priceCurrencyCode: "TZS",
-    priceInstrumentCode: "SYNTH01",
+    priceInstrumentCode: "NMB-SIM",
     priceObservedAt: "2026-12-18T23:59:59.000Z",
-    priceSourceReference: "TEI rights-filtered close; SYNTH01; 2026-12-18; TEI_SYNTHETIC_DEMO",
+    priceSourceReference: "TEI rights-filtered close; NMB-SIM; 2026-12-18; TEI_SYNTHETIC_DEMO",
   });
   await page.goto("/recommendations");
 
   const readiness = page.locator(".recommendation-readiness");
   await expect(readiness).toContainText("Data control");
-  await expect(readiness).toContainText("measured for SYNTH01, not CRDB");
+  await expect(readiness).toContainText("measured for NMB-SIM, not CRDB");
   await expect(page.locator(".recommendation-lineage")).toContainText("Different company");
 
   await page.getByRole("button", { name: "Calculate recommendation" }).click();
@@ -65,7 +65,7 @@ test("a real issuer's DCF cannot be scored with another instrument's price", asy
   await expect(feedback).toBeVisible();
   await expect(feedback).toBeFocused();
   await expect(feedback).toContainText("things need attention");
-  await expect(feedback).toContainText("SYNTH01");
+  await expect(feedback).toContainText("NMB-SIM");
   await expect(feedback).toContainText("Synthetic simulation data");
   expect(posted).toBe(0);
 });
@@ -142,22 +142,22 @@ test("sandbox simulation flows into the Recommendation center as a labelled, con
   });
 
   await page.goto("/market-data-sandbox");
-  await page.getByLabel("Chart instrument").selectOption("SYNTH05");
+  await page.getByLabel("Chart instrument").selectOption("DSE-SIM");
   await page.getByRole("button", { name: "Open in Recommendation center" }).click();
   await expect(page).toHaveURL(/\/recommendations/);
 
   // The simulation instrument is offered although no filed report exists for it.
-  await expect(page.getByLabel("Authorized issuer report")).toHaveValue("synthetic:SYNTH05");
+  await expect(page.getByLabel("Authorized issuer report")).toHaveValue("synthetic:DSE-SIM");
   await expect(page.locator(".recommendation-simulation-banner").first()).toContainText("SIMULATION");
   const lineage = page.locator(".recommendation-lineage");
-  await expect(lineage).toContainText("SYNTH05");
+  await expect(lineage).toContainText("DSE-SIM");
   await expect(lineage).not.toContainText("Different company");
   await expect(lineage).not.toContainText("Not recorded");
   await expect(page.locator(".recommendation-readiness")).toContainText("Ready to calculate");
 
   await page.getByRole("button", { name: "Calculate recommendation" }).click();
   await expect.poll(() => request).not.toBeNull();
-  expect(request!.issuer_code).toBe("SYNTH05");
+  expect(request!.issuer_code).toBe("DSE-SIM");
   expect(request!.valuation_source_reference).toContain("TEI_SYNTHETIC_DEMO");
   expect(request!.liquidity_source_reference).toContain("TEI_SYNTHETIC_DEMO");
   expect(request!.valuation_currency_code).toBe("TZS");
@@ -253,13 +253,13 @@ test("the Sandbox's ?demo=synthetic link opens a consistent, labelled simulation
     }),
   }));
   await page.route("**/api/calculations/recommendation", route => route.fulfill({
-    status: 200, contentType: "application/json", body: JSON.stringify(okResult("SYNTH09")),
+    status: 200, contentType: "application/json", body: JSON.stringify(okResult("KA-SIM")),
   }));
 
-  await page.goto("/recommendations?demo=synthetic&instrument=SYNTH09");
-  await expect(page.getByLabel("Authorized issuer report")).toHaveValue("synthetic:SYNTH09");
+  await page.goto("/recommendations?demo=synthetic&instrument=KA-SIM");
+  await expect(page.getByLabel("Authorized issuer report")).toHaveValue("synthetic:KA-SIM");
   await expect(page.getByText(/SYNTHETIC DEMONSTRATION MODE/)).toBeVisible();
-  await expect(page.locator(".recommendation-lineage")).toContainText("SYNTH09");
+  await expect(page.locator(".recommendation-lineage")).toContainText("KA-SIM");
   await expect(page.locator(".recommendation-lineage")).not.toContainText("Different company");
   await page.getByRole("button", { name: "Calculate recommendation" }).click();
   await expect(page.locator(".recommendation-action-buy")).toBeVisible();

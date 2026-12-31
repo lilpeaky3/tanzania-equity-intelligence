@@ -14,6 +14,10 @@ class ReadyEvidenceStore:
 
 
 def configure_ready(monkeypatch):
+    monkeypatch.setenv("SUPABASE_URL", "https://project.supabase.co")
+    monkeypatch.setenv("SUPABASE_ANON_KEY", "anon-test")
+    monkeypatch.setenv("SUPABASE_SERVICE_ROLE_KEY", "service-test")
+    monkeypatch.setenv("TEI_API_SHARED_SECRET", "calculation-test")
     store = ReadyWorkflowStore()
     evidence = ReadyEvidenceStore()
     monkeypatch.setattr(api_main, "workflow_store", store)
@@ -31,6 +35,8 @@ def test_readiness_returns_200_only_when_all_issuer_dependencies_are_ready(monke
         "status": "ready",
         "checks": {
             "workflow_service_configured": True,
+            "identity_configured": True,
+            "calculation_service_configured": True,
             "postgres": True,
             "private_evidence_storage": True,
             "malware_scanner": True,

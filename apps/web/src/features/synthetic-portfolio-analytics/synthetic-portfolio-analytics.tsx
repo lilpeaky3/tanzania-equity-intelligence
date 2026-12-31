@@ -126,7 +126,7 @@ export function SyntheticPortfolioAnalytics() {
             <button className={!sampleMode && hasSavedSyntheticPortfolio ? "spa-secondary" : "spa-selected"} onClick={() => setSampleMode(true)}>Sample portfolio</button>
             <button className={!sampleMode && hasSavedSyntheticPortfolio ? "spa-selected" : "spa-secondary"} disabled={!hasSavedSyntheticPortfolio} onClick={() => setSampleMode(false)}>Use saved portfolio</button>
           </div>
-          <small>{!loaded ? "Loading browser portfolio…" : sampleMode ? "Showing a six-instrument equal-weight test portfolio." : `Using ${selectedPortfolio} holdings saved in this browser; only SYNTH instruments are included.`}</small>
+          <small>{!loaded ? "Loading browser portfolio…" : sampleMode ? "Showing a six-instrument equal-weight test portfolio." : `Using ${selectedPortfolio} holdings saved in this browser; only registered synthetic instruments are included.`}</small>
         </section>
 
         <section className="spa-kpis" aria-label="Portfolio overview">

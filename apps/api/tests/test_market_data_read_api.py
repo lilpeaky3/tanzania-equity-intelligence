@@ -8,6 +8,9 @@ from app.application.issuer_reports.context import ActorContext, Role
 
 
 class ReadStore:
+    def list_quotes(self, codes):
+        self.quote_codes = codes
+        return [{"instrument_code": code} for code in codes]
     def list_sources(self):
         return [{"source_code":"DSE_OFFICIAL","rights_status":"unassessed"}]
     def list_coverage(self):
@@ -67,6 +70,19 @@ def test_analytics_endpoint_rejects_inverted_date_range():
         params={"index_code":"TSE","start_date":"2026-12-31","end_date":"2026-01-01"},
     )
     assert response.status_code==422
+
+
+def test_market_quotes_fetches_once_and_reports_matching_count():
+    store = ReadStore()
+    client = make_client(actor(Role.READER), store)
+    response = client.get(
+        "/api/v1/market-data/quotes",
+        params={"instrument_codes": "TBL,NMB"},
+    )
+    assert response.status_code == 200
+    assert response.json()["count"] == 2
+    assert [quote["instrument_code"] for quote in response.json()["quotes"]] == ["TBL", "NMB"]
+    assert store.quote_codes == ("TBL", "NMB")
 
 
 def test_market_sources_endpoint_returns_rights_metadata_only():

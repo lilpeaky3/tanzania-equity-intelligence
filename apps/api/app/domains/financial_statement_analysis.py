@@ -137,6 +137,8 @@ def analyze_financial_statements(
             continue
         base_item = _COMMON_SIZE_BASES[statement_type]
         base_value = items.get(base_item)
+        if base_value is None and statement_type == CASH_FLOW_STATEMENT:
+            base_value = period.statements.get(INCOME_STATEMENT, {}).get(base_item)
         for line_item, value in items.items():
             proportion = None
             if value is not None and base_value is not None and base_value != 0:

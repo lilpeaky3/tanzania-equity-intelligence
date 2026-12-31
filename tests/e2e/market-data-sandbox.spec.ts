@@ -9,14 +9,14 @@ test("DSE sandbox presents clearly labelled synthetic market observations", asyn
   await expect(page.getByRole("heading", { name: "DSE Data Sandbox" })).toBeVisible();
   await expect(page.getByText("Simulated market prices · Not official DSE quotes")).toBeVisible();
   await expect(page.getByText("10,000", { exact: true })).toBeVisible();
-  await expect(page.getByRole("img", { name: "Synthetic closing price chart for SYNTH01" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Synthetic closing price chart for NMB-SIM" })).toBeVisible();
   await expect(page.getByRole("table")).toBeVisible();
   await expect(page.getByRole("link", { name: "DSE Data Sandbox" })).toHaveAttribute("aria-current", "page");
 });
 
 test("DSE sandbox filters, paginates and exports only the visible filter selection", async ({ page }) => {
   await page.goto("/market-data-sandbox");
-  await page.getByLabel("Test instrument").selectOption("SYNTH02");
+  await page.getByLabel("Test instrument").selectOption("CRDB-SIM");
   await expect(page.getByText("250 rows match the current filters.")).toBeVisible();
   await expect(page.locator("tbody tr")).toHaveCount(50);
   await page.getByRole("button", { name: "Next" }).click();
@@ -32,11 +32,11 @@ test("DSE sandbox filters, paginates and exports only the visible filter selecti
 
 test("sandbox applies a selected synthetic close to the local portfolio without creating a trade", async ({ page }) => {
   await page.goto("/market-data-sandbox");
-  await page.getByLabel("Chart instrument").selectOption("SYNTH02");
+  await page.getByLabel("Chart instrument").selectOption("CRDB-SIM");
   await page.getByRole("button", { name: "Apply sample price to portfolio" }).click();
   await expect(page).toHaveURL(/portfolio-studio/);
-  await expect(page.getByRole("status")).toContainText("Applied SYNTH02 synthetic sample close");
-  await expect(page.getByLabel("Asset ID").nth(1)).toHaveValue("SYNTH02");
+  await expect(page.getByRole("status")).toContainText("Applied CRDB-SIM synthetic sample close");
+  await expect(page.getByLabel("Asset ID").nth(1)).toHaveValue("CRDB-SIM");
   // The latest observation is a real trading day, never a weekend.
   await expect(page.getByLabel("Price date")).toHaveValue(SANDBOX_LAST_DATE);
   await expect(page.getByText("No transactions yet. Record a purchase, sale or dividend to create holdings.")).toBeVisible();
@@ -52,7 +52,7 @@ test("applied price is the instrument's latest close even while the table is fil
 test("chart is independent of the table filter and offers day and month views", async ({ page }) => {
   await page.goto("/market-data-sandbox");
   await page.getByLabel("Test instrument").selectOption("ALL");
-  await expect(page.getByRole("img", { name: "Synthetic closing price chart for SYNTH01" })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Synthetic closing price chart for NMB-SIM" })).toBeVisible();
   await expect(page.getByText(/250 daily observations/)).toBeVisible();
   await page.getByRole("button", { name: "Monthly" }).click();
   await expect(page.getByText(/12 monthly observations/)).toBeVisible();

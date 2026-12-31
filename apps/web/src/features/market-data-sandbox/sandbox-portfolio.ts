@@ -11,13 +11,13 @@
 
 import type { BuyHoldSellRecommendationRequest } from "@/lib/calculation-api";
 import type { PortfolioPrice, PortfolioTransaction } from "@/features/portfolio-studio/portfolio-studio-model";
-import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_SOURCE_CODE, SANDBOX_TICKERS } from "./synthetic-market-constants";
+import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_SOURCE_CODE, SANDBOX_TICKERS, isSandboxTicker, canonicalTickerFor } from "./synthetic-market-constants";
 import { dailyReturns, seriesFor, syntheticFundamentals, type SandboxRow } from "./synthetic-market-data";
 
 export const SANDBOX_SAMPLE_NOTE = "Sandbox sample portfolio";
 
 export function isSandboxAsset(assetId: string): boolean {
-  return SANDBOX_TICKERS.includes(assetId);
+  return isSandboxTicker(assetId);
 }
 
 export interface SandboxQuote { date: string; close: number }
@@ -36,23 +36,24 @@ export function sandboxLatestQuote(ticker: string): SandboxQuote | null {
 }
 
 export function sandboxPrice(portfolio: string, ticker: string, quote: SandboxQuote): PortfolioPrice {
-  return { portfolio, assetId: ticker, price: quote.close, asOf: quote.date, sourceCode: SANDBOX_SOURCE_CODE };
+  return { portfolio, assetId: canonicalTickerFor(ticker), price: quote.close, asOf: quote.date, sourceCode: SANDBOX_SOURCE_CODE };
 }
 
 export type SandboxBuyResult = { transaction: PortfolioTransaction; quote: SandboxQuote } | { error: string };
 
 /** A BUY priced at the sandbox close on (or before) `date`. */
 export function sandboxBuy(input: { portfolio: string; ticker: string; date: string; quantity: number; id: string; note?: string }): SandboxBuyResult {
-  if (!isSandboxAsset(input.ticker)) return { error: `${input.ticker} is not a sandbox instrument (SYNTH01–SYNTH${String(SANDBOX_TICKERS.length).padStart(2, "0")}).` };
+  if (!isSandboxAsset(input.ticker)) return { error: `${input.ticker} is not a sandbox instrument; use a registered -SIM identity.` };
+  const ticker = canonicalTickerFor(input.ticker);
   if (!input.portfolio.trim()) return { error: "Enter a portfolio name." };
   if (!Number.isInteger(input.quantity) || input.quantity <= 0) return { error: "Enter a whole number of shares greater than zero." };
   if (input.date < SANDBOX_FIRST_DATE || input.date > SANDBOX_LAST_DATE) return { error: `Choose a date between ${SANDBOX_FIRST_DATE} and ${SANDBOX_LAST_DATE}.` };
-  const quote = sandboxQuote(input.ticker, input.date);
+  const quote = sandboxQuote(ticker, input.date);
   if (!quote) return { error: "No sandbox price exists for that date." };
   return {
     quote,
     transaction: {
-      id: input.id, portfolio: input.portfolio.trim(), date: input.date, kind: "BUY", assetId: input.ticker,
+      id: input.id, portfolio: input.portfolio.trim(), date: input.date, kind: "BUY", assetId: ticker,
       quantity: input.quantity, price: quote.close, fees: 0,
       note: input.note ?? `Sandbox close ${quote.date}; synthetic test data`, sourceCode: SANDBOX_SOURCE_CODE,
     },
@@ -60,8 +61,8 @@ export function sandboxBuy(input: { portfolio: string; ticker: string; date: str
 }
 
 const SAMPLE_BASKET: ReadonlyArray<{ ticker: string; share: number }> = [
-  { ticker: "SYNTH01", share: 0.25 }, { ticker: "SYNTH05", share: 0.2 }, { ticker: "SYNTH12", share: 0.2 },
-  { ticker: "SYNTH20", share: 0.15 }, { ticker: "SYNTH28", share: 0.1 }, { ticker: "SYNTH33", share: 0.1 },
+  { ticker: "NMB-SIM", share: 0.25 }, { ticker: "DSE-SIM", share: 0.2 }, { ticker: "NICO-SIM", share: 0.2 },
+  { ticker: "USL-SIM", share: 0.15 }, { ticker: "TPCC-SIM", share: 0.1 }, { ticker: "TEI-SIM-33", share: 0.1 },
 ];
 const SAMPLE_BUDGET_TZS = 10_000_000;
 
@@ -134,6 +135,7 @@ function shiftDays(date: string, days: number): string {
 
 /** Full five-pillar request for the stateless /calculations/recommendation engine. */
 export function sandboxSignalRequest(ticker: string, asOfDate: string = SANDBOX_LAST_DATE): BuyHoldSellRecommendationRequest | null {
+  ticker = canonicalTickerFor(ticker);
   const fundamentals = sandboxFundamentals(ticker);
   const latest = sandboxQuote(ticker, asOfDate);
   if (!fundamentals || !latest) return null;
@@ -189,5 +191,5 @@ export interface WeightedSandboxAsset { ticker: string; weight: number }
 export function sandboxRiskBasket(holdings: ReadonlyArray<{ assetId: string; weightPercent: number | null }>): WeightedSandboxAsset[] {
   return holdings
     .filter((h) => isSandboxAsset(h.assetId) && h.weightPercent !== null && h.weightPercent > 0)
-    .map((h) => ({ ticker: h.assetId, weight: h.weightPercent as number }));
+    .map((h) => ({ ticker: canonicalTickerFor(h.assetId), weight: h.weightPercent as number }));
 }

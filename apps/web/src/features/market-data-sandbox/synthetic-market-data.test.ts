@@ -10,6 +10,7 @@ import {
   SANDBOX_ROWS,
   SANDBOX_TICKERS,
   SANDBOX_TRADING_DAYS,
+  canonicalTickerFor,
   dailyReturns,
   equalWeights,
   generateSandboxSeries,
@@ -17,6 +18,7 @@ import {
   returnsCsv,
   seriesFor,
   summarise,
+  syntheticFundamentals,
 } from "./synthetic-market-data";
 
 const closes = (ticker: string) => seriesFor(ticker).map((row) => row.close);
@@ -54,6 +56,13 @@ describe("sandbox calendar", () => {
 });
 
 describe("sandbox observations", () => {
+  it("uses issuer-first simulation IDs and resolves legacy saved IDs", () => {
+    expect(SANDBOX_TICKERS.slice(0, 4)).toEqual(["NMB-SIM", "CRDB-SIM", "TBL-SIM", "VODA-SIM"]);
+    expect(canonicalTickerFor("SYNTH01")).toBe("NMB-SIM");
+    expect(seriesFor("SYNTH01")).toEqual(seriesFor("NMB-SIM"));
+    expect(seriesFor("SYNTH02")).toEqual(seriesFor("CRDB-SIM"));
+    expect(syntheticFundamentals("SYNTH01")).toEqual(syntheticFundamentals("NMB-SIM"));
+  });
   it("has 40 instruments x 250 days = 10,000 unique observations", () => {
     expect(SANDBOX_TICKERS).toHaveLength(SANDBOX_INSTRUMENT_COUNT);
     expect(SANDBOX_ROWS).toHaveLength(10_000);
@@ -118,7 +127,7 @@ describe("sandbox behaves like a market for risk analysis", () => {
   });
 
   it("summarises drawdown as a non-positive fraction", () => {
-    const summary = summarise(closes("SYNTH01"))!;
+    const summary = summarise(closes("NMB-SIM"))!;
     expect(summary.maxDrawdown).toBeLessThanOrEqual(0);
     expect(summary.maxDrawdown).toBeGreaterThan(-1);
     expect(summary.observations).toBe(SANDBOX_TRADING_DAYS);
@@ -128,12 +137,12 @@ describe("sandbox behaves like a market for risk analysis", () => {
 
 describe("exports", () => {
   it("marketCsv uses the API importer's exact header and one line per row", () => {
-    const csv = marketCsv(seriesFor("SYNTH01").slice(0, 3));
+    const csv = marketCsv(seriesFor("NMB-SIM").slice(0, 3));
     const lines = csv.split("\n");
     expect(lines[0]).toBe(MARKET_CSV_HEADER);
     expect(lines).toHaveLength(4);
     expect(lines[1].split(",")).toHaveLength(MARKET_CSV_HEADER.split(",").length);
-    expect(lines[1]).toContain("TEI-SYNTHETIC-DEMO:SYNTH01:2026-01-05");
+    expect(lines[1]).toContain("TEI-SYNTHETIC-DEMO:NMB-SIM:2026-01-05");
   });
 
   it("equal weights sum to exactly 1", () => {
@@ -144,7 +153,7 @@ describe("exports", () => {
   });
 
   it("returnsCsv matches the Portfolio risk import format with aligned decimals", () => {
-    const csv = returnsCsv(["SYNTH01", "SYNTH02", "SYNTH03"]);
+    const csv = returnsCsv(["NMB-SIM", "CRDB-SIM", "TBL-SIM"]);
     const lines = csv.split("\n");
     expect(lines).toHaveLength(4);
     const header = lines[0].split(",");

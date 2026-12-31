@@ -1,3 +1,5 @@
+from datetime import datetime, timedelta, timezone
+
 from fastapi.testclient import TestClient
 
 from app.main import app
@@ -10,9 +12,13 @@ def payload():
         "issuer_code": "TBL",
         "company_name": "TBL",
         "as_of": "2026-12-15T12:00:00Z",
-        "valuation_upside_pct": "20",
+        "valuation_fair_value_per_share": "120",
+        "valuation_current_share_price": "100",
+        "valuation_currency_code": "TZS",
         "valuation_observed_at": "2026-12-14T12:00:00Z",
         "valuation_source_reference": "DCF calculation 17",
+        "valuation_price_observed_at": "2026-12-15T10:00:00Z",
+        "valuation_price_source_reference": "DSE observed close",
         "return_on_equity_pct": "12",
         "debt_to_equity": "0.8",
         "financial_quality_observed_at": "2026-12-14T12:00:00Z",
@@ -36,22 +42,16 @@ def test_recommendation_endpoint_returns_score_methodology_and_metric_lineage():
     assert response.status_code == 200
     result = response.json()
     assert result["calculation"] == "buy_hold_sell_recommendation"
-    assert result["methodology_version"] == "1.0.0"
+    assert result["methodology_version"] == "1.1.0"
     assert result["result"]["action"] == "BUY"
     assert result["result"]["score"] == "77.00"
     assert result["result"]["confidence_pct"] == "100.00"
     assert result["result"]["categories"][0]["metrics"][0]["source_reference"] == "DCF calculation 17"
-    assert result["result"]["categories"][0]["metrics"][0]["observed_at"] == "2026-12-14T12:00:00+00:00"
+    assert result["result"]["categories"][0]["metrics"][0]["observed_at"] == "2026-12-15T10:00:00+00:00"
 
 
 def test_recommendation_endpoint_accepts_dcf_output_and_sourced_current_price():
     request = payload()
-    request.pop("valuation_upside_pct")
-    request["valuation_fair_value_per_share"] = "120"
-    request["valuation_current_share_price"] = "100"
-    request["valuation_currency_code"] = "TZS"
-    request["valuation_price_observed_at"] = "2026-12-15T10:00:00Z"
-    request["valuation_price_source_reference"] = "DSE observed close"
 
     response = client.post("/api/v1/calculations/recommendation", json=request)
 
@@ -99,3 +99,13 @@ def test_recommendation_endpoint_requires_service_authentication():
     )
 
     assert response.status_code == 401
+
+
+def test_recommendation_endpoint_rejects_as_of_more_than_five_minutes_in_future():
+    future_as_of = datetime.now(timezone.utc) + timedelta(minutes=6)
+    response = client.post(
+        "/api/v1/calculations/recommendation",
+        json=payload() | {"as_of": future_as_of.isoformat()},
+    )
+    assert response.status_code == 422
+    assert response.json()["detail"] == "as_of cannot be in the future."

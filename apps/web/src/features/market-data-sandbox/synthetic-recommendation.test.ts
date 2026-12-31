@@ -58,15 +58,15 @@ describe("synthetic fundamentals", () => {
 
 describe("sessions and bars sent to the shared calculations", () => {
   it("build sessions in the liquidity API's format, one fewer than the observations", () => {
-    const sessions = syntheticSessions("SYNTH01");
+    const sessions = syntheticSessions("NMB-SIM");
     expect(sessions).toHaveLength(SANDBOX_TRADING_DAYS - 1);
-    expect(sessions[0].session_date).toBe(seriesFor("SYNTH01")[1].tradeDate);
+    expect(sessions[0].session_date).toBe(seriesFor("NMB-SIM")[1].tradeDate);
     expect(sessions.every(s => Number.isFinite(Number(s.simple_return)) && Number(s.traded_volume) > 0)).toBe(true);
     expect(sessions.every(s => /^-?\d+\.\d{8}$/.test(s.simple_return))).toBe(true);
   });
 
   it("tag bars with the synthetic source so provenance is detectable downstream", () => {
-    const bars = syntheticBars("SYNTH02");
+    const bars = syntheticBars("CRDB-SIM");
     expect(bars).toHaveLength(SANDBOX_TRADING_DAYS);
     expect(bars.every(b => b.source_code === "TEI_SYNTHETIC_DEMO" && b.currency_code === "TZS")).toBe(true);
   });
@@ -95,7 +95,7 @@ describe("the simulation package passes the Recommendation Center's own data con
   });
 
   it("cannot be combined with a real issuer's valuation", () => {
-    const sim = composeSyntheticHandoff("SYNTH01", liquidity)!;
+    const sim = composeSyntheticHandoff("NMB-SIM", liquidity)!;
     const realValuation = {
       fairValue: "1200",
       valuationCurrencyCode: "TZS",
@@ -134,7 +134,7 @@ describe("contract fixture for the API", () => {
   // TEI_UPDATE_FIXTURES=1 npx vitest run synthetic-recommendation
   const fixturePath = resolve(__dirname, "../../../../api/tests/fixtures/synthetic_demo_recommendation_requests.json");
   const requests = () =>
-    ["SYNTH01", "SYNTH07", "SYNTH23"].map(ticker => {
+    ["NMB-SIM", "EABL-SIM", "YETU-SIM"].map(ticker => {
       const handoff = composeSyntheticHandoff(ticker, liquidity)!;
       const draft = { ...draftFromHandoff(emptyDraft, handoff), asOf: "2026-12-20T10:00" };
       return toRequest(syntheticSubjectReport(ticker, SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE), draft);

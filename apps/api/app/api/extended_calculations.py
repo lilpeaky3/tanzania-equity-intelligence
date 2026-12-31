@@ -21,6 +21,11 @@ from app.domains.fixed_income.credit_spread_risk import (
     calculate_credit_spread_risk,
 )
 from app.domains.fixed_income.day_count import DayCountConvention
+from app.domains.fixed_income.treasury_securities import (
+    PriceType,
+    analyze_treasury_bill,
+    analyze_treasury_bond,
+)
 from app.domains.market_data.fx_translation import FXQuote, translate_currency
 from app.domains.quantitative_finance.academic_statistics import (
     calculate_descriptive_statistics,
@@ -235,6 +240,24 @@ class BenchmarkPerformanceRequest(StrictRequest):
 class BondCashFlowRequest(StrictRequest):
     payment_date: date
     amount: Decimal
+
+
+class TreasuryBondRequest(StrictRequest):
+    settlement_date: date
+    maturity_date: date
+    annual_coupon_rate: Decimal
+    face_value: Decimal
+    price_per_100: Decimal
+    price_type: PriceType = PriceType.DIRTY
+    coupon_day: int | None = Field(default=None, ge=1, le=31)
+    payments_per_year: int = Field(default=2, ge=1, le=4)
+
+
+class TreasuryBillRequest(StrictRequest):
+    face_value: Decimal
+    price_per_100: Decimal
+    days_to_maturity: int = Field(ge=1, le=366)
+    withholding_tax_rate: Decimal = Decimal("0.10")
 
 
 class CreditSpreadScenarioRequest(StrictRequest):
@@ -482,3 +505,18 @@ def credit_spread_risk(payload: CreditSpreadRiskRequest):
             ),
         )
     return _calculate("credit_spread_risk", operation)
+
+
+
+@router.post("/fixed-income/treasury-bond")
+def treasury_bond(payload: TreasuryBondRequest):
+    return _calculate(
+        "treasury_bond", lambda: analyze_treasury_bond(**payload.model_dump())
+    )
+
+
+@router.post("/fixed-income/treasury-bill")
+def treasury_bill(payload: TreasuryBillRequest):
+    return _calculate(
+        "treasury_bill", lambda: analyze_treasury_bill(**payload.model_dump())
+    )

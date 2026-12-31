@@ -34,6 +34,8 @@ const navigationGroups = [
       { label: "DSE Data Sandbox", href: "/market-data-sandbox", icon: FlaskConical },
       { label: "Stock Screener", href: "/equity-screener", icon: Search },
       { label: "Bond calculation", href: "/fixed-income", icon: Landmark },
+      { label: "Treasury calculator", href: "/treasury-calculator", icon: Landmark },
+      { label: "Equity liquidity", href: "/equity-liquidity", icon: Activity },
     ],
   },
   {
@@ -42,6 +44,8 @@ const navigationGroups = [
       { label: "Issuer Reports", href: "/issuer-reports", icon: Building2 },
       { label: "Company Analysis", href: "/company-research", icon: Building2 },
       { label: "Investment Recommendations", href: "/recommendations", icon: ChartNoAxesCombined },
+      { label: "Research Report Generator", href: "/research-report", icon: FileText },
+      { label: "Thesis Ledger", href: "/thesis-ledger", icon: FileText },
     ],
   },
   {
@@ -49,6 +53,9 @@ const navigationGroups = [
     items: [
       { label: "Portfolio Management", href: "/portfolio-studio", icon: Wallet },
       { label: "Portfolio Risk", href: "/portfolio-risk", icon: Wallet },
+      { label: "Portfolio Analytics", href: "/portfolio-analytics", icon: BarChart3 },
+      { label: "Portfolio Returns", href: "/portfolio-returns", icon: Activity },
+      { label: "Performance & Risk Metrics", href: "/financial-metrics", icon: BarChart3 },
     ],
   },
   {
@@ -59,6 +66,7 @@ const navigationGroups = [
       { label: "Relative Valuation", href: "/valuation-studio?method=relative", icon: BarChart3 },
       { label: "Asset-Based Valuation", href: "/valuation-studio?method=asset-based", icon: Landmark },
       { label: "Internal Rate of Return", href: "/valuation-studio?method=irr", icon: Activity },
+      { label: "Cost of Capital", href: "/cost-of-capital", icon: Calculator },
       { label: "Valuation History", href: "/valuation-studio?method=history", icon: FileText },
       { label: "Sensitivity & Scenario", href: "/valuation-studio?method=sensitivity", icon: FlaskConical },
     ],
@@ -147,6 +155,9 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
       : !searchParams.has("method");
   };
   const current = navigation.find(isActive);
+
+  // V65.3 owns the home-screen navigation and visual shell.
+  if (pathname === "/") return <>{children}</>;
 
   return (
     <div className="tei-app-shell">

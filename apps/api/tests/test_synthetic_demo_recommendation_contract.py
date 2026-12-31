@@ -29,7 +29,7 @@ SOURCE_FIELDS = (
 
 
 def test_fixture_covers_three_distinct_instruments():
-    assert [item["issuer_code"] for item in REQUESTS] == ["SYNTH01", "SYNTH07", "SYNTH23"]
+    assert [item["issuer_code"] for item in REQUESTS] == ["NMB-SIM", "EABL-SIM", "YETU-SIM"]
 
 
 @pytest.mark.parametrize("request_body", REQUESTS, ids=lambda item: item["issuer_code"])
@@ -59,5 +59,5 @@ def test_simulation_requests_use_one_currency_and_a_single_subject():
         code = request_body["issuer_code"]
         for field in SOURCE_FIELDS:
             # Any instrument named in a source must be the request's own instrument.
-            named = set(re.findall(r"SYNTH\d{2}", request_body[field]))
+            named = set(re.findall(r"(?:SYNTH\d{2}|[A-Z0-9]+-SIM(?:-\d{2})?)", request_body[field]))
             assert named <= {code}, (field, named)

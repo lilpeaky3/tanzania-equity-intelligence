@@ -95,7 +95,7 @@ export function RecommendationCenter() {
       const query = new URLSearchParams(window.location.search);
       const requestedInstrument = query.get("instrument") ?? "";
       const demoInstrument = query.get("demo") === "synthetic"
-        ? (isSyntheticInstrumentCode(requestedInstrument) ? requestedInstrument : "SYNTH01")
+        ? (isSyntheticInstrumentCode(requestedInstrument) ? requestedInstrument : "NMB-SIM")
         : "";
       if (demoInstrument) setSyntheticDemo(true);
       try {

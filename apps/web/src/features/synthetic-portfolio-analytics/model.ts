@@ -5,6 +5,7 @@ import {
   dailyReturns,
   seriesFor,
 } from "../market-data-sandbox/synthetic-market-data";
+import { canonicalTickerFor, isSandboxTicker } from "../market-data-sandbox/synthetic-market-constants";
 
 export interface AnalyticsHolding {
   ticker: string;
@@ -59,10 +60,11 @@ export function holdingsFromTransactions(
   const positions = new Map<string, number>();
   for (const transaction of transactions) {
     if (transaction.portfolio !== portfolioName) continue;
-    if (typeof transaction.assetId !== "string" || !SANDBOX_TICKERS.includes(transaction.assetId)) continue;
+    if (typeof transaction.assetId !== "string" || !isSandboxTicker(transaction.assetId)) continue;
     if (typeof transaction.quantity !== "number" || !Number.isFinite(transaction.quantity)) continue;
     const signed = transaction.kind === "BUY" ? transaction.quantity : transaction.kind === "SELL" ? -transaction.quantity : 0;
-    positions.set(transaction.assetId, (positions.get(transaction.assetId) ?? 0) + signed);
+    const ticker = canonicalTickerFor(transaction.assetId);
+    positions.set(ticker, (positions.get(ticker) ?? 0) + signed);
   }
   return [...positions.entries()]
     .filter(([, shares]) => shares > 0)
@@ -122,8 +124,14 @@ export function buildPortfolioAnalytics(
   if (!Number.isFinite(riskFreeRateAnnual) || riskFreeRateAnnual < -1 || riskFreeRateAnnual > 1) {
     throw new Error("The annual risk-free rate must be between -100% and 100%.");
   }
-  const holdingsInput = requestedHoldings
-    .filter((holding) => SANDBOX_TICKERS.includes(holding.ticker) && Number.isFinite(holding.shares) && holding.shares > 0)
+  const normalized = new Map<string, number>();
+  for (const holding of requestedHoldings) {
+    if (!isSandboxTicker(holding.ticker) || !Number.isFinite(holding.shares) || holding.shares <= 0) continue;
+    const ticker = canonicalTickerFor(holding.ticker);
+    normalized.set(ticker, (normalized.get(ticker) ?? 0) + holding.shares);
+  }
+  const holdingsInput = [...normalized.entries()]
+    .map(([ticker, shares]) => ({ ticker, shares }))
     .slice(0, 12);
   if (holdingsInput.length < 2) return null;
 

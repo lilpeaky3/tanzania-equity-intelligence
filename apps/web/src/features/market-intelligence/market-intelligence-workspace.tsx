@@ -22,7 +22,7 @@ import {
   saveRecommendationHandoff,
 } from "@/features/recommendations/recommendation-handoff";
 import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
-import { seriesFor } from "@/features/market-data-sandbox/synthetic-market-data";
+import { seriesFor, SANDBOX_TRADING_DAYS } from "@/features/market-data-sandbox/synthetic-market-data";
 
 const syntheticStart = SANDBOX_FIRST_DATE;
 const syntheticEnd = SANDBOX_LAST_DATE;
@@ -45,7 +45,7 @@ export function MarketIntelligenceWorkspace() {
   const [seriesType, setSeriesType] = useState<MarketSeriesType>("equity_daily_bar");
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [fileInputKey, setFileInputKey] = useState(0);
-  const [instrument, setInstrument] = useState("SYNTH01");
+  const [instrument, setInstrument] = useState(SANDBOX_TICKERS[0]);
   const [start, setStart] = useState(syntheticStart);
   const [end, setEnd] = useState(syntheticEnd);
   const [error, setError] = useState("");
@@ -165,11 +165,14 @@ export function MarketIntelligenceWorkspace() {
         {error ? <p className="market-error" role="alert">{error}</p> : null}
         {notice ? <p className="market-notice" role="status">{notice}</p> : null}
         {authLoading ? <p className="market-empty" role="status">Checking your TEI sign-in session…</p> : !user ? (
-          <section className="market-card market-signin">
-            <div className="market-kicker">SECURE ACCESS</div><h2>Sign in to view market data</h2>
-            <p>Use your TEI account. Access requires an assigned market-data reader, analyst, validator, reviewer or data-admin role.</p>
-            <Link className="market-signin-link" href="/login">Continue to TEI sign in</Link>
-          </section>
+          <>
+            <SyntheticMarketWorkspacePreview />
+            <section className="market-card market-signin">
+              <div className="market-kicker">VERIFIED DATA ACCESS</div><h2>Need official-source workflows?</h2>
+              <p>Sign in with an assigned market-data role to inspect registered sources, rights-cleared observations and controlled CSV intake. The simulation above is separate and does not substitute for verified DSE data.</p>
+              <Link className="market-signin-link" href="/login">Continue to TEI sign in</Link>
+            </section>
+          </>
         ) : (
           <>
             <section className="market-metrics">
@@ -271,7 +274,7 @@ export function MarketIntelligenceWorkspace() {
               </div> : null}
             </section>
             <section className="market-card">
-              <div className="market-kicker">CONNECTED MARKET-DATA WORKFLOW</div><h2>Daily price history</h2><p>Start with SYNTH01 and the populated sample period to query the 10,000 observations stored in TEI. Results are read from the same permitted-analytics API used by the platform, not generated in this page.</p>
+              <div className="market-kicker">CONNECTED MARKET-DATA WORKFLOW</div><h2>Daily price history</h2><p>Start with NMB-SIM and the populated sample period to query the 10,000 observations stored in TEI. Results are read from the same permitted-analytics API used by the platform, not generated in this page.</p>
               <form className="market-query" onSubmit={loadBars}>
                 <label>Instrument code<input value={instrument} onChange={event => setInstrument(event.target.value)} required maxLength={32} /></label>
                 <label>From<input type="date" value={start} onChange={event => setStart(event.target.value)} required /></label>
@@ -395,5 +398,36 @@ function DailyPriceChart({ instrument, bars }: { instrument: string; bars: Marke
         />
       )}
     </figure>
+  );
+}
+
+function SyntheticMarketWorkspacePreview() {
+  const allRows = SANDBOX_TICKERS.map((ticker) => {
+    const history = seriesFor(ticker);
+    const latest = history.at(-1)!;
+    const previous = history.at(-2)!;
+    const change = latest.close - previous.close;
+    return { ...latest, change, changePct: previous.close ? change / previous.close * 100 : 0 };
+  });
+  // Totals cover all 40 instruments; the table lists the first 12.
+  const rows = allRows.slice(0, 12);
+  const totalTurnover = allRows.reduce((sum, row) => sum + row.turnover, 0);
+  const totalVolume = allRows.reduce((sum, row) => sum + row.volume, 0);
+  return (
+    <section className="market-card" aria-label="Synthetic market intelligence preview">
+      <div className="market-kicker">SIMULATION MODE · TEI_SYNTHETIC_DEMO</div>
+      <h2>Market overview · generated sample session</h2>
+      <p>40 deterministic synthetic instruments · {SANDBOX_TRADING_DAYS.toLocaleString("en-TZ")} aligned trading observations each · {syntheticStart} to {syntheticEnd}. These are educational test values, not DSE quotes, issuer financials or live market activity.</p>
+      <div className="market-metrics">
+        <article><span>SIMULATED INSTRUMENTS</span><strong>{SANDBOX_TICKERS.length}</strong></article>
+        <article><span>OBSERVATIONS</span><strong>{(SANDBOX_TICKERS.length * SANDBOX_TRADING_DAYS).toLocaleString("en-TZ")}</strong></article>
+        <article><span>SAMPLE TURNOVER · TZS</span><strong>{totalTurnover.toLocaleString("en-TZ")}</strong></article>
+        <article><span>SAMPLE VOLUME</span><strong>{totalVolume.toLocaleString("en-TZ")}</strong></article>
+      </div>
+      <div className="market-table-wrap"><table><thead><tr><th>Simulation ID</th><th>Close (TZS)</th><th>Daily change</th><th>Volume</th><th>Turnover (TZS)</th><th>Session date</th><th>Provenance</th></tr></thead>
+        <tbody>{rows.map(row => <tr key={row.ticker}><td><strong>{row.ticker}</strong></td><td>{row.close.toLocaleString("en-TZ")}</td><td>{row.changePct >= 0 ? "+" : ""}{row.changePct.toFixed(2)}%</td><td>{row.volume.toLocaleString("en-TZ")}</td><td>{row.turnover.toLocaleString("en-TZ")}</td><td>{row.tradeDate}</td><td><strong>TEI_SYNTHETIC_DEMO</strong></td></tr>)}</tbody>
+      </table></div>
+      <p className="market-empty">Simulation is available without sign-in. Official-source ingestion, permissions and publication remain separate controlled workflows.</p>
+    </section>
   );
 }
