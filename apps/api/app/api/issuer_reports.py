@@ -161,6 +161,25 @@ def register_evidence(
         raise HTTPException(status_code=503, detail=str(exc)) from None
 
 
+@router.post("/{report_id}/evidence/{evidence_artifact_id}/extract", status_code=201)
+def extract_registered_pdf(
+    report_id: UUID,
+    evidence_artifact_id: UUID,
+    actor: ActorContext = Depends(authenticated_issuer_actor),
+    service: IssuerReportService = Depends(get_workflow_service),
+):
+    """Run PDF text/table extraction with OCR fallback; output remains unapproved."""
+    try:
+        return service.extract_pdf(actor, report_id, evidence_artifact_id)
+    except WorkflowError as exc:
+        _raise_http(exc)
+    except RuntimeError:
+        raise HTTPException(
+            status_code=503,
+            detail="PDF extraction dependency or private evidence storage is unavailable.",
+        ) from None
+
+
 @router.post("/{report_id}/extraction-runs", status_code=201)
 def record_extraction_run(
     report_id: UUID,

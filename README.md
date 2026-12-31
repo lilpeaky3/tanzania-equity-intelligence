@@ -27,7 +27,7 @@ TEI is organised as a modular monolith with explicit domain boundaries:
 
 The API exposes stateless, versioned calculation endpoints. The web server proxies permitted calculation requests and keeps the service credential server-side. The calculation service uses the `X-TEI-API-Key` header and fails closed when `TEI_API_SHARED_SECRET` is not configured. This is service-to-service protection, not end-user identity or role-based authorization.
 
-See [System Architecture](docs/architecture/overview.md), [Development Roadmap](docs/roadmap.md), and the [API guide](apps/api/README.md).
+See [System Architecture](docs/architecture/overview.md), [Automated Financial PDF Extraction](docs/architecture/automated-financial-pdf-extraction.md), [Development Roadmap](docs/roadmap.md), and the [API guide](apps/api/README.md).
 
 ## Development status — 8 December 2026
 
@@ -48,7 +48,7 @@ See [System Architecture](docs/architecture/overview.md), [Development Roadmap](
 - The issuer-report workflow and approved-observation DCF bridge are implemented and deployed, but the API is not operational: `TEI_DATABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, and `TEI_CLAMD_HOST` are still missing, while `TEI_API_SHARED_SECRET` is an empty placeholder in both Vercel projects. Live `/ready` remains HTTP 503. The Supabase Auth project has no user/issuer role assignments or issuer workflow records yet. The DCF bridge records fingerprints and candidate IDs in the audit log; it does not yet persist a full valuation-run record.
 - The captured FY2020–FY2025 issuer datasets remain `research_capture_not_approved_for_publication`. They must not be represented as automatically approved public data or used to bypass the review and publication gates.
 - Historical DSE prices, volumes, turnover, indices, market capitalisation, and valuation multiples are not included in the issuer-fact coverage. DSE market-data access and usage rights must be cleared before ingestion or redistribution.
-- Automated document extraction is not implemented; extraction runs are currently recorded from manual/import workflows.
+- Initial automated PDF extraction is implemented on a feature branch: embedded text and table detection, Tesseract OCR fallback, conservative financial-concept mapping, heuristic confidence scores, and page/table/cell locators. Extracted candidates enter the existing unapproved workflow. Deployment still requires Tesseract and its English language data; OCR availability and extraction coverage require staging verification.
 - Identity/role mapping, statement-concept taxonomy, retention, security review, and production operations still require formal review.
 - Production deployment readiness, local-device smoke testing, end-to-end workflow testing, and security/operational reviews remain outstanding.
 

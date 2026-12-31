@@ -81,6 +81,7 @@ class ObservationCandidate(EvidenceModel):
     submitted_at: datetime
     missing_reason: Annotated[str | None, Field(max_length=500)] = None
     extraction_run_id: UUID | None = None
+    confidence_score: float | None = Field(default=None, ge=0, le=1)
 
     @field_validator("submitted_at")
     @classmethod

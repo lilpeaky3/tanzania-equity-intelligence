@@ -173,6 +173,25 @@ export function LiveIssuerReportWorkspace() {
     finally { setBusy(false); }
   }
 
+  async function handleAutomatedExtraction(evidenceArtifactId: string) {
+    if (!workspace) return;
+    setBusy(true); setError(""); setNotice("");
+    try {
+      const result = await withSession(() =>
+        issuerReportApi.extractPdf(workspace.report.id, evidenceArtifactId),
+      );
+      await withSession(() => loadWorkspace(workspace.report.id));
+      const warningText = result.warnings.length
+        ? ` ${result.warnings.length} page/table warning(s) need manual attention.`
+        : "";
+      setNotice(
+        `PDF extraction finished: ${result.candidate_count} unapproved candidate(s), ${result.page_count} page(s), ${result.tables_detected} table(s), and ${result.ocr_pages.length} OCR page(s).${warningText}`,
+      );
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Automated PDF extraction failed.");
+    } finally { setBusy(false); }
+  }
+
   async function handleExtraction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!workspace) return;
@@ -382,7 +401,7 @@ export function LiveIssuerReportWorkspace() {
               <label className={fieldClass}>Original PDF or CSV<input name="file" type="file" accept=".pdf,.csv,application/pdf,text/csv" required /></label>
               <button className="live-issuer-primary" disabled={busy}>Upload, scan and preserve</button>
             </form>
-            <div className="live-issuer-list">{workspace.evidence.map(item => <article key={item.id}><div><strong>{item.title}</strong><small>{item.source_name} · {item.media_type} · {item.byte_size.toLocaleString()} bytes</small><small>SHA-256: <code>{item.sha256}</code></small></div><span>{item.rights_status}</span></article>)}</div>
+            <div className="live-issuer-list">{workspace.evidence.map(item => <article key={item.id}><div><strong>{item.title}</strong><small>{item.source_name} · {item.media_type} · {item.byte_size.toLocaleString()} bytes</small><small>SHA-256: <code>{item.sha256}</code></small></div><span>{item.rights_status}</span>{item.media_type === "application/pdf" ? <button className="live-issuer-secondary" disabled={busy} onClick={() => void handleAutomatedExtraction(item.id)}>Extract PDF</button> : null}</article>)}</div>
             <p className="live-issuer-muted">Evidence rights remain unassessed until explicitly reviewed. Upload is blocked if private storage or malware scanning is unavailable.</p>
           </section>
 
@@ -416,7 +435,7 @@ export function LiveIssuerReportWorkspace() {
           <section className="live-issuer-card">
             <h2>4 · Validate and independently review</h2>
             {workspace.candidates.length ? <div className="live-issuer-list">{workspace.candidates.map(candidate => <article className="live-issuer-candidate" key={candidate.id}>
-              <div><strong>{candidate.reported_label} · {candidate.concept_code}</strong><small>{candidate.value ?? candidate.missing_reason} · {candidate.currency_code ?? "No currency"} · {candidate.source.locator}</small><small>Candidate ID: {candidate.id}</small></div>
+              <div><strong>{candidate.reported_label} · {candidate.concept_code}</strong><small>{candidate.value ?? candidate.missing_reason} · {candidate.currency_code ?? "No currency"} · {candidate.source.locator}</small><small>Extractor confidence: {candidate.confidence_score == null ? "Not supplied" : `${Math.round(candidate.confidence_score * 100)}% (heuristic; not approval)`}</small><small>Candidate ID: {candidate.id}</small></div>
               <div className="live-issuer-actions">
                 <button className="live-issuer-secondary" disabled={busy} onClick={() => void validate(candidate.id, revisions[candidate.id])}>Validate {revisions[candidate.id] ? "revision" : "candidate"}</button>
                 {validations[candidate.id] ? <span className="live-issuer-validation">{validations[candidate.id].result}</span> : null}

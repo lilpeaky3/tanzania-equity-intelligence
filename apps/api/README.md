@@ -40,6 +40,22 @@ Every `/api/v1/calculations/*` request requires the `X-TEI-API-Key` header. Conf
 
 This shared credential protects service-to-service access only; it does not provide individual user authentication or authorization. See [calculation API service authentication](../../docs/security/calculation-api-service-authentication.md).
 
+## Automated PDF extraction (initial implementation)
+
+After registering a PDF as evidence, an issuer-scoped analyst can invoke:
+
+`POST /api/v1/issuer-reports/{report_id}/evidence/{evidence_artifact_id}/extract`
+
+The endpoint retrieves the original PDF from private evidence storage, verifies its SHA-256 against the registered artifact, extracts embedded text and detected tables with PyMuPDF, and attempts Tesseract OCR on pages with insufficient embedded text. It conservatively maps a controlled set of financial statement labels to concept codes and records only values whose labels, periods, and numeric cells can be parsed without guessing.
+
+Each candidate includes a heuristic confidence score and a source locator containing the PDF page, table, row, column, and cell bounding box when available. Confidence is informational, not a probability guarantee and never an approval signal. Unknown labels, unsupported currencies, ambiguous values, and unreadable pages are skipped or returned as warnings for manual review.
+
+All output is recorded as ordinary unapproved extraction candidates. The existing correction, validation, independent reviewer, and approved-observation workflow remains mandatory. No extracted candidate is automatically approved or made available to calculations.
+
+**Runtime requirements:** install the Python dependency in `requirements.txt` and provide the Tesseract OCR executable plus English language data in the API runtime. If Tesseract is unavailable, text-based extraction can still run, but scanned pages are reported for manual review. Apply the additive extraction-confidence migration before using the new confidence field with PostgreSQL. Do not apply migrations to production without the repository's normal review and approval.
+
+This is an initial synchronous extraction slice, not yet a durable background-job system. Full extracted page text/table artifacts, broad issuer-layout coverage, OCR confidence calibration, and retryable asynchronous jobs remain follow-up work.
+
 ## Authenticated issuer-report workflow
 
 The issuer-report workspace has an authenticated API workflow for report listing and registration, private evidence intake, manual extraction runs, observation candidates, immutable revisions, validation history, maker-checker review, and approved-observation retrieval. The browser signs in through Supabase Auth; the API enforces role and issuer scope. Validation and approval are bound to the exact candidate revision, and a separate validator/reviewer is required for the respective transitions.
