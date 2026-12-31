@@ -1,10 +1,10 @@
 .model-validation-panel {
   margin: 1.25rem 0;
   padding: 1rem 1.1rem;
-  border: 1px solid var(--border, #dce3e8);
+  border: 1px solid var(--border, #E1E5DF);
   border-radius: 14px;
   background: var(--surface, #fff);
-  color: var(--foreground, #17232c);
+  color: var(--foreground, #1B2822);
 }
 .model-validation-heading,
 .model-validation-title,
@@ -25,14 +25,14 @@
 .model-validation-title span,
 .model-validation-footnote,
 .model-validation-issues small {
-  color: var(--muted-foreground, #63717c);
+  color: var(--muted-foreground, #55685E);
   font-size: .78rem;
 }
 .model-validation-counts { flex-wrap: wrap; gap: .45rem; }
 .model-validation-counts span {
   padding: .25rem .5rem;
   border-radius: 999px;
-  background: var(--muted, #f1f4f6);
+  background: var(--muted, #F4F5F2);
   font-size: .72rem;
   white-space: nowrap;
 }

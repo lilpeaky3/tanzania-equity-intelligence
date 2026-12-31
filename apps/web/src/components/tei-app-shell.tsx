@@ -14,78 +14,83 @@ import {
   Landmark,
   Menu,
   Search,
-  ShieldCheck,
   Wallet,
   X,
 } from "lucide-react";
+import { setLanguage, useLanguage, useText } from "@/lib/i18n";
 import "./tei-app-shell.css";
 
 const navigationGroups = [
   {
-    label: "Overview",
+    label: "Overview", sw: "Muhtasari",
     items: [
-      { label: "Dashboard", href: "/", icon: Activity },
+      { label: "Dashboard", sw: "Dashibodi", href: "/", icon: Activity },
     ],
   },
   {
-    label: "Markets",
+    label: "Markets", sw: "Masoko",
     items: [
-      { label: "Market Intelligence Centre", href: "/market-intelligence", icon: ChartNoAxesCombined },
-      { label: "DSE Data Sandbox", href: "/market-data-sandbox", icon: FlaskConical },
-      { label: "Investor Tools", href: "/investor-tools", icon: BarChart3 },
-      { label: "Stock Screener", href: "/equity-screener", icon: Search },
-      { label: "Bond calculation", href: "/fixed-income", icon: Landmark },
-      { label: "Treasury calculator", href: "/treasury-calculator", icon: Landmark },
-      { label: "Equity liquidity", href: "/equity-liquidity", icon: Activity },
+      { label: "Market Intelligence Centre", sw: "Kituo cha taarifa za soko", href: "/market-intelligence", icon: ChartNoAxesCombined },
+      { label: "DSE Data Sandbox", sw: "Data za majaribio za DSE", href: "/market-data-sandbox", icon: FlaskConical },
+      { label: "Investor Tools", sw: "Zana za mwekezaji", href: "/investor-tools", icon: BarChart3 },
+      { label: "Stock Screener", sw: "Kichujio cha hisa", href: "/equity-screener", icon: Search },
+      { label: "Bond calculation", sw: "Hesabu za hatifungani", href: "/fixed-income", icon: Landmark },
+      { label: "Treasury calculator", sw: "Kikokotoo cha dhamana za Serikali", href: "/treasury-calculator", icon: Landmark },
+      { label: "Equity liquidity", sw: "Ukwasi wa hisa", href: "/equity-liquidity", icon: Activity },
     ],
   },
   {
-    label: "Research",
+    label: "Research", sw: "Utafiti",
     items: [
-      { label: "Issuer Reports", href: "/issuer-reports", icon: Building2 },
-      { label: "Company Analysis", href: "/company-research", icon: Building2 },
-      { label: "Investment Recommendations", href: "/recommendations", icon: ChartNoAxesCombined },
-      { label: "Research Report Generator", href: "/research-report", icon: FileText },
-      { label: "Thesis Ledger", href: "/thesis-ledger", icon: FileText },
+      { label: "Issuer Reports", sw: "Ripoti za kampuni", href: "/issuer-reports", icon: Building2 },
+      { label: "Company Analysis", sw: "Uchambuzi wa kampuni", href: "/company-research", icon: Building2 },
+      { label: "Investment Recommendations", sw: "Mapendekezo ya uwekezaji", href: "/recommendations", icon: ChartNoAxesCombined },
+      { label: "Research Report Generator", sw: "Tengeneza ripoti ya utafiti", href: "/research-report", icon: FileText },
+      { label: "Thesis Ledger", sw: "Daftari la hoja", href: "/thesis-ledger", icon: FileText },
     ],
   },
   {
-    label: "Portfolio",
+    label: "Portfolio", sw: "Jalada",
     items: [
-      { label: "Portfolio Management", href: "/portfolio-studio", icon: Wallet },
-      { label: "Portfolio Risk", href: "/portfolio-risk", icon: Wallet },
-      { label: "Portfolio Analytics", href: "/portfolio-analytics", icon: BarChart3 },
-      { label: "Portfolio Returns", href: "/portfolio-returns", icon: Activity },
-      { label: "Performance & Risk Metrics", href: "/financial-metrics", icon: BarChart3 },
+      { label: "Portfolio Management", sw: "Usimamizi wa jalada", href: "/portfolio-studio", icon: Wallet },
+      { label: "Portfolio Risk", sw: "Hatari ya jalada", href: "/portfolio-risk", icon: Wallet },
+      { label: "Portfolio Analytics", sw: "Uchambuzi wa jalada", href: "/portfolio-analytics", icon: BarChart3 },
+      { label: "Portfolio Returns", sw: "Mapato ya jalada", href: "/portfolio-returns", icon: Activity },
+      { label: "Performance & Risk Metrics", sw: "Vipimo vya matokeo na hatari", href: "/financial-metrics", icon: BarChart3 },
     ],
   },
   {
-    label: "Valuation Studio",
+    label: "Valuation Studio", sw: "Uthamini",
     items: [
-      { label: "DCF Valuation", href: "/valuation-studio?method=dcf", icon: Calculator },
-      { label: "Dividend Discount Model", href: "/valuation-studio?method=ddm", icon: Calculator },
-      { label: "Relative Valuation", href: "/valuation-studio?method=relative", icon: BarChart3 },
-      { label: "Asset-Based Valuation", href: "/valuation-studio?method=asset-based", icon: Landmark },
-      { label: "Internal Rate of Return", href: "/valuation-studio?method=irr", icon: Activity },
-      { label: "Cost of Capital", href: "/cost-of-capital", icon: Calculator },
-      { label: "Valuation History", href: "/valuation-studio?method=history", icon: FileText },
-      { label: "Sensitivity & Scenario", href: "/valuation-studio?method=sensitivity", icon: FlaskConical },
+      { label: "DCF Valuation", sw: "Uthamini wa DCF", href: "/valuation-studio?method=dcf", icon: Calculator },
+      { label: "Dividend Discount Model", sw: "Modeli ya gawio", href: "/valuation-studio?method=ddm", icon: Calculator },
+      { label: "Relative Valuation", sw: "Uthamini wa kulinganisha", href: "/valuation-studio?method=relative", icon: BarChart3 },
+      { label: "Asset-Based Valuation", sw: "Uthamini wa mali", href: "/valuation-studio?method=asset-based", icon: Landmark },
+      { label: "Internal Rate of Return", sw: "Kiwango cha ndani cha mapato", href: "/valuation-studio?method=irr", icon: Activity },
+      { label: "Cost of Capital", sw: "Gharama ya mtaji", href: "/cost-of-capital", icon: Calculator },
+      { label: "Valuation History", sw: "Historia ya uthamini", href: "/valuation-studio?method=history", icon: FileText },
+      { label: "Sensitivity & Scenario", sw: "Hali tofauti", href: "/valuation-studio?method=sensitivity", icon: FlaskConical },
     ],
   },
   {
-    label: "Learning",
+    label: "Learning", sw: "Kujifunza",
     items: [
-      { label: "Learning Centre", href: "/academic-research", icon: FlaskConical },
+      { label: "Learning Centre", sw: "Kituo cha kujifunza", href: "/academic-research", icon: FlaskConical },
     ],
   },
 ];
 
 const navigation = navigationGroups.flatMap(group => group.items);
 
+/** Pages whose own text is available in Kiswahili. The menu is translated everywhere. */
+const TRANSLATED = ["/investor-tools", "/treasury-calculator"];
+
 export function TeiAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
+  const language = useLanguage();
+  const t = useText();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [query, setQuery] = useState("");
@@ -142,7 +147,7 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
     const normalized = query.trim().toLowerCase();
     if (!normalized) return navigation;
     return navigation.filter(item =>
-      item.label.toLowerCase().includes(normalized),
+      item.label.toLowerCase().includes(normalized) || item.sw.toLowerCase().includes(normalized),
     );
   }, [query]);
 
@@ -170,28 +175,20 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
         />
       ) : null}
 
-      <aside className={`tei-sidebar${mobileOpen ? " tei-sidebar-open" : ""}${sidebarCollapsed ? " tei-sidebar-collapsed" : ""}`} aria-label="TEI workspace sidebar">
+      <aside className={`tei-sidebar${mobileOpen ? " tei-sidebar-open" : ""}${sidebarCollapsed ? " tei-sidebar-collapsed" : ""}`} aria-label="TEI workspace sidebar" lang={language}>
         <Link className="tei-brand" href="/" aria-label="TEI home" onClick={() => setMobileOpen(false)}>
-          <svg className="tei-brand-mark" viewBox="0 0 48 48" role="img" aria-label="TEI rising market logo">
-            <path d="M5 39h38" fill="none" stroke="#dbeafe" strokeWidth="2.5" strokeLinecap="round" />
-            <path d="M9 36V26h7v10z" fill="#3b82f6" />
-            <path d="M21 36V19h7v17z" fill="#2563eb" />
-            <path d="M33 36V12h7v24z" fill="#16a34a" />
-            <path d="m6 22 13-8 9 3L41 5" fill="none" stroke="#22c55e" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round" />
-            <path d="m32 5 9 0-1 9" fill="none" stroke="#22c55e" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
+          <svg className="tei-brand-mark" viewBox="0 0 38 38" aria-hidden="true">
+            <rect width="38" height="38" rx="9" fill="#DEC48A" />
+            <path d="M5 29l7-8 3 2.5 5.5-11h5L33 29z" fill="#10231F" fillOpacity=".16" />
+            <path d="M5 29l7-8 3 2.5 5.5-11h5L33 29" fill="none" stroke="#10231F" strokeWidth="2.4" strokeLinejoin="round" strokeLinecap="round" />
           </svg>
-          <span><strong>TEI</strong><small>TANZANIA EQUITY INTELLIGENCE</small></span>
+          <span><strong>TEI</strong><small>Tanzania Equity Intelligence</small></span>
         </Link>
-
-        <div className="tei-workspace">
-          <span className="tei-workspace-icon"><Landmark size={17} /></span>
-          <span><strong>Research workspace</strong><small>Academic edition</small></span>
-        </div>
 
         <nav id="tei-primary-navigation" className="tei-nav" aria-label="Main navigation">
           {navigationGroups.map(group => (
             <div className="tei-nav-group" key={group.label}>
-              <span className="tei-nav-label">{group.label}</span>
+              <span className="tei-nav-label">{t(group.label, group.sw)}</span>
               {group.items.map(item => {
                 const Icon = item.icon;
                 const active = isActive(item);
@@ -199,15 +196,14 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
                   <Link
                     key={item.href}
                     href={item.href}
-                    aria-label={item.label}
-                    title={item.label}
+                    aria-label={t(item.label, item.sw)}
+                    title={t(item.label, item.sw)}
                     className={active ? "tei-nav-item tei-nav-active" : "tei-nav-item"}
                     aria-current={active ? "page" : undefined}
                     onClick={() => setMobileOpen(false)}
                   >
                     <Icon size={17} strokeWidth={1.8} />
-                    <span>{item.label}</span>
-                    {active ? <i aria-hidden="true" /> : null}
+                    <span>{t(item.label, item.sw)}</span>
                   </Link>
                 );
               })}
@@ -216,9 +212,8 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
         </nav>
 
         <div className="tei-sidebar-footer">
-          <div><ShieldCheck size={17} /><span><strong>Evidence first</strong><small>Traceable research data</small></span></div>
-          <footer><span>TEI FOUNDATION</span><span>v0.1.0 · DEVELOPMENT</span></footer>
-          
+          <strong>{t("Student research prototype", "Mfumo wa majaribio wa mwanafunzi")}</strong>
+          <span>{t("For learning, not investment advice. Sample figures are labelled on each page.", "Kwa kujifunza, si ushauri wa uwekezaji. Takwimu za mfano zimetajwa kwenye kila ukurasa.")}</span>
         </div>
       </aside>
 
@@ -244,28 +239,30 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
             {mobileOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
           <div className="tei-breadcrumb">
-            <span>Workspace</span><b>/</b><strong>{current?.label ?? "Workspace"}</strong>
+            <span>{t("Workspace", "Ukurasa")}</span><b>/</b><strong>{current ? t(current.label, current.sw) : t("Workspace", "Ukurasa")}</strong>
           </div>
           <div className="tei-topbar-actions">
-            <span className="tei-environment"><i /> DEVELOPMENT</span>
+            <button className="tei-language" type="button" lang={language === "sw" ? "en" : "sw"} onClick={() => setLanguage(language === "sw" ? "en" : "sw")}>
+              {language === "sw" ? "English" : "Kiswahili"}
+            </button>
             <details className="tei-search-disclosure">
-              <summary className="tei-search-toggle" aria-label="Search workspaces">
+              <summary className="tei-search-toggle" aria-label={t("Search workspaces", "Tafuta kurasa")}>
                 <Search size={18} />
               </summary>
               <div className="tei-search-panel" role="search">
-                <label htmlFor="tei-workspace-search">Find a workspace</label>
+                <label htmlFor="tei-workspace-search">{t("Find a workspace", "Tafuta ukurasa")}</label>
                 <input
                   id="tei-workspace-search"
                   value={query}
                   onChange={event => setQuery(event.target.value)}
-                  placeholder="Search modules"
+                  placeholder={t("Type a name", "Andika jina")}
                 />
                 <div className="tei-search-results">
                   {matches.length ? matches.map(item => (
                     <Link key={item.href} href={item.href}>
-                      {item.label}
+                      {t(item.label, item.sw)}
                     </Link>
-                  )) : <span>No matching workspace.</span>}
+                  )) : <span>{t("No matching workspace.", "Hakuna ukurasa unaolingana.")}</span>}
                 </div>
               </div>
             </details>
@@ -276,18 +273,21 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
                 </summary>
                 <div className="tei-account-menu">
                   <strong>{user.displayName || user.email || "Signed in"}</strong>
-                  <Link href="/account">Account profile</Link>
-                  <Link href="/academic-research">Saved research</Link>
-                  <button type="button" onClick={signOut}>Sign out</button>
+                  <Link href="/account">{t("Account profile", "Akaunti yangu")}</Link>
+                  <Link href="/academic-research">{t("Saved research", "Utafiti uliohifadhiwa")}</Link>
+                  <button type="button" onClick={signOut}>{t("Sign out", "Toka")}</button>
                   {accountError ? <span role="alert">{accountError}</span> : null}
                 </div>
               </details>
             ) : (
-              <Link className="tei-avatar" href="/login" aria-label="Sign in to TEI">G</Link>
+              <Link className="tei-sign-in" href="/login">{t("Sign in", "Ingia")}</Link>
             )}
           </div>
         </header>
 
+        {language === "sw" && !TRANSLATED.includes(pathname) ? (
+          <p className="tei-language-note" lang="sw">Menyu iko kwa Kiswahili. Maelezo ya ukurasa huu bado yako kwa Kiingereza.</p>
+        ) : null}
         <div className="tei-content">{children}</div>
       </section>
     </div>

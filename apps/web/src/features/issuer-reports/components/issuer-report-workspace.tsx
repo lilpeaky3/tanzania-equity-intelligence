@@ -184,7 +184,6 @@ export function IssuerReportWorkspace() {
             <strong>Issuer reports</strong>
           </div>
           <div className="report-topbar-status">
-            <span className="development-indicator"><i /> DEVELOPMENT</span>
             <span className="guest-indicator">Guest workspace</span>
           </div>
         </header>

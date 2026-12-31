@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
+import { useLanguage, useText } from "../../lib/i18n";
 import { formatPercent, formatTsh } from "../../lib/display";
 import styles from "./treasury-calculator.module.css";
 
@@ -35,8 +36,8 @@ const tsh = (value: string) => formatTsh(Number(value), 2);
 const percent = (fraction: string) => formatPercent(Number(fraction) * 100);
 const toFraction = (value: string) => (Number(value) / 100).toFixed(8);
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
-const showDate = (value: string) =>
-  new Date(`${value}T00:00:00Z`).toLocaleDateString("en-GB", {
+const showDate = (value: string, locale: string) =>
+  new Date(`${value}T00:00:00Z`).toLocaleDateString(locale, {
     day: "numeric",
     month: "short",
     year: "numeric",
@@ -44,6 +45,7 @@ const showDate = (value: string) =>
   });
 
 function useCalculation<T>(kind: "bond" | "bill") {
+  const t = useText();
   const [state, setState] = useState<State<T>>({ status: "idle" });
 
   async function run(body: object) {
@@ -61,13 +63,13 @@ function useCalculation<T>(kind: "bond" | "bill") {
         const message =
           typeof payload.detail === "string"
             ? payload.detail
-            : "Please check the values you entered.";
+            : t("Please check the values you entered.", "Tafadhali kagua takwimu ulizoingiza.");
         setState({ status: "error", message });
       } else {
-        setState({ status: "error", message: "The calculator is not available right now." });
+        setState({ status: "error", message: t("The calculator is not available right now.", "Kikokotoo hakipatikani kwa sasa.") });
       }
     } catch {
-      setState({ status: "error", message: "Could not connect. Please try again." });
+      setState({ status: "error", message: t("Could not connect. Please try again.", "Imeshindikana kuunganisha. Tafadhali jaribu tena.") });
     }
   }
 
@@ -93,6 +95,8 @@ function Metric({ label, value }: { label: string; value: ReactNode }) {
 }
 
 function BondForm() {
+  const t = useText();
+  const locale = useLanguage() === "sw" ? "sw-TZ" : "en-GB";
   const { state, run, reset } = useCalculation<BondResult>("bond");
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -113,28 +117,28 @@ function BondForm() {
 
   return (
     <section className={styles.card}>
-      <h2>Treasury bond</h2>
+      <h2>{t("Treasury bond", "Hatifungani ya Serikali")}</h2>
       <p className={styles.help}>
-        Enter the terms from the Bank of Tanzania notice. Example values are filled in.
+        {t("Enter the terms from the Bank of Tanzania notice. Example values are filled in.", "Ingiza masharti kutoka tangazo la Benki Kuu ya Tanzania. Takwimu za mfano zimeshajazwa.")}
       </p>
       <form onSubmit={submit} onChange={reset}>
         <div className={styles.grid}>
-          <Field label="Settlement date" name="settlement" type="date" defaultValue="2026-10-16" />
-          <Field label="Maturity date" name="maturity" type="date" defaultValue="2051-10-16" />
-          <Field label="Coupon rate (% a year)" name="coupon" type="number" min="0" max="99" step="any" defaultValue="12.75" />
-          <Field label="Coupon day of month" name="couponDay" type="number" min="1" max="31" step="1" defaultValue="16" />
-          <Field label="Face value (TSh)" name="face" type="number" min="1" step="any" defaultValue="1000000" />
-          <Field label="Price per 100" name="price" type="number" min="0.0001" step="any" defaultValue="100" />
+          <Field label={t("Settlement date", "Tarehe ya malipo")} name="settlement" type="date" defaultValue="2026-10-16" />
+          <Field label={t("Maturity date", "Tarehe ya kuiva")} name="maturity" type="date" defaultValue="2051-10-16" />
+          <Field label={t("Coupon rate (% a year)", "Riba ya kuponi (% kwa mwaka)")} name="coupon" type="number" min="0" max="99" step="any" defaultValue="12.75" />
+          <Field label={t("Coupon day of month", "Siku ya mwezi ya kulipwa kuponi")} name="couponDay" type="number" min="1" max="31" step="1" defaultValue="16" />
+          <Field label={t("Face value (TSh)", "Thamani ya hati (TSh)")} name="face" type="number" min="1" step="any" defaultValue="1000000" />
+          <Field label={t("Price per 100", "Bei kwa kila 100")} name="price" type="number" min="0.0001" step="any" defaultValue="100" />
           <label className={styles.field}>
-            Price type
+            {t("Price type", "Aina ya bei")}
             <select name="priceType" defaultValue="dirty">
-              <option value="dirty">Includes accrued interest</option>
-              <option value="clean">Excludes accrued interest</option>
+              <option value="dirty">{t("Includes accrued interest", "Pamoja na riba iliyolimbikizwa")}</option>
+              <option value="clean">{t("Excludes accrued interest", "Bila riba iliyolimbikizwa")}</option>
             </select>
           </label>
         </div>
         <button type="submit" disabled={state.status === "loading"}>
-          {state.status === "loading" ? "Calculating…" : "Calculate bond"}
+          {state.status === "loading" ? t("Calculating…", "Inahesabu…") : t("Calculate bond", "Hesabu hatifungani")}
         </button>
       </form>
 
@@ -143,28 +147,28 @@ function BondForm() {
         {result && state.status === "done" && (
           <>
             <dl className={styles.grid}>
-              <Metric label="You pay" value={tsh(result.purchase_cost)} />
-              <Metric label="Each coupon" value={tsh(result.coupon_per_payment)} />
-              <Metric label="Coupons left" value={result.remaining_coupon_count} />
-              <Metric label="Total coupons" value={tsh(result.total_remaining_coupons)} />
-              <Metric label="Accrued interest per 100" value={Number(result.accrued_interest_per_100).toFixed(4)} />
-              <Metric label="Price without accrued interest" value={Number(result.clean_price_per_100).toFixed(4)} />
-              <Metric label="Yield, twice-yearly" value={percent(result.nominal_yield)} />
-              <Metric label="Yield, annual effective" value={percent(result.effective_annual_yield)} />
+              <Metric label={t("You pay", "Unalipa")} value={tsh(result.purchase_cost)} />
+              <Metric label={t("Each coupon", "Kila kuponi")} value={tsh(result.coupon_per_payment)} />
+              <Metric label={t("Coupons left", "Kuponi zilizobaki")} value={result.remaining_coupon_count} />
+              <Metric label={t("Total coupons", "Jumla ya kuponi")} value={tsh(result.total_remaining_coupons)} />
+              <Metric label={t("Accrued interest per 100", "Riba iliyolimbikizwa kwa 100")} value={Number(result.accrued_interest_per_100).toFixed(4)} />
+              <Metric label={t("Price without accrued interest", "Bei bila riba iliyolimbikizwa")} value={Number(result.clean_price_per_100).toFixed(4)} />
+              <Metric label={t("Yield, twice-yearly", "Mapato, mara mbili kwa mwaka")} value={percent(result.nominal_yield)} />
+              <Metric label={t("Yield, annual effective", "Mapato halisi ya mwaka")} value={percent(result.effective_annual_yield)} />
             </dl>
             <details>
-              <summary>Payment schedule ({result.cash_flows.length} payments)</summary>
+              <summary>{t(`Payment schedule (${result.cash_flows.length} payments)`, `Ratiba ya malipo (malipo ${result.cash_flows.length})`)}</summary>
               <table className={styles.table}>
                 <thead>
                   <tr>
-                    <th scope="col">Payment date</th>
-                    <th scope="col">Amount</th>
+                    <th scope="col">{t("Payment date", "Tarehe ya malipo")}</th>
+                    <th scope="col">{t("Amount", "Kiasi")}</th>
                   </tr>
                 </thead>
                 <tbody>
                   {result.cash_flows.map((payment) => (
                     <tr key={payment.payment_date}>
-                      <td>{showDate(payment.payment_date)}</td>
+                      <td>{showDate(payment.payment_date, locale)}</td>
                       <td>{tsh(payment.amount)}</td>
                     </tr>
                   ))}
@@ -172,9 +176,10 @@ function BondForm() {
               </table>
             </details>
             <p className={styles.help}>
-              Calculated by TEI, method {state.reply.methodology_version}. Coupons are assumed
-              equal, and dates are not moved for weekends or holidays. Check the notice for tax.
-              For education, not investment advice.
+              {t(
+                `Calculated by TEI, method ${state.reply.methodology_version}. Coupons are assumed equal, and dates are not moved for weekends or holidays. Check the notice for tax. For education, not investment advice.`,
+                `Imehesabiwa na TEI, mbinu ${state.reply.methodology_version}. Kuponi zinachukuliwa kuwa sawa, na tarehe hazisogezwi kwa sababu ya wikendi au sikukuu. Angalia tangazo kuhusu kodi. Kwa elimu, si ushauri wa uwekezaji.`,
+              )}
             </p>
           </>
         )}
@@ -184,6 +189,7 @@ function BondForm() {
 }
 
 function BillForm() {
+  const t = useText();
   const { state, run, reset } = useCalculation<BillResult>("bill");
 
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -201,23 +207,23 @@ function BillForm() {
 
   return (
     <section className={styles.card}>
-      <h2>Treasury bill</h2>
+      <h2>{t("Treasury bill", "Dhamana ya Serikali ya muda mfupi")}</h2>
       <form onSubmit={submit} onChange={reset}>
         <div className={styles.grid}>
-          <Field label="Face value (TSh)" name="face" type="number" min="1" step="any" defaultValue="1000000" />
-          <Field label="Price per 100" name="price" type="number" min="0.0001" max="100" step="any" defaultValue="94" />
+          <Field label={t("Face value (TSh)", "Thamani ya hati (TSh)")} name="face" type="number" min="1" step="any" defaultValue="1000000" />
+          <Field label={t("Price per 100", "Bei kwa kila 100")} name="price" type="number" min="0.0001" max="100" step="any" defaultValue="94" />
           <label className={styles.field}>
-            Term
+            {t("Term", "Muda")}
             <select name="days" defaultValue="364">
               {[35, 91, 182, 364].map((days) => (
-                <option key={days} value={days}>{days} days</option>
+                <option key={days} value={days}>{t(`${days} days`, `Siku ${days}`)}</option>
               ))}
             </select>
           </label>
-          <Field label="Withholding tax (%)" name="tax" type="number" min="0" max="99" step="any" defaultValue="10" />
+          <Field label={t("Withholding tax (%)", "Kodi ya zuio (%)")} name="tax" type="number" min="0" max="99" step="any" defaultValue="10" />
         </div>
         <button type="submit" disabled={state.status === "loading"}>
-          {state.status === "loading" ? "Calculating…" : "Calculate bill"}
+          {state.status === "loading" ? t("Calculating…", "Inahesabu…") : t("Calculate bill", "Hesabu dhamana")}
         </button>
       </form>
 
@@ -226,16 +232,18 @@ function BillForm() {
         {result && state.status === "done" && (
           <>
             <dl className={styles.grid}>
-              <Metric label="You pay" value={tsh(result.purchase_cost)} />
-              <Metric label="Gain before tax" value={tsh(result.gross_gain)} />
-              <Metric label="Withholding tax" value={tsh(result.withholding_tax)} />
-              <Metric label="Gain after tax" value={tsh(result.net_gain)} />
-              <Metric label="Yield before tax" value={percent(result.gross_annual_yield)} />
-              <Metric label="Yield after tax" value={percent(result.net_annual_yield)} />
+              <Metric label={t("You pay", "Unalipa")} value={tsh(result.purchase_cost)} />
+              <Metric label={t("Gain before tax", "Faida kabla ya kodi")} value={tsh(result.gross_gain)} />
+              <Metric label={t("Withholding tax", "Kodi ya zuio")} value={tsh(result.withholding_tax)} />
+              <Metric label={t("Gain after tax", "Faida baada ya kodi")} value={tsh(result.net_gain)} />
+              <Metric label={t("Yield before tax", "Mapato kabla ya kodi")} value={percent(result.gross_annual_yield)} />
+              <Metric label={t("Yield after tax", "Mapato baada ya kodi")} value={percent(result.net_annual_yield)} />
             </dl>
             <p className={styles.help}>
-              Calculated by TEI, method {state.reply.methodology_version}, on a 365-day year.
-              For education, not investment advice.
+              {t(
+                `Calculated by TEI, method ${state.reply.methodology_version}, on a 365-day year. For education, not investment advice.`,
+                `Imehesabiwa na TEI, mbinu ${state.reply.methodology_version}, kwa mwaka wa siku 365. Kwa elimu, si ushauri wa uwekezaji.`,
+              )}
             </p>
           </>
         )}
@@ -245,10 +253,12 @@ function BillForm() {
 }
 
 export function TreasuryCalculator() {
+  const t = useText();
   return (
-    <div className={styles.stack}>
+    <main className={styles.stack} lang={useLanguage()}>
+      <h1>{t("Treasury calculator", "Kikokotoo cha dhamana za Serikali")}</h1>
       <BondForm />
       <BillForm />
-    </div>
+    </main>
   );
 }

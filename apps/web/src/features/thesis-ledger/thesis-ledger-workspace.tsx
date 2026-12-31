@@ -429,7 +429,7 @@ export function ThesisLedgerWorkspace() {
       <main className="thesis-main" id="thesis-content">
         <header className="thesis-topbar">
           <div className="thesis-breadcrumb"><Link href="/">Workspace overview</Link><span>/</span><strong>Thesis ledger</strong></div>
-          <div className="thesis-topbar-status"><span>DEVELOPMENT</span><span>Demo workspace</span></div>
+          <div className="thesis-topbar-status"><span>Demo workspace</span></div>
         </header>
 
         <div className="thesis-content">

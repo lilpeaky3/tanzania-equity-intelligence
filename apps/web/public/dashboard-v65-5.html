@@ -42,7 +42,7 @@
 })();
 </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TEI Dashboard V65.4</title>
+  <title>TEI Dashboard</title>
   <meta name="claude:search" content="An interactive financial dashboard prototype for Tanzanian capital markets, filled with synthetic demo data. It opens on a real photo of the Dar es Salaam waterfront that turns from day to night; each tower is clickable and its lit floors show a figure. It has a candlestick price chart, a portfolio register that records trades, search and CSV export. Eight sections cover the market, equities, Treasury bonds, portfolio, a Gordon Growth (DDM) calculator, research and learning. Dark green, gold and cream. Also known as a stock market terminal or equity research dashboard." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -343,7 +343,8 @@
     .donut-wrap { display: grid; grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr); gap: 32px; align-items: center; flex: 1; }
     .donut { position: relative; height: 240px; height: clamp(190px, min(38cqw, 70vh), 360px); }
     .donut-mid { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; pointer-events: none; font-size: 13px; color: var(--muted); }
-    .donut-mid b { display: block; font-size: 22px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; color: var(--navy); }
+    .icon-btn.lang-btn { width: auto; padding: 0 12px; font-size: 13px; font-weight: 500; } .sw-note { margin: 0 0 14px; padding: 10px 14px; border-radius: var(--r-ctl); background: var(--blue-soft); color: #5F4310; font-size: 13.5px; }
+    .donut-mid b { display: block; font-size: 20px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.25; color: var(--navy); }
 
     /* ---------- Valuation ---------- */
     .inputs { display: grid; gap: 16px; }
@@ -768,6 +769,7 @@
         <button type="button" data-q="valuation" class="q-pill" onclick="navigate('valuation')">DDM</button>
       </nav>
       <button type="button" class="find-btn" onclick="Finder.open()" aria-label="Search the dashboard"><svg class="icon"><use href="#i-search"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
+      <button type="button" class="icon-btn lang-btn" id="langBtn" data-no-tr>Kiswahili</button>
       <button type="button" class="icon-btn" onclick="openSettings()" aria-label="Settings"><svg class="icon"><use href="#i-gear"/></svg></button>
     </header>
 
@@ -824,8 +826,8 @@
           <div class="card c8 deep">
             <div class="card-head">
               <div>
-                <h3>DSEI composite trajectory</h3>
-                <p>Synthetic index level. Green and red mark each rise and fall.</p>
+                <h3>Sample market index</h3>
+                <p>Equal-weight index of 40 sample shares. Green and red mark each rise and fall.</p>
               </div>
               <div class="seg" id="rangeButtons" role="group" aria-label="Chart range">
                 <button type="button" data-range="1M" class="r-btn active" onclick="setRange('1M')">1M</button>
@@ -850,7 +852,7 @@
               <ul class="key" id="breadthKey" style="margin-top:14px"></ul>
             </div>
             <div class="card" style="flex:1">
-              <div class="card-head"><div><h3>Trading activity</h3><p>Turnover in TZS millions, coloured by the session's index move</p></div></div>
+              <div class="card-head"><div><h3>Trading activity</h3><p>Turnover in TZS billions, coloured by the session's index move</p></div></div>
               <figure class="plot" data-plot="turnoverChart">
                 <div class="plot-canvas"><div class="chart-box h-turn"><canvas id="turnoverChart" role="img"></canvas></div></div>
               </figure>
@@ -923,8 +925,8 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><div><h3>Sector summary</h3><p>P/E and yield are averages of the sample counters in the screener</p></div></div>
-          <div class="scroll"><table><thead><tr><th>Sector</th><th class="r">30-day</th><th class="r">Count</th><th class="r">P/E</th><th class="r">Yield</th></tr></thead><tbody id="sectorBody"></tbody></table></div>
+          <div class="card-head"><div><h3>Sector summary</h3><p>ROE and yield are averages of the sample shares in each sector</p></div></div>
+          <div class="scroll"><table><thead><tr><th>Sector</th><th class="r">30-day</th><th class="r">Shares</th><th class="r">ROE</th><th class="r">Yield</th></tr></thead><tbody id="sectorBody"></tbody></table></div>
         </div>
       </section>
 
@@ -974,7 +976,7 @@
         </div>
         <div class="row tab2">
           <div class="card c8">
-            <div class="card-head"><div><h3>Price multiple against dividend yield</h3><p>Lower multiples sit with higher yields in this sample. Select a point for detail.</p></div></div>
+            <div class="card-head"><div><h3>Price multiple against dividend yield</h3><p>Each point is one counter. Select a point for detail.</p></div></div>
             <figure class="plot" data-plot="scatterChart"><div class="plot-canvas"><div class="chart-box h-md"><canvas id="scatterChart" role="img"></canvas></div></div></figure>
           </div>
           <div class="card c4">
@@ -1174,7 +1176,7 @@
     <footer>
       <div class="foot-photo ph" aria-hidden="true"></div>
       <div class="foot-text">
-        <span>TEI — Tanzania Equity Intelligence, Dashboard V65.4 prototype</span>
+        <span>TEI, Tanzania Equity Intelligence. A student research prototype.</span>
         <span>SYNTHETIC DEMO DATA. Educational use only, not financial advice.</span>
         <span class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Dar_Es_Salaam_Waterfront_(34472394020).jpg" target="_blank" rel="noopener">Dar Es Salaam Waterfront</a> by David Stanley, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. Enlarged, relit and animated for this page. The buildings are landmarks only: their owners have no link to TEI or to these figures.</span>
       </div>
@@ -1258,26 +1260,17 @@
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
+  <script src="tei-demo-data.js"></script>
   <script>
     /* =====================================================================
        SYNTHETIC DEMO DATA. Every figure in this block is illustrative.
        Everything else on the page is calculated from it.
        ===================================================================== */
-    const EQUITIES = [
-      { ticker: 'CRDB', name: 'CRDB Bank Plc', sector: 'Banking', price: 640, chg: 1.59, pe: 6.4, div: '7.8%' },
-      { ticker: 'NMB', name: 'NMB Bank Plc', sector: 'Banking', price: 5420, chg: 0.93, pe: 7.1, div: '6.9%' },
-      { ticker: 'TBL', name: 'Tanzania Breweries', sector: 'Consumer', price: 10900, chg: 0.00, pe: 14.2, div: '4.1%' },
-      { ticker: 'TPCC', name: 'Twiga Cement', sector: 'Industrial', price: 4180, chg: -1.18, pe: 9.8, div: '6.2%' },
-      { ticker: 'VODA', name: 'Vodacom Tanzania', sector: 'Telecom', price: 770, chg: 1.32, pe: 15.6, div: '5.4%' },
-      { ticker: 'TCC', name: 'Tanzania Cigarette Co.', sector: 'Consumer', price: 17000, chg: -0.58, pe: 12.1, div: '5.9%' }
-    ];
-
-    const RANGE_SERIES = {
-      '1M': [2148, 2155, 2151, 2164, 2160, 2173, 2169, 2178, 2184.6],
-      '3M': [2090, 2108, 2102, 2124, 2138, 2131, 2156, 2171, 2184.6],
-      '6M': [2015, 2038, 2060, 2049, 2088, 2115, 2132, 2160, 2184.6],
-      '1Y': [1910, 1945, 1982, 1970, 2025, 2068, 2104, 2149, 2184.6]
-    };
+    // Prices, index, breadth, turnover and sectors come from tei-demo-data.js: the same 40 sample shares
+    // that Investor Tools and the other workspaces use. P/E is the only figure added here.
+    const DEMO = window.TEI_DEMO, SAMPLE_PE = { CRDB: 6.4, NMB: 7.1, TBL: 14.2, TPCC: 9.8, VODA: 15.6, TCC: 12.1 };
+    const EQUITIES = DEMO.counters.map(e => ({ ticker: e.ticker, name: e.name, sector: e.sector, price: e.price, chg: e.chg, pe: SAMPLE_PE[e.ticker], div: `${e.yieldPct}%` }));
+    const RANGE_SERIES = DEMO.index.ranges;
     // Nine evenly spaced observations per range, so each step is span / 8.
     const RANGE_META = {
       '1M': { span: 4, unit: 'week', name: 'one month' },
@@ -1286,18 +1279,9 @@
       '1Y': { span: 12, unit: 'month', name: 'one year' }
     };
 
-    const MARKET = { indexChg: 0.84, cap: 18.42, capChg: 1.12, adv: 11, dec: 5, unch: 12 };
-    // The latest move equals MARKET.indexChg; turnover adds up to TZS 642M.
-    const SESSIONS = [
-      { label: 'S−4', turnover: 110, move: 0.57 },
-      { label: 'S−3', turnover: 145, move: -0.15 },
-      { label: 'S−2', turnover: 92, move: 0 },
-      { label: 'S−1', turnover: 178, move: -0.53 },
-      { label: 'Latest', turnover: 117, move: 0.84 }
-    ];
-    const SECTORS = [
-      { name: 'Banking', ret: 2.4 }, { name: 'Telecom', ret: 1.8 }, { name: 'Consumer', ret: 0 }, { name: 'Industrial', ret: -1.1 }
-    ];
+    const MARKET = { indexChg: DEMO.index.chg, ...DEMO.breadth };
+    const SESSIONS = DEMO.sessions; // turnover in TZS billions
+    const SECTORS = DEMO.sectors;
     const FLOWS = [
       { name: 'Domestic institutions', pct: 48, color: '#1F4F40' }, { name: 'Domestic retail', pct: 34, color: '#B57F1F' }, { name: 'Offshore', pct: 18, color: '#9FB0B5' }
     ];
@@ -1325,6 +1309,7 @@
     ];
 
     /* ---------- Helpers ---------- */
+    const tr = s => window.TEISwahili && TEISwahili.translate(s) || s; // words drawn on a canvas
     const $ = id => document.getElementById(id);
     const C = { navy: '#172A23', blue: '#B57F1F', soft: '#F4EBD7', pos: '#16865B', neg: '#D64545', flat: '#97A59D', ink: '#22352D', muted: '#52645B', line: '#E3E6DE' };
     const DEEP = { grid: 'rgba(255, 255, 255, 0.13)', text: '#A9BDB2', gold: '#DEC48A', dir: v => v > 0 ? '#5CCB9A' : v < 0 ? '#F28B82' : '#9FB0A7' };
@@ -1603,11 +1588,11 @@
             ctx.fillStyle = C.ink; ctx.textBaseline = 'middle';
             if (o.above) {
               ctx.setLineDash([]); ctx.font = `600 ${px}px 'Inter', sans-serif`; ctx.textAlign = 'right';
-              const text = `${o.name} ${o.label}`, x = chart.width - 2, w = ctx.measureText(text).width;
+              const text = `${tr(o.name)} ${o.label}`, x = chart.width - 2, w = ctx.measureText(text).width;
               ctx.fillText(text, x, 8); ctx.setLineDash([5, 3]); polyline(ctx, [[x - w - 28, 8], [x - w - 8, 8]], C.muted, 1.5);
             } else {
               ctx.textAlign = 'left';
-              ctx.font = `500 ${px}px 'Inter', sans-serif`; ctx.fillText(o.name, edge, y - px * 0.67);
+              ctx.font = `500 ${px}px 'Inter', sans-serif`; ctx.fillText(tr(o.name), edge, y - px * 0.67);
               ctx.font = `600 ${px}px 'Inter', sans-serif`; ctx.fillText(o.label, edge, y + px * 0.67);
             }
             ctx.restore();
@@ -1766,9 +1751,9 @@
       const turnover = SESSIONS.reduce((a, s) => a + s.turnover, 0), last = SESSIONS[4].turnover, prev = SESSIONS[3].turnover, peak = Math.max(...SESSIONS.map(s => s.turnover));
       const start = PORTFOLIO.value / (1 + PORTFOLIO.ytd / 100);
       $('kpiStrip').innerHTML = [
-        { label: 'DSEI index', value: fmt(index, 2), detail: chg(m.indexChg), trend: sparkline(RANGE_SERIES['1M']) },
-        { label: 'Market capitalisation', value: `TZS ${fmt(m.cap, 2)}T`, detail: chg(m.capChg), trend: `From TZS ${fmt(m.cap / (1 + m.capChg / 100), 2)}T` },
-        { label: 'Five-session turnover', value: `TZS ${turnover}M`, detail: `Latest ${last}M`, trend: `<div class="minibars" aria-hidden="true">${SESSIONS.map(s => `<i style="height:${s.turnover / peak * 100}%;background:${dirColor(s.move)}"></i>`).join('')}</div>` },
+        { label: 'Sample index', value: fmt(index, 2), detail: chg(m.indexChg), trend: sparkline(RANGE_SERIES['1M']) },
+        { label: 'Average dividend yield', value: `${fmt(DEMO.averageYield, 2)}%`, detail: `Across ${total} sample shares`, trend: 'Before tax' },
+        { label: 'Five-session turnover', value: `TZS ${fmt(turnover, 1)}B`, detail: `Latest ${fmt(last, 1)}B`, trend: `<div class="minibars" aria-hidden="true">${SESSIONS.map(s => `<i style="height:${s.turnover / peak * 100}%;background:${dirColor(s.move)}"></i>`).join('')}</div>` },
         { label: 'Market breadth', value: `${m.adv} <small>up</small> ${m.dec} <small>down</small>`, detail: `${m.unch} unchanged of ${total}`, trend: `<div class="split" style="margin:10px 0" aria-hidden="true">${[[m.adv, C.pos], [m.dec, C.neg], [m.unch, C.flat]].map(([n, c]) => `<i style="flex:${n};background:${c}"></i>`).join('')}</div>` },
         { label: 'Demo portfolio', value: `<span id="kpiPortVal">TZS ${fmt(PORTFOLIO.value, 2)}M</span>`, detail: `${chg(PORTFOLIO.ytd, { d: 1 })} YTD`, trend: `From TZS ${fmt(start, 2)}M` },
         { label: 'Portfolio day P&amp;L', value: `${sg(PORTFOLIO.dayPnl)}TZS ${fmt(Math.abs(PORTFOLIO.dayPnl))}K`, detail: chg(PORTFOLIO.dayPct), trend: 'Against prior session' }
@@ -1807,7 +1792,7 @@
       const short = ago.map((a, i) => i % (sz.sm ? 4 : 2) ? '' : a === 0 ? 'Latest' : `${+a.toFixed(1)} ${meta.unit === 'week' ? 'wk' : 'mo'} ago`);
       const total = (series[8] / series[0] - 1) * 100, ups = moves.filter(v => v > 0).length, downs = moves.filter(v => v < 0).length;
       $('dseiReadout').innerHTML = `<strong>${fmt(series[8], 2)}</strong><span>${chg(total, { pill: true })} over ${meta.name}</span><span>High <b>${fmt(Math.max(...series), 2)}</b></span><span>Low <b>${fmt(Math.min(...series), 2)}</b></span><span><b>${ups}</b> up, <b>${downs}</b> down</span>`;
-      setTable('dseiChart', `Line chart of the synthetic DSEI over ${meta.name}: from ${fmt(series[0], 2)} to ${fmt(series[8], 2)}, ${signed(total)}%.`, ['Observation', 'Index', 'Move'], series.map((v, i) => [long[i], fmt(v, 2), i ? chg(moves[i]) : 'Start']));
+      setTable('dseiChart', `Line chart of the sample index over ${meta.name}: from ${fmt(series[0], 2)} to ${fmt(series[8], 2)}, ${signed(total)}%.`, ['Observation', 'Index', 'Move'], series.map((v, i) => [long[i], fmt(v, 2), i ? chg(moves[i]) : 'Start']));
       $('dseiMoves').setAttribute('aria-label', `Bar chart of the move at each observation: ${ups} up, ${downs} down.`);
 
       const sameWidth = s => { s.width = sz.xs ? 44 : sz.lg ? 62 : 54; };
@@ -1831,7 +1816,7 @@
         data: { labels: short, datasets: [{ data: moves, backgroundColor: moves.map(v => DEEP.dir(v || 0)), hoverBackgroundColor: moves.map(v => DEEP.dir(v || 0)), maxBarThickness: Math.round(clamp(sz.w * 0.026, 8, 30)), borderRadius: 3, minBarLength: 2 }] },
         options: {
           interaction: { mode: 'index', intersect: false }, layout: { autoPadding: false },
-          scales: { x: axisX({ offset: true, border: { display: false }, ticks: { color: DEEP.text } }), y: axisY({ min: trough, max: peak, afterFit: sameWidth, grid: { drawTicks: false, color: c => c.tick.value === 0 ? 'rgba(255, 255, 255, 0.3)' : 'transparent' }, afterBuildTicks: s => { s.ticks = [{ value: 0 }]; }, ticks: { color: DEEP.text, callback: () => sz.xs ? '%' : 'Move %' } }) },
+          scales: { x: axisX({ offset: true, border: { display: false }, ticks: { color: DEEP.text } }), y: axisY({ min: trough, max: peak, afterFit: sameWidth, grid: { drawTicks: false, color: c => c.tick.value === 0 ? 'rgba(255, 255, 255, 0.3)' : 'transparent' }, afterBuildTicks: s => { s.ticks = [{ value: 0 }]; }, ticks: { color: DEEP.text, callback: () => sz.xs ? '%' : tr('Move %') } }) },
           plugins: { depth: { kind: 'bars', dx: 12, dy: -8, room: false }, crosshair: { on: true }, tooltip: { callbacks: { title: i => long[i[0].dataIndex], label: c => c.dataIndex ? ` ${signed(c.parsed.y)}%` : ' Start of range' } } }
         }
       });
@@ -1839,14 +1824,14 @@
 
     function drawTurnover() {
       const mean = avg(SESSIONS.map(s => s.turnover)), sz = sizeOf('turnoverChart'), tight = sz.w < 340;
-      setTable('turnoverChart', `Bar chart of turnover in the last five illustrative sessions, averaging TZS ${fmt(mean, 1)} million.`, ['Session', 'Turnover', 'Index move'], [...SESSIONS.map(s => [s.label, `TZS ${s.turnover}M`, chg(s.move)]), ['Average', `TZS ${fmt(mean, 1)}M`, '']]);
+      setTable('turnoverChart', `Bar chart of turnover in the last five illustrative sessions, averaging TZS ${fmt(mean, 1)} billion.`, ['Session', 'Turnover', 'Index move'], [...SESSIONS.map(s => [s.label, `TZS ${fmt(s.turnover, 1)}B`, chg(s.move)]), ['Average', `TZS ${fmt(mean, 1)}B`, '']]);
       safeChart('turnoverChart', {
         type: 'bar',
-        data: { labels: SESSIONS.map(s => solid ? [tight && s.label === 'Latest' ? 'Last' : s.label, s.turnover + (tight ? '' : 'M')] : s.label), datasets: [{ data: SESSIONS.map(s => s.turnover), backgroundColor: SESSIONS.map(s => dirColor(s.move)), hoverBackgroundColor: SESSIONS.map(s => dirColor(s.move)), maxBarThickness: sz.bar, borderRadius: { topLeft: 4, topRight: 4 } }] },
+        data: { labels: SESSIONS.map(s => solid ? [tight && s.label === 'Latest' ? 'Last' : s.label, fmt(s.turnover, 1) + (tight ? '' : 'B')] : s.label), datasets: [{ data: SESSIONS.map(s => s.turnover), backgroundColor: SESSIONS.map(s => dirColor(s.move)), hoverBackgroundColor: SESSIONS.map(s => dirColor(s.move)), maxBarThickness: sz.bar, borderRadius: { topLeft: 4, topRight: 4 } }] },
         options: {
           interaction: { mode: 'index', intersect: false }, layout: { padding: tight ? { top: 20 } : { right: sz.lg ? 66 : 60 } },
-          scales: { x: axisX(), y: axisY({ beginAtZero: true, max: 200, ticks: { stepSize: 50 } }) },
-          plugins: { depth: { kind: 'bars', dx: 14, dy: -9 }, refLine: { value: mean, above: tight, name: 'Average', label: fmt(mean, 1) + 'M' }, tooltip: { callbacks: { label: c => ` TZS ${c.parsed.y}M turnover`, afterLabel: c => ` Index ${SESSIONS[c.dataIndex].move ? signed(SESSIONS[c.dataIndex].move) + '%' : 'unchanged'}` } } }
+          scales: { x: axisX(), y: axisY({ beginAtZero: true, grace: '10%', ticks: { maxTicksLimit: 6 } }) },
+          plugins: { depth: { kind: 'bars', dx: 14, dy: -9 }, refLine: { value: mean, above: tight, name: 'Average', label: fmt(mean, 1) + 'B' }, tooltip: { callbacks: { label: c => ` TZS ${fmt(c.parsed.y, 1)}B turnover`, afterLabel: c => ` Index ${SESSIONS[c.dataIndex].move ? signed(SESSIONS[c.dataIndex].move) + '%' : 'unchanged'}` } } }
         }
       });
     }
@@ -1859,9 +1844,9 @@
         { label: 'Sectors rising', value: `${SECTORS.filter(s => s.ret > 0).length} <small>of ${SECTORS.length}</small>`, detail: 'Over 30 days' },
         { label: 'Strongest sector', value: top.name, detail: chg(top.ret, { d: 1 }) },
         { label: 'Weakest sector', value: low.name, detail: chg(low.ret, { d: 1 }) },
-        { label: 'Offshore participation', value: `${off.pct}%`, detail: `TZS ${fmt(turnover * off.pct / 100)}M of turnover` }
+        { label: 'Offshore participation', value: `${off.pct}%`, detail: `TZS ${fmt(turnover * off.pct / 100, 1)}B of turnover` }
       ].map(statCell).join('');
-      $('sectorBody').innerHTML = sorted.map(s => { const e = EQUITIES.filter(x => x.sector === s.name); return `<tr><th scope="row">${s.name}</th><td class="r">${chg(s.ret, { d: 1 })}</td><td class="r">${e.length}</td><td class="r">${fmt(avg(e.map(x => x.pe)), 1)}x</td><td class="r">${fmt(avg(e.map(yieldOf)), 1)}%</td></tr>`; }).join('');
+      $('sectorBody').innerHTML = sorted.map(s => { return `<tr><th scope="row">${s.name}</th><td class="r">${chg(s.ret, { d: 1 })}</td><td class="r">${s.count}</td><td class="r">${fmt(s.roe, 1)}%</td><td class="r">${fmt(s.yieldPct, 1)}%</td></tr>`; }).join('');
 
       const sz = sizeOf('sectorChart');
       setTable('sectorChart', `Bar chart of 30-day sector returns: ${sorted.map(s => `${s.name} ${signed(s.ret, 1)}%`).join(', ')}.`, ['Sector', '30-day return'], sorted.map(s => [s.name, chg(s.ret, { d: 1 })]));
@@ -1870,14 +1855,14 @@
         data: { labels: sorted.map(s => s.name), datasets: [{ data: sorted.map(s => s.ret), backgroundColor: sorted.map(s => dirColor(s.ret)), hoverBackgroundColor: sorted.map(s => dirColor(s.ret)), maxBarThickness: Math.round(clamp(sz.w * 0.045, 18, 44)), borderRadius: 4, minBarLength: 3 }] },
         options: {
           indexAxis: 'y', interaction: { mode: 'index', axis: 'y', intersect: false }, layout: { padding: { right: sz.sm ? 26 : 18 } },
-          scales: { x: axisY({ min: -3, max: 3, grid: { drawTicks: false, color: c => c.tick.value === 0 ? '#A5B5AA' : C.line }, ticks: { stepSize: sz.sm ? 3 : 1, maxTicksLimit: 9, callback: v => v ? signed(v, 0) + '%' : '0%' } }), y: axisX({ border: { display: false }, ticks: { color: C.ink, font: { size: 13, weight: '500' } } }) },
+          scales: { x: axisY({ suggestedMin: -3, suggestedMax: 3, grace: '12%', grid: { drawTicks: false, color: c => c.tick.value === 0 ? '#A5B5AA' : C.line }, ticks: { maxTicksLimit: sz.sm ? 5 : 9, callback: v => v ? signed(v, 0) + '%' : '0%' } }), y: axisX({ border: { display: false }, ticks: { color: C.ink, font: { size: 13, weight: '500' } } }) },
           plugins: { depth: { kind: 'bars', dx: 15, dy: -9 }, valueLabels: { text: i => signed(sorted[i].ret, 1) + '%', place: i => sorted[i].ret < 0 ? 'left' : 'right' }, tooltip: { callbacks: { label: c => ` ${sorted[c.dataIndex].ret ? signed(c.parsed.x, 1) + '%' : 'Unchanged'}` } } }
         }
       });
 
-      $('flowMid').textContent = `TZS ${turnover}M`;
-      $('flowKey').innerHTML = FLOWS.map(f => `<li><i class="dot" style="background:${f.color}"></i>${f.name}<span class="muted" style="margin-left:auto;font-variant-numeric:tabular-nums">TZS ${fmt(turnover * f.pct / 100)}M</span><span style="margin-left:0;width:44px;text-align:right">${f.pct}%</span></li>`).join('');
-      setTable('flowChart', `Doughnut chart of turnover by investor type: ${FLOWS.map(f => `${f.name} ${f.pct}%`).join(', ')}.`, ['Investor', 'Turnover', 'Share'], FLOWS.map(f => [f.name, `TZS ${fmt(turnover * f.pct / 100)}M`, f.pct + '%']));
+      $('flowMid').textContent = `TZS ${fmt(turnover, 1)}B`;
+      $('flowKey').innerHTML = FLOWS.map(f => `<li><i class="dot" style="background:${f.color}"></i>${f.name}<span class="muted" style="margin-left:auto;font-variant-numeric:tabular-nums">TZS ${fmt(turnover * f.pct / 100, 1)}B</span><span style="margin-left:0;width:44px;text-align:right">${f.pct}%</span></li>`).join('');
+      setTable('flowChart', `Doughnut chart of turnover by investor type: ${FLOWS.map(f => `${f.name} ${f.pct}%`).join(', ')}.`, ['Investor', 'Turnover', 'Share'], FLOWS.map(f => [f.name, `TZS ${fmt(turnover * f.pct / 100, 1)}B`, f.pct + '%']));
       safeChart('flowChart', donut(FLOWS.map(f => f.name), FLOWS.map(f => f.pct), FLOWS.map(f => f.color)));
     }
 
@@ -2247,7 +2232,7 @@
           <p>A counter's contribution is its weight multiplied by its move. The same 2% rise matters eight times more at a 40% weight than at 5%.</p>
           ${noteTable(['Weight in index', 'Counter moves', 'Index contribution'], [[40, 2], [15, 2], [5, 2]].map(([w, m]) => [w + '%', signed(m) + '%', signed(w * m / 100) + ' pp']))}
           <h3>In the demo session</h3>
-          <p>The index rose ${fmt(MARKET.indexChg, 2)}%, yet ${MARKET.unch} of ${MARKET.adv + MARKET.dec + MARKET.unch} counters did not move. Read breadth alongside the index before calling a rise market-wide.</p>` },
+          <p>The index ${MARKET.indexChg < 0 ? 'fell' : 'rose'} ${fmt(Math.abs(MARKET.indexChg), 2)}%, yet ${MARKET.indexChg < 0 ? MARKET.adv : MARKET.dec} of ${MARKET.adv + MARKET.dec + MARKET.unch} counters moved the other way. Read breadth alongside the index before calling a move market-wide.</p>` },
       { id: 'duration', type: 'Fixed income', title: 'Duration against reinvestment risk', lead: 'Weighing long-dated Treasury coupons against rolling money-market balances.', body: () => `
           <p>A long bond locks in its coupon but its price falls when yields rise. Rolling short-term balances avoids that price risk, but every renewal is at whatever rate the market then offers.</p>
           <h3>If demo yields rose one point</h3>
@@ -2264,7 +2249,7 @@
       { id: 'method', type: 'Methodology', title: 'Synthetic demo disclosure', lead: 'What is illustrative here, what is calculated, and where to find verified figures.', body: () => `
           <p>All prices, yields and trading figures in this preview are illustrative placeholders. They do not represent investment advice. Company names are real and are used only to make the examples recognisable.</p>
           <h3>Status of each figure</h3>
-          ${noteTable(['Figure', 'Status'], [['Index, market value, turnover, breadth', 'Illustrative'], ['Counter prices, P/E and yields', 'Illustrative'], ['Treasury yields, coupons, maturity mix', 'Illustrative'], ['Portfolio value and performance', 'Illustrative'], ['Averages, implied EPS, payout ratios', 'Calculated here'], ['Bond prices, DDM values, blended yield', 'Calculated here'], ['Verified market data', 'None in this prototype']])}
+          ${noteTable(['Figure', 'Status'], [['Index, turnover, breadth, sectors', 'Generated sample data'], ['Share prices and dividend yields', 'Generated sample data'], ['P/E ratios', 'Illustrative'], ['Treasury yields, coupons, maturity mix', 'Illustrative'], ['Portfolio value and performance', 'Illustrative'], ['Averages, implied EPS, payout ratios', 'Calculated here'], ['Bond prices, DDM values, blended yield', 'Calculated here'], ['Verified market data', 'None in this prototype']])}
           <h3>Official sources</h3>
           <p>For verified information, use the <a href="https://www.dse.co.tz" target="_blank" rel="noopener">Dar es Salaam Stock Exchange</a>, the <a href="https://www.bot.go.tz" target="_blank" rel="noopener">Bank of Tanzania</a> and the <a href="https://www.cmsa.go.tz" target="_blank" rel="noopener">Capital Markets and Securities Authority</a>.</p>` }
     ];
@@ -2303,50 +2288,31 @@
       store.save({ modules: Object.fromEntries(MODULES.map(x => [x.id, x.done])) });
     }
 
-    /* ---------- Synthetic price history ----------
-       250 generated sessions per counter, built backwards from the demo price above, so the last close and
-       the last move always match EQUITIES. The same seed gives the same history on every visit. */
+    /* ---------- Sample price history: 250 sessions a counter, from the shared dataset ---------- */
     const SESSIONS_KEPT = 250;
-    const HISTORY = (() => {
-      const mix = { CRDB: [1.35, 0.24, 0.15, 420, 5, 21], NMB: [1.05, 0.30, 0.12, 60, 10, 1], TBL: [0.55, 0.50, 0.02, 9, 10, 2], TPCC: [1.15, 0.34, -0.03, 22, 10, 1], VODA: [1.40, 0.28, 0.06, 150, 5, 13], TCC: [0.60, 0.46, 0.03, 5, 10, 0] };
-      const out = {};
-      EQUITIES.forEach(e => {
-        let s = [...e.ticker].reduce((a, c) => Math.imul(a ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261 + mix[e.ticker][5]);
-        const rnd = () => { s = (s + 0x6D2B79F5) >>> 0; let v = Math.imul(s ^ (s >>> 15), s | 1); v ^= v + Math.imul(v ^ (v >>> 7), v | 61); return ((v ^ (v >>> 14)) >>> 0) / 4294967296; };
-        const bell = () => rnd() + rnd() + rnd() + rnd() - 2, [vol, still, drift, base, tick] = mix[e.ticker], snap = v => Math.max(tick, Math.round(v / tick) * tick);
-        const close = [e.price], n = SESSIONS_KEPT;
-        for (let i = 1; i < n; i++) close.unshift(snap(close[0] / (1 + (i === 1 ? e.chg : rnd() < still ? 0 : bell() * vol * 1.7 + drift) / 100)));
-        out[e.ticker] = close.map((c, i) => {
-          const o = i ? close[i - 1] + (rnd() < 0.25 ? Math.sign(bell()) * tick : 0) : c, reach = c * vol / 100 * 0.6, up = rnd() * reach, dn = rnd() * reach, move = i ? Math.abs(c / close[i - 1] - 1) : 0;
-          return { o, c, h: Math.max(o, c, snap(Math.max(o, c) + up)), l: Math.min(o, c, snap(Math.min(o, c) - dn)), v: Math.round(base * Math.exp(bell() * 0.75) * (1 + move * 45)) * 100 };
-        });
-      });
-      return out;
-    })();
+    const HISTORY = Object.fromEntries(DEMO.counters.map(e => [e.ticker, e.history.map(([o, h, l, c, v]) => ({ o, h, l, c, v }))]));
 
     /* ---------- The register: every portfolio figure on the page is calculated from these entries ---------- */
     const BOND = { ticker: 'T-BONDS', name: 'Treasury bond sleeve', sector: 'Fixed income', price: 100, chg: 0 }; // price per TZS 100 of face value
+    const assetOf = t => t === BOND.ticker ? BOND : EQUITIES.find(e => e.ticker === t);
+    // Each sample trade uses that day's close, so the register always agrees with the price history.
+    const closeAt = (t, back) => HISTORY[t][SESSIONS_KEPT - 1 - back].c, lot = (t, back, spend) => Math.floor(spend / closeAt(t, back) / 10) * 10;
+    const buy = (back, ticker, spend) => { const price = closeAt(ticker, back), qty = lot(ticker, back, spend); return { back, kind: 'Buy', ticker, qty, price, fee: Math.round(qty * price * 0.011 / 50) * 50 }; };
+    const income = (back, ticker, spend, bought) => { const qty = lot(ticker, bought, spend), dps = Math.max(1, Math.round(closeAt(ticker, back) * yieldOf(assetOf(ticker)) / 100)); return { back, kind: 'Income', ticker, price: qty * dps, note: `Dividend, TZS ${dps} on ${fmt(qty)} shares` }; };
     const SAMPLE = [
       { back: 249, kind: 'Opening', price: 21640000, note: 'Opening cash for the year' },
       { back: 214, kind: 'Buy', ticker: 'T-BONDS', qty: 86800, price: 100, fee: 4360 },
-      { back: 196, kind: 'Buy', ticker: 'CRDB', qty: 6500, price: 470, fee: 33600 },
-      { back: 190, kind: 'Buy', ticker: 'NMB', qty: 420, price: 4170, fee: 19250 },
-      { back: 171, kind: 'Buy', ticker: 'TBL', qty: 90, price: 11130, fee: 11000 },
-      { back: 140, kind: 'Buy', ticker: 'TPCC', qty: 120, price: 4270, fee: 5650 },
-      { back: 132, kind: 'Income', ticker: 'CRDB', price: 273000, note: 'Dividend, TZS 42 on 6,500 shares' },
-      { back: 126, kind: 'Income', ticker: 'NMB', price: 142380, note: 'Dividend, TZS 339 on 420 shares' },
-      { back: 121, kind: 'Buy', ticker: 'VODA', qty: 960, price: 715, fee: 7550 },
-      { back: 103, kind: 'Buy', ticker: 'TCC', qty: 30, price: 15960, fee: 5250 },
+      buy(196, 'CRDB', 3055000), buy(190, 'NMB', 1751000), buy(171, 'TBL', 1002000), buy(140, 'TPCC', 513000),
+      income(132, 'CRDB', 3055000, 196), income(126, 'NMB', 1751000, 190),
+      buy(121, 'VODA', 687000), buy(103, 'TCC', 479000),
       { back: 90, kind: 'Income', ticker: 'T-BONDS', price: 572880, note: 'Half-year coupon at 13.2%' },
-      { back: 88, kind: 'Buy', ticker: 'CRDB', qty: 4870, price: 550, fee: 29450 },
-      { back: 74, kind: 'Buy', ticker: 'NMB', qty: 250, price: 4700, fee: 12950 }
+      buy(88, 'CRDB', 2678000), buy(74, 'NMB', 1175000)
     ].map((t, i) => ({ id: 's' + i, sample: true, qty: 0, fee: 0, note: '', ...t }));
     const PRIOR = Object.fromEntries(EQUITIES.map(e => [e.ticker, HISTORY[e.ticker][SESSIONS_KEPT - 2].c]));
     const ledger = { mine: [], marks: {}, log: [] };
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const sg = n => n > 0 ? '+' : n < 0 ? '−' : '';
     const tzs = n => `TZS ${fmt(n)}`, tzsSigned = n => `${sg(n)}TZS ${fmt(Math.abs(n))}`;
-    const assetOf = t => t === BOND.ticker ? BOND : EQUITIES.find(e => e.ticker === t);
     const markOf = t => ledger.marks[t] || assetOf(t).price;
     const entries = () => [...SAMPLE, ...ledger.mine];
 
@@ -3530,7 +3496,7 @@
     const rows = T.map(t => { const x = one(t), f = facts(t); return { t, pe: f.eps > 0 ? x.last / f.eps : NaN, y: f.dps / x.last * 100, v: x.vol * 100, l: x.traded / 1e6, m: x.move, b: x.beta }; }).filter(r => fits(r.pe, lim.pe) && fits(r.y, lim.y, true) && fits(r.v, lim.v) && fits(r.l, lim.l, true)).sort((a, b) => { const p = rank(a[key]), q = rank(b[key]); return p === q ? 0 : (p < q ? -1 : 1) * (key === 'y' || key === 'l' ? -1 : 1); });
     $('scOut').innerHTML = table(['Counter', 'P/E', 'Yield', 'Daily value', 'Volatility', 'Beta', 'Three months'], rows.map(r => [r.t, dec(r.pe, 1, 'x'), dec(r.y, 1, '%'), out(r.l, v => `TZS ${fmt(v, 1)}m`), dec(r.v, 1, '%'), dec(r.b), out(r.m, v => chg(v * 100, { d: 1 }))]), 'No counter passes these filters.');
   }
-  function provenance() { const d = S.prices.map(p => p.d).sort(); $('pvOut').innerHTML = table(['Figure', 'Status', 'Coverage'], [['Index, breadth, turnover, sectors', 'Synthetic', 'TEI demo block'], ['Price history on V2 pages', 'Synthetic', '250 generated sessions, fixed seed'], ['P/E, yields and bond terms', 'Synthetic', 'TEI demo block'], ['Imported closes', 'User-supplied, unverified', d.length ? `${d.length} rows, ${d[0]} to ${d[d.length - 1]}` : 'None'], ['Verified external market data', 'Not connected', 'None']]); }
+  function provenance() { const d = S.prices.map(p => p.d).sort(); $('pvOut').innerHTML = table(['Figure', 'Status', 'Coverage'], [['Index, breadth, turnover, sectors', 'Synthetic', 'Shared TEI sample dataset'], ['Price history on V2 pages', 'Synthetic', '250 generated sessions, fixed seed'], ['P/E, yields and bond terms', 'Synthetic', 'Shared TEI sample dataset'], ['Imported closes', 'User-supplied, unverified', d.length ? `${d.length} rows, ${d[0]} to ${d[d.length - 1]}` : 'None'], ['Verified external market data', 'Not connected', 'None']]); }
   function sourceBars() { const D = src(); document.querySelectorAll('[data-source-bar]').forEach(x => { x.innerHTML = head('Data set for risk, signals and screening', `<b>${esc(D.label)}.</b> ${esc(D.text)}`, `<div class="seg" role="group" aria-label="Data set">${[['synthetic', 'Synthetic'], ['imported', 'Imported']].map(([k, n]) => `<button type="button" data-act="useSource" data-id="${k}" class="${S.source === k ? 'active' : ''}" aria-pressed="${S.source === k}">${n}</button>`).join('')}</div>`); const h = x.querySelector('.card-head'); if (h) h.style.marginBottom = '0'; }); }
 
   /* ---------- Data and evidence ---------- */
@@ -3667,7 +3633,7 @@
   const done = store.read().modules || {};
   [['m5', 'Reading Financial Statements', 'Margins, liquidity, leverage and the gap between profit and cash.', 'statements'], ['m6', 'CAPM, WACC and DCF', 'How a discount rate is built, and why terminal value dominates.', 'valuation'], ['m7', "Beta, Jensen's Alpha and the Frontier", 'Separating market risk from skill, and mixing assets.', 'risk'], ['m8', 'Duration and Convexity', 'Why a bond price moves when yields do.', 'fixed-income']].forEach(([id, title, about, view]) => { if (!MODULES.some(m => m.id === id)) MODULES.push({ id, title, about, view, done: done[id] === true }); });
   renderLearning();
-  document.title = 'TEI Dashboard V64'; const foot = document.querySelector('.foot-text span'); foot.textContent = foot.textContent.replace('V63', 'V64');
+  const foot = document.querySelector('.foot-text span'); foot.textContent = foot.textContent.replace('V63', 'V64');
   if ($('sidebar').classList.contains('collapsed')) document.querySelectorAll('.nav-btn').forEach(b => { b.title = TITLES[b.dataset.view][0]; });
   window.TEI64 = Object.freeze({ version: VERSION, selfCheck, judge, SCALE, WEIGHT, calc: Object.freeze({ metrics, minVariance, maxSharpe, variance, dcfCore, bondCore, yieldFrom, parseCsv, cov, rets, over, dot, sha, saveFile }) });
   keep(); sourceBars(); loadFacts(); if (T.some(fromImport)) refreshDesk();
@@ -4040,7 +4006,7 @@
   main.addEventListener('change', e => { const x = e.target; if (x.dataset.pick) { V.pick[x.dataset.pick] = x.value.slice(0, 39); keep(); draw(currentView); } else if (x.id === 'iaFile') readImport(x.files[0]); else if (x.dataset.ia && ia) { if (x.dataset.ia === 'form') ia.form = x.value; else ia.map[x.dataset.ia] = Number(x.value); showImport(); } });
   const baseInit = window.initChartsForView; window.initChartsForView = v => { baseInit(v); draw(v); };
   window.TEI65 = Object.freeze({ version: VERSION, contract: CONTRACT_VERSION, runTests, register(p) { register(p); bars(); } });
-  document.title = 'TEI Dashboard V65'; const foot = document.querySelector('.foot-text span'); foot.textContent = foot.textContent.replace(/V6[34]/, 'V65'); if ($('sidebar').classList.contains('collapsed')) document.querySelectorAll('.nav-btn').forEach(b => { b.title = TITLES[b.dataset.view][0]; });
+  const foot = document.querySelector('.foot-text span'); foot.textContent = foot.textContent.replace(/V6[34]/, 'V65'); if ($('sidebar').classList.contains('collapsed')) document.querySelectorAll('.nav-btn').forEach(b => { b.title = TITLES[b.dataset.view][0]; });
   if (!load(V.provider, V.scenario, V.seed)) load('synthetic', 'normal', 65);
   const asked = location.hash.slice(1); if (VIEWS[asked] && asked !== currentView) navigate(asked, true);
 })();
@@ -4412,5 +4378,6 @@
   frameBanner(currentView); show(currentView);
 })();
 </script>
+<script src="tei-sw.js"></script>
 </body>
 </html>

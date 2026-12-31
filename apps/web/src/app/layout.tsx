@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Inter } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 import { TeiAppShell } from "@/components/tei-app-shell";
 import "./globals.css";
@@ -7,6 +8,8 @@ import "../features/portfolio-risk/portfolio-risk.css";
 import "../features/thesis-ledger/thesis-ledger.css";
 import "../features/academic-research/academic-research.css";
 import "../features/auth/auth-workspace.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
 
 export const metadata: Metadata = {
   title: {
@@ -24,7 +27,7 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={inter.variable}>
       <body>
         <Suspense fallback={<div className="tei-app-shell"><section className="tei-main">{children}</section></div>}>
           <TeiAppShell>{children}</TeiAppShell>
