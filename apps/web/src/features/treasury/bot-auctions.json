@@ -1,0 +1,123 @@
+{
+  "note": "Results published by the Bank of Tanzania, copied by hand. tei_yield is checked by apps/api/tests/test_bank_of_tanzania_auctions.py.",
+  "retrieved": "2026-12-31",
+  "bonds": [
+    {
+      "number": "711",
+      "auction": "2026-09-02",
+      "settlement": "2026-09-03",
+      "maturity": "2036-07-23",
+      "coupon": "0.1125",
+      "price": "103.3267",
+      "yield": "10.6924",
+      "accrued": "1.2945",
+      "tei_yield": "10.6907"
+    },
+    {
+      "number": "696",
+      "auction": "2026-08-19",
+      "settlement": "2026-08-20",
+      "maturity": "2041-02-19",
+      "coupon": "0.1225",
+      "price": "112.4713",
+      "yield": "10.5515",
+      "tei_yield": "10.5514"
+    },
+    {
+      "number": "696",
+      "auction": "2026-09-30",
+      "settlement": "2026-10-01",
+      "maturity": "2041-02-19",
+      "coupon": "0.1225",
+      "price": "110.5120",
+      "yield": "10.7907",
+      "tei_yield": "10.7892"
+    },
+    {
+      "number": "695",
+      "auction": "2026-08-05",
+      "settlement": "2026-08-06",
+      "maturity": "2051-02-05",
+      "coupon": "0.1325",
+      "price": "114.4173",
+      "yield": "11.4799",
+      "tei_yield": "11.4798"
+    },
+    {
+      "number": "722",
+      "auction": "2026-10-15",
+      "settlement": "2026-10-16",
+      "maturity": "2051-10-16",
+      "coupon": "0.1275",
+      "price": "116.3067",
+      "yield": "10.8422",
+      "tei_yield": "10.8456"
+    }
+  ],
+  "bills": [
+    {
+      "number": "1209",
+      "auction": "2026-10-21",
+      "days": 35,
+      "price": "99.6619",
+      "yield": "3.5379",
+      "tei_yield": "3.5379"
+    },
+    {
+      "number": "1209",
+      "auction": "2026-10-21",
+      "days": 91,
+      "price": "99.1017",
+      "yield": "3.6357",
+      "tei_yield": "3.6357"
+    },
+    {
+      "number": "1209",
+      "auction": "2026-10-21",
+      "days": 182,
+      "price": "97.2971",
+      "yield": "5.5712",
+      "tei_yield": "5.5712"
+    },
+    {
+      "number": "1209",
+      "auction": "2026-10-21",
+      "days": 364,
+      "price": "94.2353",
+      "yield": "6.1342",
+      "tei_yield": "6.1342"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Bank of Tanzania, call for tender, bond No. 711 reopening",
+      "url": "https://www.bot.go.tz/Adverts/TBonds/en/2026090212201186.pdf",
+      "used_for": "Settlement, maturity, coupon dates and accrued interest",
+      "name": "Bank of Tanzania"
+    },
+    {
+      "title": "TICGL, republishing the Bank of Tanzania weekly markets report, 12 to 16 October 2026",
+      "url": "https://ticgl.com/tanzanias-financial-markets-this-week-a-steady-shilling-heavy-liquidity-support-and-a-25-year-bond-that-cleared-64-bps-lower/",
+      "used_for": "Bond prices, coupons and maturities",
+      "name": "TICGL (bonds)"
+    },
+    {
+      "title": "TICGL, Treasury bill auction 1209",
+      "url": "https://ticgl.com/tag/bankoftanzania/",
+      "used_for": "Bill prices and yields",
+      "name": "TICGL (bills)"
+    },
+    {
+      "title": "TanzaniaInvest, financial markets weeks to 4 September, 16 October and 23 October 2026",
+      "url": "https://www.tanzaniainvest.com/finance/capitalmarkets/financial-markets-report-23-october-2026",
+      "used_for": "Yields to four decimals",
+      "name": "TanzaniaInvest"
+    },
+    {
+      "title": "Daily News, DSE turnover rises as banking stocks dominate",
+      "url": "https://dailynews.co.tz/dse-turnover-rises-as-banking-stocks-dominate/",
+      "used_for": "Bond No. 696 yields, August and September",
+      "name": "Daily News"
+    }
+  ]
+}

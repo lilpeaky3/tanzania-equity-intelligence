@@ -728,6 +728,8 @@
             <a href="/issuer-reports" target="_top">Issuer reports</a>
             <a href="/company-research" target="_top">Company analysis</a>
             <a href="/academic-research" target="_top">Academic research lab</a>
+            <a href="/evidence" target="_top">Evidence and readiness</a>
+            <a href="/user-test" target="_top">Help test TEI</a>
           </div>
         </details>
       </div>
@@ -2420,7 +2422,7 @@
     function reviewTrade() {
       const t = readTrade(), b = book(), bad = checkTrade(t, b), empty = t.kind === 'Income' ? $('trAmount').value === '' : $('trQty').value === '', held = (b.rows.find(r => r.ticker === t.ticker) || { qty: 0 }).qty;
       $('trError').textContent = bad && !empty ? bad : ''; $('trSave').disabled = !!bad;
-      const rows = bad ? [['Cash now', tzs(b.cash)], [`${t.ticker} held`, fmt(held)]] : (() => { const n = book([...entries(), t]), h = (n.rows.find(r => r.ticker === t.ticker) || { qty: 0 }).qty; return [[t.kind === 'Buy' ? 'Total cost' : 'Cash received', tzs(Math.abs(n.cash - b.cash))], ['Cash after', tzs(n.cash)], ...(t.kind === 'Income' ? [] : [[`${t.ticker} after`, fmt(h)]])]; })();
+      const rows = bad ? [['Cash now', tzs(b.cash)], [`${esc(t.ticker)} held`, fmt(held)]] : (() => { const n = book([...entries(), t]), h = (n.rows.find(r => r.ticker === t.ticker) || { qty: 0 }).qty; return [[t.kind === 'Buy' ? 'Total cost' : 'Cash received', tzs(Math.abs(n.cash - b.cash))], ['Cash after', tzs(n.cash)], ...(t.kind === 'Income' ? [] : [[`${esc(t.ticker)} after`, fmt(h)]])]; })();
       $('trReview').innerHTML = rows.map(([k, v]) => `<div class="kv"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
     }
     function saveTrade(ev) {
@@ -2527,7 +2529,7 @@
       }
       function read() {
         const i = S.at == null ? N - 1 : S.at, d = HISTORY[S.ticker][i], prev = i ? HISTORY[S.ticker][i - 1].c : d.o, e = assetOf(S.ticker), f = ma(S.ticker, 20)[i], s = ma(S.ticker, 50)[i];
-        $('proRead').innerHTML = S.other ? (() => { const b = Math.max(0, Math.ceil(S.from)), k = t => (HISTORY[t][i].c / HISTORY[t][b].c - 1) * 100; return `<span><b>${name(i)}</b> against ${name(b)}</span><span><i style="background:${C.blue}"></i>${S.ticker} ${chg(k(S.ticker))}</span><span><i style="background:#1F4F40"></i>${S.other} ${chg(k(S.other))}</span>`; })()
+        $('proRead').innerHTML = S.other ? (() => { const b = Math.max(0, Math.ceil(S.from)), k = t => (HISTORY[t][i].c / HISTORY[t][b].c - 1) * 100; return `<span><b>${name(i)}</b> against ${name(b)}</span><span><i style="background:${C.blue}"></i>${esc(S.ticker)} ${chg(k(S.ticker))}</span><span><i style="background:#1F4F40"></i>${esc(S.other)} ${chg(k(S.other))}</span>`; })()
           : `<span><b>${name(i)}</b></span><span>Open <b>${fmt(d.o)}</b></span><span>High <b>${fmt(d.h)}</b></span><span>Low <b>${fmt(d.l)}</b></span><span>Close <b>${fmt(d.c)}</b></span>${chg((d.c / prev - 1) * 100)}<span>Volume <b>${big(d.v)}</b></span>${S.fast && f ? `<span><i style="background:${C.blue}"></i>Average 20 <b>${fmt(f, f < 1000 ? 1 : 0)}</b></span>` : ''}${S.slow && s ? `<span><i style="background:#1F4F40"></i>Average 50 <b>${fmt(s, s < 1000 ? 1 : 0)}</b></span>` : ''}`;
         cv.setAttribute('aria-label', `Price chart of ${e.name}, synthetic sessions ${name(Math.ceil(S.from))} to ${name(Math.min(N, Math.floor(S.to)) - 1)}. ${name(i)}: close ${fmt(d.c)}. Use left and right arrows to read each session, plus and minus to zoom.`);
       }
@@ -3623,7 +3625,7 @@
   }
 
   /* ---------- Wiring ---------- */
-  const CALC = { fs, dcf, bond, risk, signals, screen }, DRAW = { statements: fs, signals, risk, evidence, valuation: dcf, equities: screen, 'fixed-income': bond, market: provenance }, draw = v => { if (DRAW[v]) DRAW[v](); };
+  const CALC = { fs, dcf, bond, risk, signals, screen }, DRAW = { statements: fs, signals, risk, evidence, valuation: dcf, equities: screen, 'fixed-income': bond, market: provenance }, draw = v => { if (Object.hasOwn(DRAW, v)) DRAW[v](); };
   main.addEventListener('input', e => { const k = e.target.dataset.calc; if (!k) return; S.inputs[e.target.id] = e.target.value.slice(0, 40); later(); CALC[k](); });
   main.addEventListener('change', e => { if (e.target.id === 'fcT') loadFacts(); });
   main.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && ACT[b.dataset.act]) ACT[b.dataset.act](b.dataset.id); });
@@ -3935,7 +3937,7 @@
     const q = d.quality; $('tsMeta').innerHTML = kv([...META.map(k => [k === 'asOf' ? 'As of' : k === 'generatedAt' ? 'Generated' : k[0].toUpperCase() + k.slice(1), esc(d.meta[k])]), ['Companies', d.ids.length], ['Sessions', d.calendar.length], ['Missing closes', fmt(q.gaps)]]);
     $('tsQuality').innerHTML = table(['Check', 'Records', 'Result'], q.checks.map(c => [c.name, fmt(c.seen), !c.seen ? 'No data' : c.bad ? `${c.bad} flagged` : 'Pass'])) + (q.issues.length ? `<h4 style="margin:14px 0 4px">Flagged</h4>${table(['Where', 'What'], q.issues.slice(0, 20).map(i => [esc(i.where), esc(i.what)]))}` : ''); $('tsOut').innerHTML = tested || '<p class="muted">Not run yet.</p>';
   }
-  const DRAW = { 'sim-market': drawMarket, 'sim-company': drawCompany, 'sim-bonds': drawBonds, 'sim-portfolio': drawPortfolio, 'sim-research': drawResearch, 'sim-tests': drawTests }, draw = v => { if (DRAW[v] && M) DRAW[v](M); };
+  const DRAW = { 'sim-market': drawMarket, 'sim-company': drawCompany, 'sim-bonds': drawBonds, 'sim-portfolio': drawPortfolio, 'sim-research': drawResearch, 'sim-tests': drawTests }, draw = v => { if (Object.hasOwn(DRAW, v) && M) DRAW[v](M); };
 
   /* ---------- Exports, reports, import assistant ---------- */
   const bare = ds => { const { generatedAt, ...meta } = ds.meta; return JSON.stringify([meta, ds.calendar, ds.issuers, ds.prices, ds.quarterly, ds.dividends, ds.bonds, ds.portfolio, ds.research]); };

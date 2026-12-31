@@ -9,11 +9,13 @@ import {
   Building2,
   Calculator,
   ChartNoAxesCombined,
+  ClipboardCheck,
   FileText,
   FlaskConical,
   Landmark,
   Menu,
   Search,
+  ShieldCheck,
   Wallet,
   X,
 } from "lucide-react";
@@ -76,6 +78,8 @@ const navigationGroups = [
     label: "Learning", sw: "Kujifunza",
     items: [
       { label: "Learning Centre", sw: "Kituo cha kujifunza", href: "/academic-research", icon: FlaskConical },
+      { label: "Evidence and readiness", sw: "Ushahidi na utayari", href: "/evidence", icon: ShieldCheck },
+      { label: "Help test TEI", sw: "Saidia kujaribu TEI", href: "/user-test", icon: ClipboardCheck },
     ],
   },
 ];
@@ -83,7 +87,7 @@ const navigationGroups = [
 const navigation = navigationGroups.flatMap(group => group.items);
 
 /** Pages whose own text is available in Kiswahili. The menu is translated everywhere. */
-const TRANSLATED = ["/investor-tools", "/treasury-calculator"];
+const TRANSLATED = ["/investor-tools", "/treasury-calculator", "/user-test"];
 
 export function TeiAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();

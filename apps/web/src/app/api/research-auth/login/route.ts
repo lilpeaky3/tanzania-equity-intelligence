@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { storeResearchSession } from "@/lib/research-session";
+import { isEmail } from "@/lib/email";
 
 export const runtime = "nodejs";
 
@@ -12,7 +13,7 @@ export async function POST(request: NextRequest) {
   try { body = await request.json(); } catch { return NextResponse.json({ detail: "Enter a valid email and password." }, { status: 400 }); }
   if (
     typeof body.email !== "string" ||
-    !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(body.email.trim()) ||
+    !isEmail(body.email.trim()) ||
     typeof body.password !== "string" ||
     body.password.length < 1 || body.password.length > 256
   ) {

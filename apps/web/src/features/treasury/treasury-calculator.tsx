@@ -3,6 +3,7 @@
 import { useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { useLanguage, useText } from "../../lib/i18n";
 import { formatPercent, formatTsh } from "../../lib/display";
+import auctions from "./bot-auctions.json";
 import styles from "./treasury-calculator.module.css";
 
 type BondResult = {
@@ -85,6 +86,33 @@ function Field({ label, ...input }: { label: string } & InputHTMLAttributes<HTML
   );
 }
 
+/** Ready-made real auctions, or the person's own figures. */
+function Example({ value, onChange, options }: { value: number; onChange: (index: number) => void; options: string[] }) {
+  const t = useText();
+  return (
+    <label className={styles.field}>
+      {t("Fill in from a real auction", "Jaza kutoka mnada halisi")}
+      <select value={value} onChange={(event) => onChange(Number(event.target.value))}>
+        <option value={-1}>{t("My own figures", "Takwimu zangu")}</option>
+        {options.map((option, index) => <option key={option} value={index}>{option}</option>)}
+      </select>
+    </label>
+  );
+}
+
+function Published({ published, tei, why }: { published: string; tei: string; why?: string }) {
+  const t = useText();
+  const gap = Math.abs(Number(published) - Number(tei));
+  return (
+    <p className={styles.published}>
+      <strong>{t(`Bank of Tanzania published ${published}%.`, `Benki Kuu ya Tanzania ilitangaza ${published}%.`)}</strong>{" "}
+      {gap < 0.00005
+        ? t("TEI gives exactly the same yield.", "TEI inatoa mapato yale yale.")
+        : `${t(`TEI gives ${tei}%, a difference of ${gap.toFixed(4)} points.`, `TEI inatoa ${tei}%, tofauti ya pointi ${gap.toFixed(4)}.`)} ${why ?? ""}`}
+    </p>
+  );
+}
+
 function Metric({ label, value }: { label: string; value: ReactNode }) {
   return (
     <div className={styles.metric}>
@@ -98,6 +126,9 @@ function BondForm() {
   const t = useText();
   const locale = useLanguage() === "sw" ? "sw-TZ" : "en-GB";
   const { state, run, reset } = useCalculation<BondResult>("bond");
+  const [picked, setPicked] = useState(-1);
+  const [edited, setEdited] = useState(false);
+  const auction = picked >= 0 ? auctions.bonds[picked] : null;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -119,19 +150,21 @@ function BondForm() {
     <section className={styles.card}>
       <h2>{t("Treasury bond", "Hatifungani ya Serikali")}</h2>
       <p className={styles.help}>
-        {t("Enter the terms from the Bank of Tanzania notice. Example values are filled in.", "Ingiza masharti kutoka tangazo la Benki Kuu ya Tanzania. Takwimu za mfano zimeshajazwa.")}
+        {t("Enter the terms from the Bank of Tanzania notice, or choose a real auction. Prices in published auction results leave out accrued interest, so set the price type to match.", "Ingiza masharti kutoka tangazo la Benki Kuu ya Tanzania, au chagua mnada halisi. Bei zinazotangazwa kwenye matokeo ya mnada hazina riba iliyolimbikizwa, hivyo chagua aina ya bei inayolingana.")}
       </p>
-      <form onSubmit={submit} onChange={reset}>
+      <Example value={picked} onChange={(index) => { setPicked(index); setEdited(false); reset(); }}
+        options={auctions.bonds.map((bond) => `${t("Bond", "Hati")} ${bond.number}, ${percent(bond.coupon)}, ${showDate(bond.auction, locale)}`)} />
+      <form key={picked} onSubmit={submit} onChange={() => { setEdited(true); reset(); }}>
         <div className={styles.grid}>
-          <Field label={t("Settlement date", "Tarehe ya malipo")} name="settlement" type="date" defaultValue="2026-10-16" />
-          <Field label={t("Maturity date", "Tarehe ya kuiva")} name="maturity" type="date" defaultValue="2051-10-16" />
-          <Field label={t("Coupon rate (% a year)", "Riba ya kuponi (% kwa mwaka)")} name="coupon" type="number" min="0" max="99" step="any" defaultValue="12.75" />
-          <Field label={t("Coupon day of month", "Siku ya mwezi ya kulipwa kuponi")} name="couponDay" type="number" min="1" max="31" step="1" defaultValue="16" />
+          <Field label={t("Settlement date", "Tarehe ya malipo")} name="settlement" type="date" defaultValue={auction?.settlement ?? "2026-10-16"} />
+          <Field label={t("Maturity date", "Tarehe ya kuiva")} name="maturity" type="date" defaultValue={auction?.maturity ?? "2051-10-16"} />
+          <Field label={t("Coupon rate (% a year)", "Riba ya kuponi (% kwa mwaka)")} name="coupon" type="number" min="0" max="99" step="any" defaultValue={auction ? Number(auction.coupon) * 100 : "12.75"} />
+          <Field label={t("Coupon day of month", "Siku ya mwezi ya kulipwa kuponi")} name="couponDay" type="number" min="1" max="31" step="1" defaultValue={auction ? Number(auction.maturity.slice(8)) : "16"} />
           <Field label={t("Face value (TSh)", "Thamani ya hati (TSh)")} name="face" type="number" min="1" step="any" defaultValue="1000000" />
-          <Field label={t("Price per 100", "Bei kwa kila 100")} name="price" type="number" min="0.0001" step="any" defaultValue="100" />
+          <Field label={t("Price per 100", "Bei kwa kila 100")} name="price" type="number" min="0.0001" step="any" defaultValue={auction?.price ?? "100"} />
           <label className={styles.field}>
             {t("Price type", "Aina ya bei")}
-            <select name="priceType" defaultValue="dirty">
+            <select name="priceType" defaultValue={auction ? "clean" : "dirty"}>
               <option value="dirty">{t("Includes accrued interest", "Pamoja na riba iliyolimbikizwa")}</option>
               <option value="clean">{t("Excludes accrued interest", "Bila riba iliyolimbikizwa")}</option>
             </select>
@@ -156,6 +189,8 @@ function BondForm() {
               <Metric label={t("Yield, twice-yearly", "Mapato, mara mbili kwa mwaka")} value={percent(result.nominal_yield)} />
               <Metric label={t("Yield, annual effective", "Mapato halisi ya mwaka")} value={percent(result.effective_annual_yield)} />
             </dl>
+            {auction && !edited ? <Published published={auction.yield} tei={(Number(result.nominal_yield) * 100).toFixed(4)}
+              why={t("The Bank averages the yields of many bids, so a small gap is expected.", "Benki huchukua wastani wa mapato ya maombi mengi, hivyo tofauti ndogo inatarajiwa.")} /> : null}
             <details>
               <summary>{t(`Payment schedule (${result.cash_flows.length} payments)`, `Ratiba ya malipo (malipo ${result.cash_flows.length})`)}</summary>
               <table className={styles.table}>
@@ -191,6 +226,9 @@ function BondForm() {
 function BillForm() {
   const t = useText();
   const { state, run, reset } = useCalculation<BillResult>("bill");
+  const [picked, setPicked] = useState(-1);
+  const [edited, setEdited] = useState(false);
+  const auction = picked >= 0 ? auctions.bills[picked] : null;
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -208,13 +246,15 @@ function BillForm() {
   return (
     <section className={styles.card}>
       <h2>{t("Treasury bill", "Dhamana ya Serikali ya muda mfupi")}</h2>
-      <form onSubmit={submit} onChange={reset}>
+      <Example value={picked} onChange={(index) => { setPicked(index); setEdited(false); reset(); }}
+        options={auctions.bills.map((bill) => t(`Auction ${bill.number}, 21 October 2026, ${bill.days} days`, `Mnada ${bill.number}, 21 Oktoba 2026, siku ${bill.days}`))} />
+      <form key={picked} onSubmit={submit} onChange={() => { setEdited(true); reset(); }}>
         <div className={styles.grid}>
           <Field label={t("Face value (TSh)", "Thamani ya hati (TSh)")} name="face" type="number" min="1" step="any" defaultValue="1000000" />
-          <Field label={t("Price per 100", "Bei kwa kila 100")} name="price" type="number" min="0.0001" max="100" step="any" defaultValue="94" />
+          <Field label={t("Price per 100", "Bei kwa kila 100")} name="price" type="number" min="0.0001" max="100" step="any" defaultValue={auction?.price ?? "94"} />
           <label className={styles.field}>
             {t("Term", "Muda")}
-            <select name="days" defaultValue="364">
+            <select name="days" defaultValue={auction?.days ?? 364}>
               {[35, 91, 182, 364].map((days) => (
                 <option key={days} value={days}>{t(`${days} days`, `Siku ${days}`)}</option>
               ))}
@@ -239,6 +279,7 @@ function BillForm() {
               <Metric label={t("Yield before tax", "Mapato kabla ya kodi")} value={percent(result.gross_annual_yield)} />
               <Metric label={t("Yield after tax", "Mapato baada ya kodi")} value={percent(result.net_annual_yield)} />
             </dl>
+            {auction && !edited ? <Published published={auction.yield} tei={(Number(result.gross_annual_yield) * 100).toFixed(4)} /> : null}
             <p className={styles.help}>
               {t(
                 `Calculated by TEI, method ${state.reply.methodology_version}, on a 365-day year. For education, not investment advice.`,
@@ -259,6 +300,10 @@ export function TreasuryCalculator() {
       <h1>{t("Treasury calculator", "Kikokotoo cha dhamana za Serikali")}</h1>
       <BondForm />
       <BillForm />
+      <p className={styles.help}>
+        {t("Auction results come from the Bank of Tanzania, as reported by", "Matokeo ya mnada yanatoka Benki Kuu ya Tanzania, kama yalivyoripotiwa na")}{" "}
+        {auctions.sources.map((source, index) => <span key={source.url}>{index ? ", " : ""}<a href={source.url} target="_blank" rel="noopener noreferrer">{source.name}</a></span>)}.
+      </p>
     </main>
   );
 }
