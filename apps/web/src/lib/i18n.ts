@@ -33,9 +33,19 @@ export function useLanguage(): Language {
   return useSyncExternalStore(subscribe, readLanguage, () => "en");
 }
 
+const GLOSSARY = { hatifungani: "bond", gawio: "dividend", fahirisi: "index" } as const;
+
+/** Adds the English after these three money terms, once per phrase: "Gawio (dividend)". Also in public/tei-sw.js. */
+export function withEnglish(swahili: string): string {
+  return Object.entries(GLOSSARY).reduce(
+    (text, [word, english]) => text.replace(new RegExp(`\\b${word}\\b(?! \\()`, "i"), (found) => `${found} (${english})`),
+    swahili,
+  );
+}
+
 export type Translate = (english: string, swahili: string) => string;
 
 export function useText(): Translate {
   const language = useLanguage();
-  return useCallback((english, swahili) => (language === "sw" ? swahili : english), [language]);
+  return useCallback((english, swahili) => (language === "sw" ? withEnglish(swahili) : english), [language]);
 }

@@ -26,7 +26,7 @@
     // Figures
     'Sample index': 'Fahirisi ya mfano', 'Average dividend yield': 'Wastani wa mapato ya gawio', 'Before tax': 'Kabla ya kodi', 'Five-session turnover': 'Mauzo ya siku tano', 'Market breadth': 'Upana wa soko', 'up': 'juu', 'down': 'chini', 'up,': 'juu,', 'Demo portfolio': 'Jalada la mfano', 'YTD': 'mwaka huu', 'Portfolio day P&L': 'Faida au hasara ya siku', 'Against prior session': 'Dhidi ya siku iliyopita',
     'Sample market index': 'Fahirisi ya soko la mfano', 'Equal-weight index of 40 sample shares. Green and red mark each rise and fall.': 'Fahirisi ya hisa 40 za mfano zenye uzito sawa. Kijani ni kupanda, nyekundu ni kushuka.', 'over one month': 'kwa mwezi mmoja', 'over three months': 'kwa miezi mitatu', 'over six months': 'kwa miezi sita', 'over one year': 'kwa mwaka mmoja', 'High': 'Juu kabisa', 'Low': 'Chini kabisa', 'Source: TEI synthetic demo data': 'Chanzo: data za mfano za TEI', 'View as table': 'Ona kama jedwali', 'View as chart': 'Ona kama chati',
-    'Trading activity': 'Shughuli za soko', "Turnover in TZS billions, coloured by the session's index move": 'Mauzo kwa mabilioni ya TZS. Rangi inaonyesha mwelekeo wa fahirisi.', 'Session': 'Siku', 'Turnover': 'Mauzo', 'Index move': 'Mabadiliko ya fahirisi', 'Average': 'Wastani', 'Observation': 'Wakati', 'Index': 'Fahirisi', 'Move': 'Mabadiliko', 'Move %': 'Badiliko %', 'Start': 'Mwanzo', 'Last': 'Mwisho',
+    'Trading activity': 'Shughuli za soko', "Turnover in TZS billions, coloured by the session's index move": 'Mauzo kwa mabilioni ya TZS. Rangi inaonyesha mwelekeo wa fahirisi.', 'Session': 'Siku', 'Turnover': 'Mauzo', 'Index move': 'Mabadiliko ya fahirisi', 'Average': 'Wastani', 'Observation': 'Wakati', 'Index': 'Fahirisi', 'Move': 'Mabadiliko', 'Move %': '%', 'Start': 'Mwanzo', 'Last': 'Mwisho',
     'Equity gainers and decliners': 'Hisa zilizopanda na zilizoshuka', 'Day move across the six sample counters. Select one for detail.': 'Mabadiliko ya siku kwa hisa sita za mfano. Chagua moja kuona zaidi.', 'Gainers': 'Zilizopanda', 'Decliners': 'Zilizoshuka', 'No sample counter rose.': 'Hakuna hisa ya mfano iliyopanda.', 'No sample counter fell.': 'Hakuna hisa ya mfano iliyoshuka.',
     'Portfolio performance': 'Matokeo ya jalada', 'Demo portfolio at its current studio allocation': 'Jalada la mfano kwa mgao wa sasa', 'Open Portfolio Studio': 'Fungua jalada', 'Value': 'Thamani', 'Year to date': 'Tangu mwaka uanze', 'Day P&L': 'Faida ya siku', 'Allocation': 'Mgao', 'DSE equities': 'Hisa za DSE', 'Treasury bonds': 'Hatifungani za Serikali', 'Cash and money market': 'Fedha taslimu na soko la fedha',
     'Fixed-income highlights': 'Hatifungani kwa ufupi', 'Indicative demo yields by tenor': 'Mapato ya mfano kwa kila muda', 'Explore yield curve': 'Tazama mkondo wa mapato', 'Tenor': 'Muda', 'Coupon': 'Kuponi',
@@ -52,11 +52,14 @@
     [/^(TZS .+) of turnover$/, '$1 ya mauzo'], [/^(Conservative|Balanced|Growth|Aggressive|Income), ([\d.]+%) est\. yield$/, (m, a, b) => `${{ Conservative: 'Wa tahadhari', Balanced: 'Wa wastani', Growth: 'Wa ukuaji', Aggressive: 'Wa hatari kubwa', Income: 'Wa kipato' }[a]}, makadirio ya mapato ${b}`],
     [/^([\d.]+) wk ago$/, 'wiki $1'], [/^([\d.]+) mo ago$/, 'mwezi $1'], [/^([\d.]+) weeks? ago$/, 'wiki $1 zilizopita'], [/^([\d.]+) months? ago$/, 'miezi $1 iliyopita']
   ];
+  // English after these three money terms, once per phrase. Same rule as src/lib/i18n.ts.
+  const GLOSSARY = { hatifungani: 'bond', gawio: 'dividend', fahirisi: 'index' };
+  const withEnglish = s => Object.keys(GLOSSARY).reduce((t, w) => t.replace(new RegExp(`\\b${w}\\b(?! \\()`, 'i'), x => `${x} (${GLOSSARY[w]})`), s);
   function translate(text) {
     const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(text), key = m[2].replace(/\s+/g, ' '); if (!key || !/[A-Za-z]{2}/.test(key)) return null;
     let out = Object.prototype.hasOwnProperty.call(WORDS, key) ? WORDS[key] : null;
     if (out === null) for (const [pattern, to] of RULES) if (pattern.test(key)) { out = key.replace(pattern, to); break; }
-    return out === null || out === key ? null : m[1] + out + m[3];
+    return out === null || out === key ? null : m[1] + withEnglish(out) + m[3];
   }
   window.TEISwahili = { translate };
 

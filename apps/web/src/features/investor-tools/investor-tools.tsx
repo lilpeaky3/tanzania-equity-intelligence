@@ -194,7 +194,7 @@ function Radar({ areas, name, t }: { areas: CheckArea[]; name: string; t: Transl
       {[1, 2, 3].map((step) => <polygon key={step} points={ring(step * 30)} fill="none" stroke="#dbe4e1" />)}
       {areas.map((area, i) => { const [x, y] = point(i, 90); return <line key={area.name} x1="150" y1="132" x2={x} y2={y} stroke="#dbe4e1" />; })}
       <polygon points={areas.map((area, i) => point(i, 6 + area.score * 28).map((value) => value.toFixed(1)).join(",")).join(" ")} fill={TEAL} fillOpacity="0.22" stroke={TEAL} strokeWidth="2" strokeLinejoin="round" />
-      {areas.map((area, i) => { const [x, y] = point(i, 6 + area.score * 28), [tx, ty] = point(i, 112); return <g key={area.name}><circle cx={x} cy={y} r="4.5" fill={TEAL} stroke="#fff" strokeWidth="2" /><text x={tx} y={ty + 4} textAnchor={Math.abs(tx - 150) < 8 ? "middle" : tx > 150 ? "start" : "end"} dx={Math.abs(tx - 150) < 8 ? 0 : tx > 150 ? -8 : 8}>{label(t, area.name)}</text></g>; })}
+      {areas.map((area, i) => { const [x, y] = point(i, 6 + area.score * 28), [tx, ty] = point(i, 112), centred = Math.abs(tx - 150) < 8 || ty > 200; return <g key={area.name}><circle cx={x} cy={y} r="4.5" fill={TEAL} stroke="#fff" strokeWidth="2" /><text x={tx} y={ty + 4} textAnchor={centred ? "middle" : tx > 150 ? "start" : "end"} dx={centred ? 0 : tx > 150 ? -8 : 8}>{label(t, area.name)}</text></g>; })}
     </svg>
     <figcaption>{t(`${name} passes ${total} of 15 rules`, `${name} imefaulu kanuni ${total} kati ya 15`)}</figcaption>
   </figure>;

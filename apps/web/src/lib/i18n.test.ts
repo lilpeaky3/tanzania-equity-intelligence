@@ -22,3 +22,14 @@ describe("language choice", () => {
     expect(readLanguage()).toBe("sw");
   });
 });
+
+describe("English beside money terms", () => {
+  it("adds it once per phrase, for three words only", async () => {
+    const { withEnglish } = await import("./i18n");
+    expect(withEnglish("Hatifungani ya Serikali")).toBe("Hatifungani (bond) ya Serikali");
+    expect(withEnglish("Wastani wa mapato ya gawio")).toBe("Wastani wa mapato ya gawio (dividend)");
+    expect(withEnglish("Fahirisi ya mfano")).toBe("Fahirisi (index) ya mfano");
+    expect(withEnglish("Kodi ya zuio")).toBe("Kodi ya zuio");
+    expect(withEnglish("Gawio (dividend)")).toBe("Gawio (dividend)");
+  });
+});
