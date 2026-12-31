@@ -45,9 +45,12 @@
 .research-metrics article { min-width:0; display:grid; gap:8px; border:1px solid #e0e9e6; border-radius:10px; padding:15px; background:#fff; }
 .research-metrics span { color:#849590; font-size:12px; letter-spacing:.1em; }
 .research-metrics strong { color:#27464c; font-size:21px; }
-.research-filter { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; }
+.research-filter { display:grid; grid-template-columns:2fr 1fr 1fr; gap:12px; align-items:end; }
+.research-filter:has(> button) { grid-template-columns:2fr auto 1fr 1fr; }
+.research-filter > button { min-height:40px; border:0; border-radius:7px; background:#1f6b61; padding:0 14px; color:#fff; font:inherit; font-size:12px; font-weight:700; cursor:pointer; }
+.research-filter > button:disabled { opacity:.6; cursor:wait; }
 .research-hint { margin:12px 0 0; }
 .research-error,.research-notice { padding:12px 14px; border-radius:8px; font-size:12px; }
 .research-error { background:#fff0f0; color:#902f2f; }
 .research-notice { background:#edf7f1; color:#286443; }
-@media(max-width:720px) { .research-content { padding:25px 14px 44px; } .research-heading { align-items:flex-start; flex-direction:column; } .research-report-list,.research-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .research-filter { grid-template-columns:1fr; } .research-company-banner { align-items:flex-start; flex-direction:column; } .research-company-banner>div+div { text-align:left; } .research-card { padding:15px; } }
+@media(max-width:720px) { .research-content { padding:25px 14px 44px; } .research-heading { align-items:flex-start; flex-direction:column; } .research-report-list,.research-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); } .research-filter,.research-filter:has(> button) { grid-template-columns:1fr; } .research-company-banner { align-items:flex-start; flex-direction:column; } .research-company-banner>div+div { text-align:left; } .research-card { padding:15px; } }

@@ -35,6 +35,7 @@
 .academic-input-help svg { flex: 0 0 auto; color: #78998c; }
 .academic-run-button { display: inline-flex; min-height: 37px; align-items: center; justify-content: center; gap: 7px; border: 1px solid #146d62; border-radius: 6px; background: #177c71; padding: 8px 13px; color: #fff; cursor: pointer; font-size:12px; font-weight: 650; }
 .academic-run-button:hover:not(:disabled) { background: #0e655c; }
+.academic-input-panel > button:not([class]) { justify-self: start; align-self: flex-start; min-height: 36px; border: 1px solid #146d62; border-radius: 6px; background: #fff; padding: 0 13px; color: #146d62; cursor: pointer; font-size: 12px; font-weight: 650; }
 .academic-run-button:disabled { cursor: progress; opacity: .6; }
 .academic-spinner { animation: academic-spin 1s linear infinite; }
 @keyframes academic-spin { to { transform: rotate(360deg); } }
@@ -193,6 +194,7 @@
   .academic-account-panel { padding: 13px 12px; }
   .academic-account-heading { align-items: flex-start; flex-direction: column; }
   .academic-auth-form { flex-direction: column; align-items: stretch; }
+  .academic-auth-form label { flex: 0 0 auto; }
   .academic-auth-form small { max-width: none; }
   .academic-project-controls { flex-direction: column; align-items: stretch; }
   .academic-user-email { display: none; }

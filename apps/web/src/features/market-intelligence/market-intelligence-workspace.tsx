@@ -381,15 +381,17 @@ function DailyPriceChart({ instrument, bars }: { instrument: string; bars: Marke
 }
 
 function SyntheticMarketWorkspacePreview() {
-  const rows = SANDBOX_TICKERS.slice(0, 12).map((ticker) => {
+  const allRows = SANDBOX_TICKERS.map((ticker) => {
     const history = seriesFor(ticker);
     const latest = history.at(-1)!;
     const previous = history.at(-2)!;
     const change = latest.close - previous.close;
     return { ...latest, change, changePct: previous.close ? change / previous.close * 100 : 0 };
   });
-  const totalTurnover = rows.reduce((sum, row) => sum + row.turnover, 0);
-  const totalVolume = rows.reduce((sum, row) => sum + row.volume, 0);
+  // Totals cover all 40 instruments; the table lists the first 12.
+  const rows = allRows.slice(0, 12);
+  const totalTurnover = allRows.reduce((sum, row) => sum + row.turnover, 0);
+  const totalVolume = allRows.reduce((sum, row) => sum + row.volume, 0);
   return (
     <section className="market-card" aria-label="Synthetic market intelligence preview">
       <div className="market-kicker">SIMULATION MODE · TEI_SYNTHETIC_DEMO</div>
