@@ -1,13 +1,17 @@
 """Private Supabase Storage adapter. Bucket must be pre-created as private."""
 from __future__ import annotations
 
+import logging
 import os
 from collections.abc import Callable
 from urllib.parse import quote
 
 import httpx
 
-from .malware_scanning import ClamAVScanner
+from .malware_scanning import ClamAVScanner, EvidenceRejected
+
+
+logger = logging.getLogger(__name__)
 
 
 class SupabasePrivateEvidenceStore:
@@ -26,9 +30,20 @@ class SupabasePrivateEvidenceStore:
         if self._malware_scan is None:
             raise RuntimeError("Evidence uploads are disabled until a malware scanner is configured.")
         if not self._malware_scan(content):
-            raise RuntimeError("Evidence upload rejected by malware scanning.")
-        self._verify_private_bucket()
-        self._request("POST",key,content)
+            raise EvidenceRejected("Evidence upload rejected by malware scanning.")
+        try:
+            self._verify_private_bucket()
+        except httpx.HTTPError as exc:
+            raise RuntimeError("Private evidence storage could not be reached.") from exc
+        try:
+            self._request("POST",key,content)
+        except httpx.HTTPError as exc:
+            # The file may have arrived even though the answer did not, so remove it.
+            try:
+                self.delete(key)
+            except (httpx.HTTPError, RuntimeError):
+                logger.error("Could not confirm removal of evidence object %s after a failed upload.", key)
+            raise RuntimeError("Private evidence storage did not confirm the upload.") from exc
 
     def delete(self,key:str)->None:
         self._request("DELETE",key,None)
@@ -63,7 +78,8 @@ class SupabasePrivateEvidenceStore:
         url=f"{self.base_url}/storage/v1/object/{quote(self.bucket,safe='')}/{quote(key,safe='/')}"
         headers={"apikey":self.service_key,"Authorization":f"Bearer {self.service_key}"}
         if method=="POST":
-            headers["Content-Type"]="application/octet-stream"
+            # The bucket accepts only these two types, and the service has already checked the bytes.
+            headers["Content-Type"]="application/pdf" if (content or b"").startswith(b"%PDF-") else "text/csv"
             headers["x-upsert"]="false"
         response=httpx.request(method,url,headers=headers,content=content,timeout=30.0)
         if response.status_code not in (200,201,204):

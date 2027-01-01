@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serviceHeaders, tooManyRequests } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -57,7 +58,7 @@ export async function POST(request: NextRequest) {
   try {
     const upstream = await fetch(target, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-tei-api-key": serviceSecret },
+      headers: serviceHeaders(request, serviceSecret),
       body,
       cache: "no-store",
       redirect: "manual",
@@ -66,6 +67,7 @@ export async function POST(request: NextRequest) {
     if (upstream.status >= 300 && upstream.status < 400) {
       return NextResponse.json({ detail: "Calculation service returned an unexpected redirect." }, { status: 502 });
     }
+    if (upstream.status === 429) return tooManyRequests(upstream.headers.get("retry-after") ?? 60);
     const responseBody = await upstream.text();
     let payload: unknown;
     try { payload = JSON.parse(responseBody); } catch {

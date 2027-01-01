@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { supabaseConfig } from "@/lib/research-session";
 import { isEmail } from "@/lib/email";
+import { refuseIfTooMany, visitor } from "@/lib/rate-limit";
+import { linkOrigin } from "@/lib/trusted-origin";
 
 export const runtime = "nodejs";
 
@@ -23,8 +25,12 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ detail: "Password recovery is not configured on this deployment." }, { status: 503 });
   }
 
+  // The account limit applies whether or not the account exists, so it reveals nothing.
+  const refused = await refuseIfTooMany([["recover-address", visitor(request)], ["recover-account", email]]);
+  if (refused) return refused;
+
   try {
-    const redirectTo = new URL("/reset-password", request.nextUrl.origin).toString();
+    const redirectTo = new URL("/reset-password", linkOrigin(request.headers)).toString();
     const response = await fetch(
       `${config.url}/auth/v1/recover?redirect_to=${encodeURIComponent(redirectTo)}`,
       {

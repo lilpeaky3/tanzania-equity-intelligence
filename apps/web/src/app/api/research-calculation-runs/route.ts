@@ -4,22 +4,12 @@ import {
   supabaseRequestHeaders,
   supabaseRestUrl,
 } from "@/lib/research-session";
-import { validateCalculationRunPayload } from "@/lib/calculation-run-validation";
+import { UUID_PATTERN, validateCalculationRunPayload } from "@/lib/calculation-run-validation";
+import { engineAgrees, markedMetadata, readVerification } from "@/lib/calculation-verification";
+import { refuseIfTooMany } from "@/lib/rate-limit";
+import { dataFailure, readRows } from "@/lib/supabase-data";
 
 export const runtime = "nodejs";
-
-async function readPayload(response: Response) {
-  const raw = await response.text();
-  let payload: unknown = null;
-  try { payload = raw ? JSON.parse(raw) : null; } catch { /* handled below */ }
-  if (!response.ok) {
-    const detail = typeof payload === "object" && payload !== null && "message" in payload
-      ? String((payload as { message: unknown }).message)
-      : "The calculation snapshot could not be saved.";
-    throw new Error(detail);
-  }
-  return payload;
-}
 
 export async function GET(request: NextRequest) {
   try {
@@ -27,6 +17,7 @@ export async function GET(request: NextRequest) {
     if (!session) return NextResponse.json({ detail: "Sign in to access calculation history." }, { status: 401 });
     const projectId = request.nextUrl.searchParams.get("projectId");
     if (!projectId) return NextResponse.json({ detail: "A research project ID is required." }, { status: 400 });
+    if (!UUID_PATTERN.test(projectId)) return NextResponse.json({ detail: "Project not found." }, { status: 404 });
 
     const query = new URLSearchParams({
       select: "id,calculation_key,method_version,engine_version,input_payload,assumptions,result_payload,source_references,metadata,input_sha256,result_sha256,created_at",
@@ -39,10 +30,11 @@ export async function GET(request: NextRequest) {
       headers: supabaseRequestHeaders(session.accessToken),
       cache: "no-store",
     });
-    const runs = await readPayload(response);
+    const rows = await readRows(response) as Array<Record<string, unknown>>;
+    const runs = rows.map((row) => ({ ...row, verification: readVerification(row, session.user.id, projectId) }));
     return NextResponse.json({ runs });
   } catch (error) {
-    return NextResponse.json({ detail: error instanceof Error ? error.message : "Could not load calculation history." }, { status: 503 });
+    return dataFailure(error, { failed: "Could not load calculation history." });
   }
 }
 
@@ -58,7 +50,16 @@ export async function POST(request: NextRequest) {
     const validated = validateCalculationRunPayload(body);
     if (!validated.ok) return NextResponse.json({ detail: validated.detail }, { status: 400 });
 
+    const refused = await refuseIfTooMany([["calculation-save-user", session.user.id]]);
+    if (refused) return refused;
+
     const { value, inputSha256, resultSha256 } = validated;
+    // The fingerprints show a record has not changed. They do not show who worked out the result,
+    // so TEI calculates it again and records whether it agrees.
+    const agreed = await engineAgrees(value);
+    const metadata = markedMetadata(value.metadata, agreed
+      ? { ownerId: session.user.id, projectId: value.projectId, inputSha256, resultSha256 }
+      : null);
     const headers = supabaseRequestHeaders(session.accessToken);
     const response = await fetch(supabaseRestUrl("research_calculation_runs"), {
       method: "POST",
@@ -73,19 +74,20 @@ export async function POST(request: NextRequest) {
         assumptions: value.assumptions,
         result_payload: value.result,
         source_references: value.sourceReferences,
-        metadata: value.metadata,
+        metadata,
         input_sha256: inputSha256,
         result_sha256: resultSha256,
         idempotency_key: value.idempotencyKey ?? null,
       }),
       cache: "no-store",
     });
-    const saved = await readPayload(response) as Array<{ id: string; created_at: string }>;
+    const saved = await readRows(response) as Array<{ id: string; created_at: string }>;
     if (!saved[0]?.id) throw new Error("The calculation snapshot was not returned after saving.");
-    return NextResponse.json({ id: saved[0].id, createdAt: saved[0].created_at, inputSha256, resultSha256 }, { status: 201 });
+    return NextResponse.json({ id: saved[0].id, createdAt: saved[0].created_at, inputSha256, resultSha256, verification: agreed ? "server_verified" : "user_submitted" }, { status: 201 });
   } catch (error) {
-    const message = error instanceof Error ? error.message : "Could not save calculation snapshot.";
-    const status = message.includes("duplicate key") ? 409 : 503;
-    return NextResponse.json({ detail: status === 409 ? "This calculation snapshot has already been saved." : message }, { status });
+    return dataFailure(error, {
+      failed: "Could not save the calculation snapshot.",
+      duplicate: "This calculation snapshot has already been saved.",
+    });
   }
 }

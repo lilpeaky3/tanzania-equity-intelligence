@@ -1219,7 +1219,7 @@ export function ValuationStudioWorkspace() {
             return <article key={String(run.id)}>
               <header><strong>{key}</strong><span>{String(metadata.issuer_code ?? "Issuer not captured")} · {String(metadata.security_code ?? "Security not specified")}</span></header>
               <p>{valueLabel}</p>
-              <small>Method {String(run.method_version ?? "")} · calculated {String(metadata.calculated_at ?? run.created_at ?? "")} · saved {String(run.created_at ?? "")}</small>
+              <small>Method {String(run.method_version ?? "")} · calculated {String(metadata.calculated_at ?? run.created_at ?? "")} · saved {String(run.created_at ?? "")} · {isRecord(run.verification) && run.verification.status === "server_verified" ? "result confirmed by TEI when saved" : "as submitted, not confirmed by TEI"}</small>
               <details><summary>Inputs and evidence</summary><pre>{JSON.stringify({ input: run.input_payload, sources: run.source_references, metadata }, null, 2)}</pre></details>
               <code>Input fingerprint {String(run.input_sha256 ?? "").slice(0, 16)} · result {String(run.result_sha256 ?? "").slice(0, 16)}</code>
             </article>;

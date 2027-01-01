@@ -26,7 +26,7 @@ This change does not create, rotate, or configure production secrets. Deployment
 
 ## Security limitations
 
-This is a shared service credential, not user authentication, user identity, role-based authorization, or tenant isolation. Any holder of the secret can call the calculation endpoints. The application still needs individual sign-in, per-user authorization, rate limits, abuse monitoring, TLS, request-size limits, and appropriate network restrictions before public production use.
+This is a shared service credential, not user authentication, user identity, role-based authorization, or tenant isolation. Any holder of the secret can call the calculation endpoints. Request limits and body-size limits are described in [Request protection, limits and headers](web-and-api-hardening.md). Abuse monitoring and network restrictions are still needed before public production use.
 
 Do not put the secret in client components, browser requests, local storage, analytics, error messages, or response bodies. Avoid logging request headers.
 

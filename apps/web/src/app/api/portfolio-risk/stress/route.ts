@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { serviceHeaders, tooManyRequests } from "../../../../lib/rate-limit";
 import { normalizePortfolioStressInput } from "../../../../lib/portfolio-stress-proxy";
 
 export const runtime = "nodejs";
@@ -66,11 +67,12 @@ export async function POST(request: NextRequest) {
   try {
     const upstream = await fetch(target, {
       method: "POST",
-      headers: { "content-type": "application/json", "x-tei-api-key": serviceSecret },
+      headers: serviceHeaders(request, serviceSecret),
       cache: "no-store",
       body: JSON.stringify(payload),
       signal: AbortSignal.timeout(20_000),
     });
+    if (upstream.status === 429) return tooManyRequests(upstream.headers.get("retry-after") ?? 60);
     const responseBody = await upstream.text();
     let responsePayload: unknown;
     try {

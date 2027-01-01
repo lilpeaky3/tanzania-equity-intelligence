@@ -8,16 +8,20 @@ from typing import Literal
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.concurrency import run_in_threadpool
 from pydantic import BaseModel, ConfigDict
 
 from app.api.calculations import router as calculations_router
 from app.api.extended_calculations import router as extended_calculations_router
 from app.api.issuer_reports import router as issuer_reports_router
 from app.api.market_data import router as market_data_router
+from app.api.service import CLIENT_PATTERN, router as service_router
 from app.application.market_data.postgres import PostgresMarketDataImportStore
 from app.application.issuer_reports.postgres import PostgresWorkflowStore
 from app.application.issuer_reports.services import IssuerReportService
 from app.application.issuer_reports.supabase_storage import SupabasePrivateEvidenceStore
+from app.application.rate_limit import RateLimiter
+from app.application.request_limits import RequestLimitsMiddleware, max_evidence_bytes
 
 logger = logging.getLogger(__name__)
 
@@ -73,11 +77,15 @@ class HealthResponse(BaseModel):
     timestamp: datetime
 
 
+# The endpoint catalogue at /docs stays on unless the operator switches it off.
+_docs_off = os.getenv("TEI_API_DOCS", "").strip().lower() == "off"
+
 app = FastAPI(
     title="Tanzania Equity Intelligence API",
     version="0.1.0",
     description="Evidence-first API for Tanzanian capital-market research.",
-    docs_url="/docs",
+    docs_url=None if _docs_off else "/docs",
+    openapi_url=None if _docs_off else "/openapi.json",
     redoc_url=None,
 )
 
@@ -87,6 +95,9 @@ web_origins = [
     for origin in os.getenv("TEI_WEB_ORIGINS", "").split(",")
     if origin.strip()
 ]
+if "*" in web_origins:
+    logger.error("TEI_WEB_ORIGINS contains '*', which is ignored. List each origin.")
+    web_origins = [origin for origin in web_origins if origin != "*"]
 if web_origins:
     app.add_middleware(
         CORSMiddleware,
@@ -100,6 +111,9 @@ app.include_router(calculations_router)
 app.include_router(extended_calculations_router)
 app.include_router(issuer_reports_router)
 app.include_router(market_data_router)
+app.include_router(service_router)
+
+app.state.rate_limiter = RateLimiter()
 
 # Durable adapters are enabled only when explicit server-side configuration exists.
 # No in-memory fallback is permitted for the HTTP workflow.
@@ -112,7 +126,7 @@ if os.getenv("SUPABASE_URL") and os.getenv("SUPABASE_SERVICE_ROLE_KEY"):
 app.state.issuer_workflow_store = workflow_store
 app.state.issuer_evidence_store = evidence_store
 app.state.issuer_report_service = (
-    IssuerReportService(workflow_store, evidence_store)
+    IssuerReportService(workflow_store, evidence_store, max_evidence_bytes=max_evidence_bytes())
     if workflow_store is not None and evidence_store is not None
     else None
 )
@@ -132,7 +146,7 @@ async def calculation_service_authentication(request: Request, call_next):
     only to this API. Health and OpenAPI documentation remain independently
     usable.
     """
-    if request.url.path.startswith("/api/v1/calculations/"):
+    if request.url.path.startswith(("/api/v1/calculations/", "/api/v1/service/")):
         expected = os.environ.get("TEI_API_SHARED_SECRET", "")
         if not expected:
             return JSONResponse(
@@ -145,7 +159,24 @@ async def calculation_service_authentication(request: Request, call_next):
                 status_code=401,
                 content={"detail": "Invalid or missing calculation service credential."},
             )
+        # The web server sends a keyed hash of the visitor's address. It is trusted because the
+        # caller has just proved it holds the service credential.
+        client = request.headers.get("x-tei-client", "")
+        if request.url.path.startswith("/api/v1/calculations/") and re.fullmatch(CLIENT_PATTERN, client):
+            wait = await run_in_threadpool(
+                request.app.state.rate_limiter.take, "calculation-address", client
+            )
+            if wait:
+                return JSONResponse(
+                    status_code=429,
+                    headers={"Retry-After": str(wait)},
+                    content={"detail": "Too many calculations. Wait a moment and try again."},
+                )
     return await call_next(request)
+
+
+# Added last so that it runs first, before anything reads the body.
+app.add_middleware(RequestLimitsMiddleware)
 
 
 @app.get("/health", response_model=HealthResponse, tags=["operations"])

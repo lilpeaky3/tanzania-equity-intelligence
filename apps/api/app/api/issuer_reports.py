@@ -8,6 +8,8 @@ from __future__ import annotations
 import base64
 import binascii
 from datetime import UTC, datetime
+import logging
+import threading
 from uuid import UUID, uuid4
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -30,14 +32,21 @@ from app.application.issuer_reports.valuation import (
 from app.domains.quantitative_finance.cost_of_capital import CalculationInputError
 from app.api.calculations import _serialize
 
-from .issuer_auth import authenticated_issuer_actor
+from app.application.issuer_reports.malware_scanning import EvidenceRejected
+from app.application.request_limits import max_base64_length, max_evidence_bytes
+
+from .issuer_auth import authenticated_issuer_actor, enforce_user_limit
 from app.application.issuer_reports.review_workflow import (
     RevisionCommand, ReviewCommand, create_revision, decide_review,
     list_approved_observations, validate_observation,
 )
 
 
+logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/issuer-reports", tags=["issuer reports"])
+
+# Each upload holds the whole file in memory while it is scanned and stored.
+_upload_slots = threading.BoundedSemaphore(2)
 
 
 class CandidateBatch(BaseModel):
@@ -81,6 +90,30 @@ def _raise_http(exc: WorkflowError) -> None:
     raise HTTPException(status_code=code, detail={"code": exc.code, "message": exc.message})
 
 
+def _store_evidence(
+    service: IssuerReportService, actor: ActorContext, report_id: UUID, command: RegisterEvidenceCommand,
+):
+    """Scan and store one file without telling the caller how storage or scanning failed."""
+    if not _upload_slots.acquire(blocking=False):
+        raise HTTPException(
+            status_code=503, detail="Other files are being scanned. Try again in a moment.",
+            headers={"Retry-After": "5"},
+        )
+    try:
+        return service.register_evidence(actor, report_id, command)
+    except WorkflowError as exc:
+        _raise_http(exc)
+    except EvidenceRejected:
+        raise HTTPException(status_code=422, detail="This file did not pass the malware scan.") from None
+    except (RuntimeError, ValueError) as exc:
+        logger.error("Evidence upload failed (error_type=%s): %s", type(exc).__name__, exc)
+        raise HTTPException(
+            status_code=503, detail="Evidence uploads are unavailable. The file was not saved.",
+        ) from None
+    finally:
+        _upload_slots.release()
+
+
 @router.get("")
 def list_reports(
     actor: ActorContext = Depends(authenticated_issuer_actor),
@@ -119,11 +152,18 @@ def get_workspace(
 
 @router.post("/{report_id}/evidence/upload", status_code=201)
 def upload_evidence(
+    request: Request,
     report_id: UUID,
     command: EvidenceUploadCommand,
     actor: ActorContext = Depends(authenticated_issuer_actor),
     service: IssuerReportService = Depends(get_workflow_service),
 ):
+    enforce_user_limit(request, "evidence-upload-user", actor)
+    limit = max_evidence_bytes()
+    if len(command.content_base64) > max_base64_length(limit):
+        raise HTTPException(
+            status_code=413, detail=f"The file is larger than the {limit / 1048576:g} MB limit.",
+        )
     try:
         content = base64.b64decode(command.content_base64, validate=True)
     except (binascii.Error, ValueError):
@@ -138,27 +178,19 @@ def upload_evidence(
         source_url=command.source_url,
         claimed_sha256=command.claimed_sha256,
     )
-    try:
-        return service.register_evidence(actor, report_id, evidence_command)
-    except WorkflowError as exc:
-        _raise_http(exc)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from None
+    return _store_evidence(service, actor, report_id, evidence_command)
 
 
 @router.post("/{report_id}/evidence", status_code=201)
 def register_evidence(
+    request: Request,
     report_id: UUID,
     command: RegisterEvidenceCommand,
     actor: ActorContext = Depends(authenticated_issuer_actor),
     service: IssuerReportService = Depends(get_workflow_service),
 ):
-    try:
-        return service.register_evidence(actor, report_id, command)
-    except WorkflowError as exc:
-        _raise_http(exc)
-    except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from None
+    enforce_user_limit(request, "evidence-upload-user", actor)
+    return _store_evidence(service, actor, report_id, command)
 
 
 @router.post("/{report_id}/extraction-runs", status_code=201)

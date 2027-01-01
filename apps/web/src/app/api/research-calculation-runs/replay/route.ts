@@ -5,6 +5,7 @@ import {
   supabaseRestUrl,
 } from "@/lib/research-session";
 import { resultFingerprint } from "@/lib/calculation-run-validation";
+import { refuseIfTooMany } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -101,6 +102,9 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ detail: "TEI_API_BASE_URL is invalid." }, { status: 500 });
     }
 
+    const refused = await refuseIfTooMany([["calculation-save-user", session.user.id]]);
+    if (refused) return refused;
+
     const replayResponse = await fetch(target, {
       method: "POST",
       headers: { "content-type": "application/json", "x-tei-api-key": serviceSecret },
@@ -120,7 +124,10 @@ export async function POST(request: NextRequest) {
     }
 
     const replayedResultHash = resultFingerprint(replayPayload.result);
-    const matches = replayedResultHash === saved.result_sha256;
+    // Compare with the stored result as well as its stored fingerprint, so an altered result
+    // beside a genuine fingerprint is not reported as a match.
+    const matches = replayedResultHash === saved.result_sha256 &&
+      replayedResultHash === resultFingerprint(saved.result_payload);
     return NextResponse.json({
       status: matches ? "matched" : "mismatch",
       runId: saved.id,
