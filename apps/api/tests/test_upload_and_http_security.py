@@ -2,6 +2,10 @@
 import base64
 from datetime import UTC, datetime
 import logging
+import os
+from pathlib import Path
+import subprocess
+import sys
 from unittest.mock import patch
 from uuid import uuid4
 
@@ -259,3 +263,19 @@ def test_every_answer_carries_safe_headers():
         assert response.headers["content-security-policy"].startswith("default-src 'none'")
     docs = client.get("/docs")
     assert docs.status_code == 200 and "content-security-policy" not in docs.headers
+
+
+@pytest.mark.parametrize("setting,allowed", [("*", None), ("*, https://tei.example", "https://tei.example")])
+def test_a_wildcard_never_opens_the_api_to_every_website(setting, allowed):
+    """The setting is read when the service starts, so each case starts a fresh one."""
+    code = (
+        "from fastapi.testclient import TestClient; from app.main import app; c = TestClient(app)\n"
+        "print([c.get('/health', headers={'origin': o}).headers.get('access-control-allow-origin')"
+        " for o in ('https://evil.example', 'https://tei.example')])"
+    )
+    done = subprocess.run(
+        [sys.executable, "-W", "ignore", "-c", code], cwd=Path(__file__).parents[1], capture_output=True, text=True,
+        env={**os.environ, "TEI_WEB_ORIGINS": setting, "TEI_DATABASE_URL": "", "SUPABASE_URL": ""}, check=True,
+    )
+    assert done.stdout.strip() == str([None, allowed])
+    assert "is ignored" in done.stderr
