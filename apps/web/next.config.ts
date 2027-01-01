@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { SAMPLE_DATA, SAMPLE_FILES, SAMPLE_PAGES } from "./src/config/sample-data";
+import { SECURITY_HEADERS } from "./src/config/security-headers";
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -15,19 +16,7 @@ const nextConfig: NextConfig = {
         ];
   },
   async headers() {
-    return [
-      {
-        source: "/:path*",
-        headers: [
-          // The home page frames its own dashboard, so same-origin framing stays allowed.
-          { key: "Content-Security-Policy", value: "frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" },
-          { key: "X-Frame-Options", value: "SAMEORIGIN" },
-          { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-          { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
-        ],
-      },
-    ];
+    return SECURITY_HEADERS;
   },
 };
 

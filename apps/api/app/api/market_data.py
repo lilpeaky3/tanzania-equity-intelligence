@@ -15,12 +15,12 @@ from app.application.market_data.csv_import import (
     DuplicateMarketDataImport, MarketSeriesType, import_dse_csv,
 )
 from app.application.market_data.postgres import PostgresMarketDataImportStore
-from app.api.issuer_auth import authenticated_issuer_actor
+from app.application.request_limits import MAX_CSV_BYTES
+from app.api.issuer_auth import authenticated_issuer_actor, enforce_user_limit
 
 _EAT = ZoneInfo("Africa/Dar_es_Salaam")
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/api/v1/market-data", tags=["market data"])
-MAX_CSV_BYTES = 25 * 1024 * 1024
 
 
 def get_market_store(request: Request) -> PostgresMarketDataImportStore:
@@ -41,6 +41,7 @@ async def import_market_csv(
 ):
     if Role.DATA_ADMIN not in actor.roles:
         raise HTTPException(status_code=403, detail="A global data_admin role is required.")
+    await run_in_threadpool(enforce_user_limit, request, "market-import-user", actor)
     if not filename.lower().endswith(".csv"):
         raise HTTPException(status_code=422, detail="filename must end in .csv")
     media_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()

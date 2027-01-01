@@ -9,6 +9,7 @@ of record, evidence hash and size, storage key, rights status, and candidate
 source provenance (copied from the registered evidence artifact).
 """
 import hashlib
+import logging
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from uuid import UUID, uuid4
@@ -50,6 +51,9 @@ _WORKSPACE_ROLES = frozenset(
 )
 
 
+logger = logging.getLogger(__name__)
+
+
 def _utc_now() -> datetime:
     return datetime.now(UTC)
 
@@ -69,6 +73,9 @@ def _verify_media(content: bytes, media_type: str) -> None:
             content.decode("utf-8")
         except UnicodeDecodeError as exc:
             raise InvalidInputError("CSV evidence must be UTF-8 text.") from exc
+        # Zero bytes never appear in CSV text, but do in programs and archives.
+        if b"\0" in content or content.startswith((b"%PDF-", b"MZ", b"PK\x03\x04")):
+            raise InvalidInputError("File content is not CSV despite the declared media type.")
 
 
 class IssuerReportService:
@@ -237,7 +244,12 @@ class IssuerReportService:
                     references={"report_id": str(report_id), "sha256": sha256},
                 )
         except BaseException:
-            self._objects.delete(key)
+            try:
+                self._objects.delete(key)
+            except Exception as cleanup_error:
+                # Report the original failure. The object name lets an operator finish the job.
+                logger.error("Could not remove unregistered evidence object %s (error_type=%s).",
+                             key, type(cleanup_error).__name__)
             raise
         return _summary(artifact)
 

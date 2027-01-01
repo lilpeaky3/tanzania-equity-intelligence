@@ -89,6 +89,8 @@ export interface ApprovedObservationDcfResponse {
   publication_note: string;
 }
 async function readError(response: Response): Promise<string> {
+  // Vercel refuses very large bodies itself, without a JSON message.
+  if (response.status === 413) return "This file is too large to upload.";
   try {
     const payload = await response.json();
     const detail = payload?.detail;

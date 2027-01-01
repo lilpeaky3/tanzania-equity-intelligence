@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { storeResearchSession } from "@/lib/research-session";
 import { isEmail } from "@/lib/email";
+import { refuseIfTooMany, visitor } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -19,6 +20,10 @@ export async function POST(request: NextRequest) {
   ) {
     return NextResponse.json({ detail: "Use a valid email and a password between 1 and 256 characters." }, { status: 400 });
   }
+
+  const from = visitor(request);
+  const refused = await refuseIfTooMany([["login-address", from], ["login-account", `${from} ${body.email.trim().toLowerCase()}`]]);
+  if (refused) return refused;
 
   try {
     const response = await fetch(`${url}/auth/v1/token?grant_type=password`, {

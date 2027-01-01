@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { refuseIfTooMany, visitor } from "@/lib/rate-limit";
 import { supabaseConfig } from "@/lib/research-session";
 
 export const runtime = "nodejs";
@@ -25,6 +26,9 @@ export async function POST(request: NextRequest) {
   } catch {
     return NextResponse.json({ detail: "Password reset is not configured on this deployment." }, { status: 503 });
   }
+  const refused = await refuseIfTooMany([["reset-address", visitor(request)]]);
+  if (refused) return refused;
+
   try {
     const response = await fetch(`${config.url}/auth/v1/user`, {
       method: "PUT",

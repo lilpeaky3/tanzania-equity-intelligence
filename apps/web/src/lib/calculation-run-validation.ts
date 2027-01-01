@@ -17,7 +17,7 @@ export type CalculationRunValidation =
   | { ok: true; value: CalculationRunPayload; inputSha256: string; resultSha256: string }
   | { ok: false; detail: string };
 
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+export const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const SHA256_PATTERN = /^[a-f0-9]{64}$/;
 
 function isObject(value: unknown): value is Record<string, unknown> {
@@ -34,6 +34,13 @@ function canonicalize(value: unknown): unknown {
 
 function hash(value: unknown): string {
   return createHash("sha256").update(JSON.stringify(canonicalize(value))).digest("hex");
+}
+
+/** Fingerprint of what was calculated and from which inputs. */
+export function inputFingerprint(run: {
+  calculationKey: string; methodVersion: string; engineVersion: string; input: unknown; assumptions: unknown;
+}): string {
+  return hash(run);
 }
 
 /** Fingerprint of a saved or replayed result. Key order does not matter. */
@@ -75,7 +82,7 @@ export function validateCalculationRunPayload(body: unknown): CalculationRunVali
     return { ok: false, detail: "A calculation snapshot cannot exceed 1 MB." };
   }
 
-  const inputSha256 = hash({ calculationKey, methodVersion, engineVersion, input: value.input, assumptions: value.assumptions });
+  const inputSha256 = inputFingerprint({ calculationKey, methodVersion, engineVersion, input: value.input, assumptions: value.assumptions });
   const resultSha256 = resultFingerprint(value.result);
   if (!SHA256_PATTERN.test(inputSha256) || !SHA256_PATTERN.test(resultSha256)) {
     return { ok: false, detail: "The calculation snapshot could not be fingerprinted." };

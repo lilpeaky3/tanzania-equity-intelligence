@@ -137,4 +137,50 @@ BEGIN
 END
 $test$;
 
+-- Saved calculations: private to their owner, and never changed once written.
+\i supabase/migrations/20261208154431_tei_reproducible_research_calculation_runs.sql
+SET ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', false);
+INSERT INTO public.research_calculation_runs
+  (project_id, owner_id, calculation_key, method_version, engine_version, input_payload, result_payload, input_sha256, result_sha256)
+VALUES ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+  'descriptive_statistics', '1', '1', '{}', '{}', repeat('a', 64), repeat('b', 64));
+SELECT set_config('request.jwt.claim.sub', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb', false);
+DO $test$
+DECLARE
+  claimed_owner uuid;
+BEGIN
+  IF EXISTS (SELECT 1 FROM public.research_calculation_runs) THEN
+    RAISE EXCEPTION 'cross-user calculation read unexpectedly succeeded';
+  END IF;
+  -- User B can neither write as User A nor attach a run to User A's project.
+  FOREACH claimed_owner IN ARRAY ARRAY[
+    'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa', 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb']::uuid[] LOOP
+    BEGIN
+      INSERT INTO public.research_calculation_runs
+        (project_id, owner_id, calculation_key, method_version, engine_version, input_payload, result_payload, input_sha256, result_sha256)
+      VALUES ('dddddddd-dddd-4ddd-8ddd-dddddddddddd', claimed_owner,
+        'descriptive_statistics', '1', '1', '{}', '{}', repeat('a', 64), repeat('b', 64));
+      RAISE EXCEPTION 'cross-user calculation write unexpectedly succeeded';
+    EXCEPTION WHEN insufficient_privilege THEN
+      NULL;
+    END;
+  END LOOP;
+  IF has_table_privilege(current_user, 'public.research_calculation_runs', 'UPDATE')
+     OR has_table_privilege(current_user, 'public.research_calculation_runs', 'DELETE')
+     OR has_table_privilege('anon', 'public.research_calculation_runs', 'SELECT') THEN
+    RAISE EXCEPTION 'calculation runs must be immutable and closed to visitors';
+  END IF;
+END
+$test$;
+RESET ROLE;
+DO $test$
+BEGIN
+  UPDATE public.research_calculation_runs SET calculation_key = 'changed';
+  RAISE EXCEPTION 'a saved calculation was changed';
+EXCEPTION WHEN raise_exception THEN
+  IF SQLERRM NOT LIKE '%immutable%' THEN RAISE; END IF;
+END
+$test$;
+
 \echo 'Identity migration and RLS smoke tests passed.'

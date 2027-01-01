@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { serviceHeaders, tooManyRequests } from "@/lib/rate-limit";
 
 const PATHS = new Map([
   ["bond", "/api/v1/calculations/fixed-income/treasury-bond"],
@@ -27,11 +28,12 @@ export async function POST(
   try {
     const response = await fetch(new URL(path, base), {
       method: "POST",
-      headers: { "Content-Type": "application/json", "X-TEI-API-Key": secret },
+      headers: serviceHeaders(request, secret),
       body,
       cache: "no-store",
       signal: AbortSignal.timeout(15_000),
     });
+    if (response.status === 429) return tooManyRequests(response.headers.get("retry-after") ?? 60);
     return NextResponse.json(await response.json(), { status: response.status });
   } catch {
     return NextResponse.json({ detail: "Service unavailable." }, { status: 502 });

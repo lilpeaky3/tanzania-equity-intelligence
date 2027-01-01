@@ -1,0 +1,15 @@
+{
+  "descriptive_statistics": { "path": "academic/descriptive-statistics", "fields": ["observations"] },
+  "pearson_correlation": { "path": "academic/correlation", "fields": ["x_observations", "y_observations"] },
+  "simple_linear_regression": { "path": "academic/regression", "fields": ["x_observations", "y_observations"] },
+  "dcf-fcff": { "path": "dcf/reproducible", "fields": ["forecast_free_cash_flows", "wacc", "terminal_growth_rate", "net_debt", "diluted_shares", "other_claims", "non_operating_assets", "valuation_date", "currency_code", "source_references", "issuer_code", "security_code"] },
+  "dcf-scenarios": { "path": "dcf/scenarios", "fields": ["scenarios"] },
+  "dcf-sensitivity": { "path": "dcf/sensitivity", "fields": ["forecast_free_cash_flows", "wacc_values", "terminal_growth_rates", "net_debt", "diluted_shares", "other_claims", "non_operating_assets"] },
+  "ddm-gordon-growth": { "path": "ddm/gordon-growth/reproducible", "fields": ["next_dividend_per_share", "cost_of_equity", "perpetual_growth_rate", "valuation_date", "currency_code", "source_references", "issuer_code", "security_code"] },
+  "ddm-gordon-growth-scenarios": { "path": "ddm/gordon-growth/scenarios", "fields": ["scenarios"] },
+  "ddm-gordon-growth-sensitivity": { "path": "ddm/gordon-growth/sensitivity", "fields": ["next_dividend_per_share", "cost_of_equity_values", "growth_rates"] },
+  "ddm-multistage": { "path": "ddm/multistage/reproducible", "fields": ["forecast_dividends_per_share", "cost_of_equity", "terminal_growth_rate", "valuation_date", "currency_code", "source_references", "issuer_code", "security_code"] },
+  "ddm-multistage-scenarios": { "path": "ddm/multistage/scenarios", "fields": ["scenarios"] },
+  "ddm-multistage-sensitivity": { "path": "ddm/multistage/sensitivity", "fields": ["forecast_dividends_per_share", "cost_of_equity_values", "growth_rates"] },
+  "asset-based-net-asset-value": { "path": "equity/asset-based", "fields": ["total_assets", "total_liabilities", "preferred_claims", "non_controlling_interest", "diluted_shares"] }
+}

@@ -5,24 +5,10 @@ import {
   supabaseRequestHeaders,
   supabaseRestUrl,
 } from "@/lib/research-session";
+import { UUID_PATTERN } from "@/lib/calculation-run-validation";
+import { dataFailure, readRows } from "@/lib/supabase-data";
 
 export const runtime = "nodejs";
-
-
-async function readPayload(response: Response) {
-  const raw = await response.text();
-  let payload: unknown = null;
-  try { payload = raw ? JSON.parse(raw) : null; } catch { /* handled below */ }
-  if (!response.ok) {
-    const detail = typeof payload === "object" && payload !== null && "message" in payload
-      ? String((payload as { message: unknown }).message)
-      : typeof payload === "object" && payload !== null && "details" in payload
-        ? String((payload as { details: unknown }).details)
-        : "The research project could not be saved.";
-    throw new Error(detail);
-  }
-  return payload;
-}
 
 async function getWorkspaceId(userId: string, headers: Record<string, string>) {
   const query = new URLSearchParams({
@@ -34,7 +20,7 @@ async function getWorkspaceId(userId: string, headers: Record<string, string>) {
     headers,
     cache: "no-store",
   });
-  const rows = await readPayload(existing) as Array<{ id: string }>;
+  const rows = await readRows(existing) as Array<{ id: string }>;
   if (rows[0]?.id) return rows[0].id;
 
   const created = await fetch(supabaseRestUrl("research_workspaces"), {
@@ -48,7 +34,7 @@ async function getWorkspaceId(userId: string, headers: Record<string, string>) {
     }),
     cache: "no-store",
   });
-  const workspaces = await readPayload(created) as Array<{ id: string }>;
+  const workspaces = await readRows(created) as Array<{ id: string }>;
   if (!workspaces[0]?.id) throw new Error("Could not create your research workspace.");
   return workspaces[0].id;
 }
@@ -61,6 +47,7 @@ export async function GET(request: NextRequest) {
     const projectId = request.nextUrl.searchParams.get("id");
 
     if (projectId) {
+      if (!UUID_PATTERN.test(projectId)) return NextResponse.json({ detail: "Project not found." }, { status: 404 });
       const query = new URLSearchParams({
         select: "id,title,project_type,status,description,workspace_id,created_at,updated_at",
         id: `eq.${projectId}`,
@@ -71,7 +58,7 @@ export async function GET(request: NextRequest) {
         headers,
         cache: "no-store",
       });
-      const projects = await readPayload(projectResponse) as Array<Record<string, unknown>>;
+      const projects = await readRows(projectResponse) as Array<Record<string, unknown>>;
       if (!projects[0]) return NextResponse.json({ detail: "Project not found." }, { status: 404 });
 
       const revisionQuery = new URLSearchParams({
@@ -85,7 +72,7 @@ export async function GET(request: NextRequest) {
         headers,
         cache: "no-store",
       });
-      const revisions = await readPayload(revisionResponse) as Array<Record<string, unknown>>;
+      const revisions = await readRows(revisionResponse) as Array<Record<string, unknown>>;
       return NextResponse.json({ project: projects[0], revision: revisions[0] ?? null });
     }
 
@@ -101,13 +88,10 @@ export async function GET(request: NextRequest) {
       headers,
       cache: "no-store",
     });
-    const projects = await readPayload(response);
+    const projects = await readRows(response);
     return NextResponse.json({ workspaceId, projects });
   } catch (error) {
-    return NextResponse.json(
-      { detail: error instanceof Error ? error.message : "Could not load research projects." },
-      { status: 503 },
-    );
+    return dataFailure(error, { failed: "Could not load research projects." });
   }
 }
 
@@ -144,7 +128,7 @@ export async function POST(request: NextRequest) {
         headers,
         cache: "no-store",
       });
-      const existing = await readPayload(existingResponse) as Array<{ id: string }>;
+      const existing = await readRows(existingResponse) as Array<{ id: string }>;
       if (!existing[0]) return NextResponse.json({ detail: "Project not found or access denied." }, { status: 404 });
 
       const revisionQuery = new URLSearchParams({
@@ -158,7 +142,7 @@ export async function POST(request: NextRequest) {
         headers,
         cache: "no-store",
       });
-      const revisions = await readPayload(revisionsResponse) as Array<{ revision_number: number }>;
+      const revisions = await readRows(revisionsResponse) as Array<{ revision_number: number }>;
       revisionNumber = (revisions[0]?.revision_number ?? 0) + 1;
 
       const updateQuery = new URLSearchParams({ id: `eq.${projectId}`, owner_id: `eq.${session.user.id}` });
@@ -168,7 +152,7 @@ export async function POST(request: NextRequest) {
         body: JSON.stringify({ title: payload.title, updated_at: new Date().toISOString() }),
         cache: "no-store",
       });
-      await readPayload(updateResponse);
+      await readRows(updateResponse);
     } else {
       const createResponse = await fetch(supabaseRestUrl("research_projects"), {
         method: "POST",
@@ -183,7 +167,7 @@ export async function POST(request: NextRequest) {
         }),
         cache: "no-store",
       });
-      const created = await readPayload(createResponse) as Array<{ id: string }>;
+      const created = await readRows(createResponse) as Array<{ id: string }>;
       if (!created[0]?.id) throw new Error("The research project was not created.");
       savedId = created[0].id;
     }
@@ -200,12 +184,9 @@ export async function POST(request: NextRequest) {
       }),
       cache: "no-store",
     });
-    await readPayload(revisionResponse);
+    await readRows(revisionResponse);
     return NextResponse.json({ id: savedId, revisionNumber });
   } catch (error) {
-    return NextResponse.json(
-      { detail: error instanceof Error ? error.message : "Could not save the research project." },
-      { status: 503 },
-    );
+    return dataFailure(error, { failed: "Could not save the research project." });
   }
 }

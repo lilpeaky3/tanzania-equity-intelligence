@@ -74,3 +74,15 @@ async def authenticated_issuer_actor(
         correlation_id=correlation_id,
         issuer_roles=issuer_roles,
     )
+
+
+def enforce_user_limit(request: Request, limit: str, actor: ActorContext) -> None:
+    """Refuse with 429 once this signed-in user has used up ``limit``."""
+    limiter = getattr(request.app.state, "rate_limiter", None)
+    wait = limiter.take(limit, actor.actor_id) if limiter is not None else 0
+    if wait:
+        raise HTTPException(
+            status_code=429,
+            detail="Too many uploads. Wait before trying again.",
+            headers={"Retry-After": str(wait)},
+        )

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { storeResearchSession, supabaseConfig } from "@/lib/research-session";
 import { isEmail } from "@/lib/email";
+import { refuseIfTooMany, visitor } from "@/lib/rate-limit";
 
 export const runtime = "nodejs";
 
@@ -18,6 +19,9 @@ export async function POST(request: NextRequest) {
 
   let config: ReturnType<typeof supabaseConfig>;
   try { config = supabaseConfig(); } catch { return NextResponse.json({ detail: "Account registration is not configured on this deployment." }, { status: 503 }); }
+
+  const refused = await refuseIfTooMany([["register-address", visitor(request)]]);
+  if (refused) return refused;
 
   try {
     const response = await fetch(`${config.url}/auth/v1/signup`, {

@@ -31,7 +31,7 @@ type CalculationResult = Record<string, unknown>;
 type ResearchUser = { id: string; email: string | null };
 type SavedProject = { id: string; title: string; updated_at: string };
 type LastRunInput = { payload: Record<string, unknown>; assumptions: Record<string, unknown> };
-type SavedCalculationRun = { id: string; calculation_key: string; method_version: string; engine_version: string; input_sha256: string; result_sha256: string; created_at: string };
+type SavedCalculationRun = { id: string; calculation_key: string; method_version: string; engine_version: string; input_sha256: string; result_sha256: string; created_at: string; verification?: { status: string } };
 
 const ANALYSES: Array<{ id: AnalysisKind; title: string; detail: string }> = [
   { id: "descriptive", title: "Descriptive statistics", detail: "Distribution and dispersion of one variable" },
@@ -682,7 +682,7 @@ export function AcademicResearchWorkspace() {
                   <div className="academic-run-history-list">
                     {calculationRuns.map((run) => (
                       <article key={run.id} className="academic-run-history-item">
-                        <div><strong>{run.calculation_key}</strong><span>Method {run.method_version} · Engine {run.engine_version}</span></div>
+                        <div><strong>{run.calculation_key}</strong><span>Method {run.method_version} · Engine {run.engine_version}</span><span>{run.verification?.status === "server_verified" ? "Result confirmed by TEI when saved" : "As submitted, not confirmed by TEI"}</span></div>
                         <time dateTime={run.created_at}>{new Date(run.created_at).toLocaleString()}</time>
                         <details><summary>Integrity fingerprints</summary><code>Input SHA-256: {run.input_sha256}</code><code>Result SHA-256: {run.result_sha256}</code></details>
                         <button type="button" onClick={() => replayCalculationRun(run.id)} disabled={replayBusyId !== null}>
