@@ -1,81 +1,126 @@
-import {
-  Activity,
-  BarChart3,
-  Building2,
-  Calculator,
-  ChartNoAxesCombined,
-  ClipboardCheck,
-  Database,
-  FileText,
-  FlaskConical,
-  Landmark,
-  Search,
-  ShieldCheck,
-  Table2,
-  Wallet,
-} from "lucide-react";
+import { Activity, BookOpen, Building2, Calculator, ChartNoAxesCombined, Database, FileText, FlaskConical, Landmark, LayoutDashboard, Percent, Table2, Wallet, Wrench, type LucideIcon } from "lucide-react";
 
-export const navigationGroups = [
+/**
+ * The one menu of TEI. The side bar, the tabs under the page header, the search box and the home
+ * dashboard (through /tei-menu.js) are all built from it.
+ *
+ * A group says where its figures come from: prices that TEI fills in, or figures the person
+ * types. An entry holds every page that does the same kind of work, and those pages become tabs.
+ */
+export interface MenuPage {
+  label: string;
+  sw: string;
+  href: string;
+  /** A section of the home dashboard. Its address is /?view=name. */
+  view?: string;
+}
+export interface MenuEntry {
+  label: string;
+  sw: string;
+  icon: LucideIcon;
+  /** The matching drawing in the home dashboard. */
+  drawing: string;
+  pages: MenuPage[];
+}
+export interface MenuGroup {
+  label: string;
+  sw: string;
+  note: string;
+  noteSw: string;
+  /** True when TEI fills in the prices. These pages also show the price belt. */
+  market: boolean;
+  entries: MenuEntry[];
+}
+
+const section = (view: string, label: string, sw: string): MenuPage => ({ label, sw, href: `/?view=${view}`, view });
+const page = (href: string, label: string, sw: string): MenuPage => ({ label, sw, href });
+
+export const navigationGroups: MenuGroup[] = [
   {
-    label: "Overview", sw: "Muhtasari",
-    items: [
-      { label: "Dashboard", sw: "Dashibodi", href: "/", icon: Activity },
+    label: "Market data", sw: "Data za soko", note: "Prices filled in by TEI", noteSw: "TEI inajaza bei", market: true,
+    entries: [
+      { label: "Dashboard", sw: "Dashibodi", icon: LayoutDashboard, drawing: "overview", pages: [
+        { label: "Overview", sw: "Muhtasari", href: "/", view: "overview" },
+        section("market", "Sectors", "Sekta"),
+        section("equities", "Equities", "Hisa"),
+        section("fixed-income", "Bonds", "Hatifungani"),
+      ] },
+      { label: "Prices and history", sw: "Bei na historia", icon: Table2, drawing: "equities", pages: [
+        page("/market-data", "Market data", "Data za soko"),
+        page("/market-intelligence", "Market Intelligence Centre", "Kituo cha taarifa za soko"),
+      ] },
+      { label: "Investor tools", sw: "Zana za mwekezaji", icon: Wrench, drawing: "market", pages: [page("/investor-tools", "Investor tools", "Zana za mwekezaji")] },
+      { label: "Recommendations", sw: "Mapendekezo", icon: ChartNoAxesCombined, drawing: "check", pages: [
+        page("/recommendations", "Recommendation Center", "Kituo cha mapendekezo"),
+        section("signals", "Quick signals", "Ishara za haraka"),
+      ] },
+      { label: "Portfolio", sw: "Jalada", icon: Wallet, drawing: "portfolio", pages: [
+        page("/portfolio-studio", "My holdings", "Mali zangu"),
+        page("/portfolio-analytics", "Analytics", "Uchambuzi"),
+        page("/portfolio-risk", "Risk", "Hatari"),
+        section("portfolio", "Allocation", "Mgao"),
+        section("risk", "Rebalancing", "Kusawazisha"),
+      ] },
     ],
   },
   {
-    label: "Markets", sw: "Masoko",
-    items: [
-      { label: "Market Intelligence Centre", sw: "Kituo cha taarifa za soko", href: "/market-intelligence", icon: ChartNoAxesCombined },
-      { label: "Data sources", sw: "Vyanzo vya data", href: "/data-sources", icon: Database },
-      { label: "Market data", sw: "Data za soko", href: "/market-data", icon: Table2 },
-      { label: "Investor Tools", sw: "Zana za mwekezaji", href: "/investor-tools", icon: BarChart3 },
-      { label: "Stock Screener", sw: "Kichujio cha hisa", href: "/equity-screener", icon: Search },
-      { label: "Bond calculation", sw: "Hesabu za hatifungani", href: "/fixed-income", icon: Landmark },
-      { label: "Treasury calculator", sw: "Kikokotoo cha dhamana za Serikali", href: "/treasury-calculator", icon: Landmark },
-      { label: "Equity liquidity", sw: "Ukwasi wa hisa", href: "/equity-liquidity", icon: Activity },
+    label: "Calculators", sw: "Vikokotoo", note: "You enter the figures", noteSw: "Wewe unaweka takwimu", market: false,
+    entries: [
+      { label: "Valuation", sw: "Uthamini", icon: Calculator, drawing: "valuation", pages: [
+        page("/valuation-studio", "Valuation Studio", "Studio ya uthamini"),
+        page("/cost-of-capital", "Cost of capital", "Gharama ya mtaji"),
+        section("valuation", "Quick valuation", "Uthamini wa haraka"),
+      ] },
+      { label: "Bonds and Treasury", sw: "Dhamana za Serikali", icon: Landmark, drawing: "bonds", pages: [
+        page("/treasury-calculator", "Treasury calculator", "Kikokotoo cha dhamana za Serikali"),
+        page("/fixed-income", "Bond calculator", "Kikokotoo cha hatifungani"),
+      ] },
+      { label: "Returns and risk", sw: "Mapato na hatari", icon: Percent, drawing: "market", pages: [
+        page("/portfolio-returns", "Portfolio returns", "Mapato ya jalada"),
+        page("/portfolio-model", "Portfolio model", "Modeli ya jalada"),
+        page("/financial-metrics", "Performance and risk", "Matokeo na hatari"),
+        page("/equity-liquidity", "Liquidity", "Ukwasi"),
+      ] },
+      { label: "Financial statements", sw: "Taarifa za fedha", icon: Activity, drawing: "valuation", pages: [section("statements", "Financial statements", "Taarifa za fedha")] },
+      { label: "Statistics lab", sw: "Maabara ya takwimu", icon: FlaskConical, drawing: "research", pages: [page("/academic-research", "Statistics lab", "Maabara ya takwimu")] },
     ],
   },
   {
-    label: "Research", sw: "Utafiti",
-    items: [
-      { label: "Issuer Reports", sw: "Ripoti za kampuni", href: "/issuer-reports", icon: Building2 },
-      { label: "Company Analysis", sw: "Uchambuzi wa kampuni", href: "/company-research", icon: Building2 },
-      { label: "Investment Recommendations", sw: "Mapendekezo ya uwekezaji", href: "/recommendations", icon: ChartNoAxesCombined },
-      { label: "Research Report Generator", sw: "Tengeneza ripoti ya utafiti", href: "/research-report", icon: FileText },
-      { label: "Thesis Ledger", sw: "Daftari la hoja", href: "/thesis-ledger", icon: FileText },
+    label: "Research", sw: "Utafiti", note: "Company reports and your notes", noteSw: "Ripoti za kampuni na hoja zako", market: false,
+    entries: [
+      { label: "Companies", sw: "Kampuni", icon: Building2, drawing: "research", pages: [
+        page("/company-research", "Company analysis", "Uchambuzi wa kampuni"),
+        page("/equity-screener", "Stock screener", "Kichujio cha hisa"),
+      ] },
+      { label: "Reports and notes", sw: "Ripoti na hoja", icon: FileText, drawing: "research", pages: [
+        page("/issuer-reports", "Company reports", "Ripoti za kampuni"),
+        page("/research-report", "Write a report", "Andika ripoti"),
+        page("/thesis-ledger", "Thesis ledger", "Daftari la hoja"),
+      ] },
     ],
   },
   {
-    label: "Portfolio", sw: "Jalada",
-    items: [
-      { label: "Portfolio Management", sw: "Usimamizi wa jalada", href: "/portfolio-studio", icon: Wallet },
-      { label: "Portfolio Risk", sw: "Hatari ya jalada", href: "/portfolio-risk", icon: Wallet },
-      { label: "Portfolio Analytics", sw: "Uchambuzi wa jalada", href: "/portfolio-analytics", icon: BarChart3 },
-      { label: "Portfolio Returns", sw: "Mapato ya jalada", href: "/portfolio-returns", icon: Activity },
-      { label: "Performance & Risk Metrics", sw: "Vipimo vya matokeo na hatari", href: "/financial-metrics", icon: BarChart3 },
-    ],
-  },
-  {
-    label: "Valuation Studio", sw: "Uthamini",
-    items: [
-      { label: "DCF Valuation", sw: "Uthamini wa DCF", href: "/valuation-studio?method=dcf", icon: Calculator },
-      { label: "Dividend Discount Model", sw: "Modeli ya gawio", href: "/valuation-studio?method=ddm", icon: Calculator },
-      { label: "Relative Valuation", sw: "Uthamini wa kulinganisha", href: "/valuation-studio?method=relative", icon: BarChart3 },
-      { label: "Asset-Based Valuation", sw: "Uthamini wa mali", href: "/valuation-studio?method=asset-based", icon: Landmark },
-      { label: "Internal Rate of Return", sw: "Kiwango cha ndani cha mapato", href: "/valuation-studio?method=irr", icon: Activity },
-      { label: "Cost of Capital", sw: "Gharama ya mtaji", href: "/cost-of-capital", icon: Calculator },
-      { label: "Valuation History", sw: "Historia ya uthamini", href: "/valuation-studio?method=history", icon: FileText },
-      { label: "Sensitivity & Scenario", sw: "Hali tofauti", href: "/valuation-studio?method=sensitivity", icon: FlaskConical },
-    ],
-  },
-  {
-    label: "Learning", sw: "Kujifunza",
-    items: [
-      { label: "Learning Centre", sw: "Kituo cha kujifunza", href: "/academic-research", icon: FlaskConical },
-      { label: "Evidence and readiness", sw: "Ushahidi na utayari", href: "/evidence", icon: ShieldCheck },
-      { label: "Help test TEI", sw: "Saidia kujaribu TEI", href: "/user-test", icon: ClipboardCheck },
+    label: "Learn and about", sw: "Jifunze na kuhusu", note: "Lessons and data sources", noteSw: "Masomo na vyanzo vya data", market: false,
+    entries: [
+      { label: "Lessons", sw: "Masomo", icon: BookOpen, drawing: "learning", pages: [
+        section("learning", "Lessons", "Masomo"),
+        section("research", "Research notes", "Dondoo za utafiti"),
+      ] },
+      { label: "Data and evidence", sw: "Data na ushahidi", icon: Database, drawing: "info", pages: [
+        page("/data-sources", "Data sources", "Vyanzo vya data"),
+        page("/evidence", "Evidence and readiness", "Ushahidi na utayari"),
+        section("evidence", "Imports and saved runs", "Faili na hesabu ulizohifadhi"),
+        page("/user-test", "Help test TEI", "Saidia kujaribu TEI"),
+      ] },
     ],
   },
 ];
 
-export const navigation = navigationGroups.flatMap((group) => group.items);
+export interface Place { group: MenuGroup; entry: MenuEntry; page: MenuPage }
+
+/** Every page with the entry and group it belongs to, in menu order. */
+export const places: Place[] = navigationGroups.flatMap((group) => group.entries.flatMap((entry) => entry.pages.map((page) => ({ group, entry, page }))));
+
+/** Where an address sits in the menu. Dashboard sections are not asked for here: they show their own menu. */
+export const placeOf = (pathname: string): Place | undefined =>
+  places.find(({ page }) => !page.view && (pathname === page.href || pathname.startsWith(`${page.href}/`)));

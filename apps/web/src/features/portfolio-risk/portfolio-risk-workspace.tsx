@@ -1,8 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { linePath, niceScale, project } from "./chart-model";
-import { nearestIndex } from "@/lib/tei-chart-model";
 import {
   Activity,
   ArrowDownRight,
@@ -18,30 +16,27 @@ import {
   ShieldCheck,
   Wallet,
 } from "lucide-react";
-import { useMemo, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import { buildPortfolioAnalytics, holdingsFromTransactions, leadingShares, type SavedTransaction } from "../portfolio-analytics/model";
 import {
   formatPercent as formatPercentValue,
   formatTzs as formatTzsValue,
 } from "../../lib/format-financial";
 import { SerialNumberedInputTable } from "../../components/spreadsheet-import-component";
-import { FINANCIAL_CHART_COLOURS, financialChartColour } from "../../lib/financial-chart-colours";
 
 import { runStressTest } from "./api";
 import { MARKET_SOURCE, TRADE_DATES, exactWeights, market, shareProfile, sourceName } from "../market-data/market-data";
 import { LARGEST_HOLDING, SCENARIO_PRESETS } from "./scenarios";
 import type {
-  PortfolioRiskDataset,
   ScenarioKind,
   StressScenario,
   StressScenarioResult,
 } from "./types";
-import { PortfolioRiskValidationWorkbench } from "./portfolio-risk-validation-workbench";
+import { DrawdownChart, PerformanceChart, RANGE_OPTIONS, observationDrawdownSummary, observationSeries } from "./performance-charts";
 
 const STORAGE_KEY = "tei.portfolio-risk.scenarios.v1";
 const STORAGE_EVENT = "tei-portfolio-risk-storage";
 const STORAGE_READ_ERROR = "!tei-portfolio-risk-storage-error";
-const RANGE_OPTIONS = ["3M", "6M", "1Y", "ALL"] as const;
 const SECTOR_COLOURS = ["#177c71", "#42988a", "#b19a6b", "#7285a1", "#78b4a5", "#b5c2c0", "#8a6d3b"];
 
 /** Weights as percentages with four decimals that add up to exactly 100. */
@@ -193,247 +188,6 @@ function formatPercent(value: number, digits = 1): string {
   return formatPercentValue(value, digits);
 }
 
-function observationSeries(dataset: PortfolioRiskDataset) {
-  let value = 100;
-  let peak = 100;
-  const points = [{ period: 0, value, drawdown: 0 }];
-  dataset.portfolioReturns.forEach((periodReturn, index) => {
-    value *= 1 + periodReturn;
-    peak = Math.max(peak, value);
-    points.push({
-      period: index + 1,
-      value,
-      drawdown: peak === 0 ? 0 : ((value / peak) - 1) * 100,
-    });
-  });
-  return points;
-}
-
-function observationDrawdownSummary(points: ReturnType<typeof observationSeries>) {
-  const troughIndex = points.reduce(
-    (lowestIndex, point, index) =>
-      point.drawdown < points[lowestIndex].drawdown ? index : lowestIndex,
-    0,
-  );
-  if (troughIndex === 0) {
-    return {
-      peak: "No drawdown",
-      trough: "—",
-      recovery: "No drawdown observed",
-      maximumDrawdown: "0.00%",
-    };
-  }
-  const priorPeak = points
-    .slice(0, troughIndex)
-    .reduce((peak, point) => point.value > peak.value ? point : peak, points[0]);
-  const recoveryIndex = points.findIndex(
-    (point, index) => index > troughIndex && point.value >= priorPeak.value,
-  );
-  return {
-    peak: `Observation ${priorPeak.period}`,
-    trough: `Observation ${points[troughIndex].period}`,
-    recovery: recoveryIndex < 0
-      ? "Not recovered in supplied observations"
-      : `Observation ${points[recoveryIndex].period}`,
-    maximumDrawdown: `${points[troughIndex].drawdown.toFixed(2)}%`,
-  };
-}
-
-function observationRangeLength(range: (typeof RANGE_OPTIONS)[number], count: number) {
-  if (range === "ALL") return count;
-  if (range === "3M") return 3;
-  if (range === "6M") return 6;
-  return 12;
-}
-
-function ObservationChart({
-  points,
-  kind,
-}: {
-  points: ReturnType<typeof observationSeries>;
-  kind: "performance" | "drawdown";
-}) {
-  const W = 760;
-  const H = 260;
-  const M = { left: 58, right: 16, top: 14, bottom: 40 };
-  const values = points.map((point) => kind === "performance" ? point.value : point.drawdown);
-  const lo = Math.min(...values, kind === "drawdown" ? 0 : Infinity);
-  const hi = Math.max(...values, kind === "drawdown" ? 0 : -Infinity);
-  const yScale = niceScale(lo, kind === "drawdown" ? 0 : hi, 5);
-  const last = Math.max(points.length - 1, 1);
-  const px = (index: number) => M.left + (index / last) * (W - M.left - M.right);
-  const py = (value: number) => project(value, yScale, H - M.bottom, M.top);
-  const coordinates = values.map((value, index) => ({ x: px(index), y: py(value) }));
-  const path = linePath(coordinates);
-  const segmentPaths = coordinates.slice(1).map((point, index) =>
-    linePath([coordinates[index], point]),
-  );
-  const baselineY = kind === "drawdown" ? py(0) : H - M.bottom;
-  const area = `${path} L ${px(points.length - 1).toFixed(2)} ${baselineY} L ${px(0).toFixed(2)} ${baselineY} Z`;
-  const xTickCount = Math.min(points.length, 6);
-  const xTicks = Array.from({ length: xTickCount }, (_, i) =>
-    Math.round((i / Math.max(xTickCount - 1, 1)) * (points.length - 1)),
-  ).filter((index, i, all) => all.indexOf(index) === i);
-  const showDots = points.length <= 24;
-  const format = (value: number) => kind === "performance" ? value.toFixed(1) : `${value.toFixed(1)}%`;
-  const description = kind === "performance"
-    ? "Normalized portfolio index calculated by compounding the supplied weighted period returns, starting at 100."
-    : "Portfolio drawdown calculated from compounded supplied weighted period returns; no calendar dates were provided.";
-  const [hoverIndex, setHoverIndex] = useState<number | null>(null);
-  const onMove = (event: ReactPointerEvent<SVGSVGElement>) => {
-    const box = event.currentTarget.getBoundingClientRect();
-    if (!box.width || points.length === 0) return;
-    const x = ((event.clientX - box.left) / box.width) * W;
-    setHoverIndex(nearestIndex(coordinates.map((point) => point.x), x));
-  };
-  const hovered = hoverIndex !== null && hoverIndex < points.length ? hoverIndex : null;
-  const dotClass = kind === "drawdown" ? "risk-drawdown-point" : "risk-observation-point";
-
-  return (
-    <svg
-      aria-label={kind === "performance"
-        ? "Portfolio performance index from supplied return observations"
-        : "Portfolio drawdown from supplied return observations"}
-      className={`risk-chart ${kind === "drawdown" ? "risk-drawdown-chart" : ""}`}
-      role="img"
-      viewBox={`0 0 ${W} ${H}`}
-      onPointerLeave={() => setHoverIndex(null)}
-      onPointerMove={onMove}
-    >
-      <title>{kind === "performance" ? "Portfolio index from supplied returns" : "Drawdown from supplied returns"}</title>
-      <desc>{description}</desc>
-      {yScale.ticks.map((tick) => (
-        <g key={tick}>
-          <line className="risk-chart-grid" x1={M.left} x2={W - M.right} y1={py(tick)} y2={py(tick)} />
-          <text className="risk-chart-axis" textAnchor="end" x={M.left - 8} y={py(tick) + 3}>{format(tick)}</text>
-        </g>
-      ))}
-      {kind === "performance" && yScale.min <= 100 && yScale.max >= 100 && (
-        <line className="risk-chart-baseline" x1={M.left} x2={W - M.right} y1={py(100)} y2={py(100)} />
-      )}
-      <path className={kind === "drawdown" ? "risk-drawdown-area" : "risk-chart-area"} d={area} />
-      {kind === "drawdown" ? (
-        <path className="risk-drawdown-line risk-chart-draw" d={path} />
-      ) : (
-        segmentPaths.map((segmentPath, index) => (
-          <path
-            className="risk-chart-draw"
-            d={segmentPath}
-            fill="none"
-            key={index}
-            stroke={financialChartColour(values[index + 1], values[index], "movement")}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            strokeWidth="2.5"
-          />
-        ))
-      )}
-      {showDots && coordinates.map((point, index) => (
-        <circle
-          className={dotClass}
-          cx={point.x}
-          cy={point.y}
-          fill={kind === "drawdown"
-            ? FINANCIAL_CHART_COLOURS.negative
-            : index === 0
-              ? FINANCIAL_CHART_COLOURS.neutral
-              : financialChartColour(values[index], values[index - 1], "movement")}
-          key={points[index].period}
-          r="3"
-          style={{
-            stroke: kind === "drawdown"
-              ? FINANCIAL_CHART_COLOURS.negative
-              : index === 0
-                ? FINANCIAL_CHART_COLOURS.neutral
-                : financialChartColour(values[index], values[index - 1], "movement"),
-          }}
-        >
-          <title>{`Observation ${points[index].period}: ${kind === "performance"
-            ? `index ${points[index].value.toFixed(2)}`
-            : `drawdown ${points[index].drawdown.toFixed(2)}%`}`}</title>
-        </circle>
-      ))}
-      {xTicks.map((index) => (
-        <text className="risk-chart-axis" key={index} textAnchor="middle" x={px(index)} y={H - M.bottom + 16}>
-          {points[index].period}
-        </text>
-      ))}
-      <text className="risk-chart-axis-title" textAnchor="middle" x={(M.left + W - M.right) / 2} y={H - 6}>
-        Observation number
-      </text>
-      {hovered !== null ? (() => {
-        const point = coordinates[hovered];
-        const boxW = 150;
-        const boxX = point.x + 12 + boxW > W - M.right ? point.x - 12 - boxW : point.x + 12;
-        const boxY = Math.min(Math.max(point.y - 40, M.top), H - M.bottom - 44);
-        return (
-          <g aria-hidden="true" className="risk-chart-hover" pointerEvents="none">
-            <line className="risk-chart-crosshair" x1={point.x} x2={point.x} y1={M.top} y2={H - M.bottom} />
-            <circle className="risk-chart-hover-dot" cx={point.x} cy={point.y} r="5" />
-            <rect className="risk-chart-tip" height="40" rx="6" width={boxW} x={boxX} y={boxY} />
-            <text className="risk-chart-tip-label" x={boxX + 10} y={boxY + 16}>{`Observation ${points[hovered].period}`}</text>
-            <text className="risk-chart-tip-value" x={boxX + 10} y={boxY + 32}>
-              {kind === "performance" ? `Index ${points[hovered].value.toFixed(2)}` : `Drawdown ${points[hovered].drawdown.toFixed(2)}%`}
-            </text>
-          </g>
-        );
-      })() : null}
-    </svg>
-  );
-}
-
-function PerformanceChart({
-  range,
-  onRangeChange,
-  series,
-}: {
-  range: (typeof RANGE_OPTIONS)[number];
-  onRangeChange: (range: (typeof RANGE_OPTIONS)[number]) => void;
-  series: ReturnType<typeof observationSeries>;
-}) {
-  return (
-    <figure className="risk-chart-figure">
-      <div className="risk-chart-controls" role="group" aria-label="Performance observation range">
-        <span>Observation window</span>
-        <div className="risk-range-switch">
-          {RANGE_OPTIONS.map((option) => (
-            <button
-              aria-pressed={range === option}
-              className={range === option ? "selected" : ""}
-              key={option}
-              onClick={() => onRangeChange(option)}
-              type="button"
-            >
-              {option === "ALL" ? option : `${observationRangeLength(option, series.length - 1)} obs.`}
-            </button>
-          ))}
-        </div>
-      </div>
-      <ObservationChart kind="performance" points={series.slice(-observationRangeLength(range, series.length - 1) - 1)} />
-      <figcaption className="risk-chart-caption">
-        Compounded weighted simple returns · weights reapplied each observation · normalized start = 100
-      </figcaption>
-    </figure>
-  );
-}
-
-function DrawdownChart({
-  range,
-  series,
-}: {
-  range: (typeof RANGE_OPTIONS)[number];
-  series: ReturnType<typeof observationSeries>;
-}) {
-  return (
-    <figure className="risk-chart-figure risk-drawdown-figure">
-      <ObservationChart kind="drawdown" points={series.slice(-observationRangeLength(range, series.length - 1) - 1)} />
-      <figcaption className="risk-chart-caption">
-        Decline from the previous compounded peak
-      </figcaption>
-    </figure>
-  );
-}
-
 function MetricCard({
   label,
   value,
@@ -560,13 +314,7 @@ export function PortfolioRiskWorkspace() {
     return [...weights].sort((a, b) => b[1] - a[1]).map(([sector, weightPercent], index) => ({ sector, weightPercent, color: SECTOR_COLOURS[index % SECTOR_COLOURS.length] }));
   }, [activeHoldings]);
   const activeCorrelationMatrix = analytics.correlations;
-  const [portfolioDataset, setPortfolioDataset] = useState<PortfolioRiskDataset | null>(null);
-  const [chartSource, setChartSource] = useState<"market" | "user">("market");
-  const showsUserReturns = chartSource === "user" && portfolioDataset !== null;
-  const selectedChartSeries = useMemo(
-    () => observationSeries(showsUserReturns ? portfolioDataset! : { portfolioReturns: analytics.portfolioReturns }),
-    [showsUserReturns, portfolioDataset, analytics],
-  );
+  const selectedChartSeries = useMemo(() => observationSeries({ portfolioReturns: analytics.portfolioReturns }), [analytics]);
   const storedScenarioText = useSyncExternalStore(
     subscribeToScenarioStorage,
     getScenarioSnapshot,
@@ -843,13 +591,6 @@ export function PortfolioRiskWorkspace() {
             </div>
           </section>
 
-          <PortfolioRiskValidationWorkbench
-            onPortfolioCalculated={(dataset) => {
-              setPortfolioDataset(dataset);
-              setChartSource(dataset ? "user" : "market");
-            }}
-          />
-
           <section aria-labelledby="portfolio-overview-title" className="risk-section" id="portfolio-overview">
             <div className="risk-section-heading">
               <div>
@@ -1082,27 +823,8 @@ export function PortfolioRiskWorkspace() {
                 <span className="eyebrow">03 · DRAWDOWN ANALYSIS</span>
                 <h2 id="drawdown-title">Performance through the cycle</h2>
                 <p>
-                  {showsUserReturns
-                    ? "These charts use the returns and weights you supplied. The other panels use market prices."
-                    : "The portfolio as an index starting at 100, and how far it fell from each peak."}
+                  The portfolio as an index starting at 100, and how far it fell from each peak.
                 </p>
-              </div>
-              <div className="risk-chart-source" role="group" aria-label="Portfolio chart data source">
-                <button
-                  aria-pressed={!showsUserReturns}
-                  onClick={() => setChartSource("market")}
-                  type="button"
-                >
-                  Market prices
-                </button>
-                <button
-                  aria-pressed={showsUserReturns}
-                  disabled={!portfolioDataset}
-                  onClick={() => setChartSource("user")}
-                  type="button"
-                >
-                  Your calculated returns
-                </button>
               </div>
             </div>
 
@@ -1118,6 +840,7 @@ export function PortfolioRiskWorkspace() {
                   <TrendingUpIcon />
                 </div>
                 <PerformanceChart
+                  perMonth={21}
                   series={selectedChartSeries}
                   range={range}
                   onRangeChange={setRange}
@@ -1132,7 +855,7 @@ export function PortfolioRiskWorkspace() {
                   </div>
                   <ArrowDownRight size={17} />
                 </div>
-                <DrawdownChart series={selectedChartSeries} range={range} />
+                <DrawdownChart perMonth={21} series={selectedChartSeries} range={range} />
                 <div className="risk-peak-summary">
                   <div><span>Maximum drawdown</span><strong>{selectedDrawdownSummary.maximumDrawdown}</strong></div>
                   <div><span>Peak</span><strong>{selectedDrawdownSummary.peak}</strong></div>

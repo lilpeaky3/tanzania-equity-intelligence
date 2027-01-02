@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
+import { HomeFrame } from "@/components/home-frame";
 
 export const metadata: Metadata = {
   title: "Dashboard | Tanzania Equity Intelligence",
@@ -6,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  return <iframe title="Tanzania Equity Intelligence dashboard" src="/dashboard-v65-5.html" style={{ display: "block", width: "100%", height: "100dvh", border: 0 }} />;
+  return <Suspense fallback={null}><HomeFrame /></Suspense>;
 }

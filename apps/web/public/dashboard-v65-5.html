@@ -121,30 +121,40 @@
     .brand > svg { width: 38px; height: 38px; flex: none; }
     .brand b { display: block; color: #fff; font-size: 17px; font-weight: 700; line-height: 1.15; letter-spacing: 0.02em; }
     .brand span { display: block; font-size: 12.5px; line-height: 1.3; white-space: nowrap; }
-    .side-nav { flex: 1; overflow-y: auto; padding: 6px 12px 16px; }
-    .side-nav h2 { margin: 18px 10px 6px; font-size: 12.5px; font-weight: 500; color: #A5B5AA; }
-    .side-nav > div:first-child h2 { margin-top: 6px; }
+    .side-nav { flex: 1; overflow-y: auto; padding: 0 12px 8px; }
     .nav-btn {
       display: flex; align-items: center; gap: 12px;
-      width: 100%; min-height: 40px; padding: 0 12px; margin-top: 2px;
-      border-radius: var(--r-ctl); font-weight: 500; color: #C7D3CB; white-space: nowrap;
+      width: 100%; min-height: 33px; padding: 0 12px; margin-top: 1px;
+      border-radius: var(--r-ctl); font-size: 14px; font-weight: 500; text-decoration: none; color: #C7D3CB; white-space: nowrap;
       transition: background var(--ease), color var(--ease);
     }
     .nav-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
     .nav-btn.active { background: #29483A; color: #fff; font-weight: 600; }
-    .ws-link { display: flex; align-items: center; gap: 12px; min-height: 40px; padding: 0 12px; border-radius: var(--r-ctl); color: #D5DED8; font-size: 14.5px; text-decoration: none; cursor: pointer; list-style: none; }
-    .ws-link:hover, .ws-list a:hover, .nav-group:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
-    .side-nav h2:has(.nav-group) { margin: 6px 0 0; }
-    .nav-group { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 40px; padding: 0 12px; border-radius: var(--r-ctl); font-size: 13px; }
-    .nav-group .icon { width: 16px; height: 16px; transition: transform var(--ease); }
-    .nav-group[aria-expanded="true"] .icon { transform: rotate(180deg); }
-    .nav-items[data-open="false"] { display: none; }
-    .sidebar.collapsed .nav-items { display: block; }
-    .ws-list a { display: flex; align-items: center; min-height: 38px; padding: 0 12px; border-radius: var(--r-ctl); color: #D5DED8; font-size: 14px; text-decoration: none; }
-    .sidebar.collapsed .ws-list { display: none; }
-    .sidebar.collapsed .ws-link { justify-content: center; padding: 0; }
+    .side-nav > div + div { margin-top: 8px; padding-top: 9px; border-top: 1px solid rgba(255, 255, 255, 0.12); }
+    .nav-head { display: grid; gap: 1px; margin: 0; padding: 0 12px 5px; }
+    .nav-head strong { color: #fff; font-size: 13px; font-weight: 600; }
+    .nav-head span { color: #A5B5AA; font-size: 12px; }
+    .belt { display: flex; align-items: center; height: 40px; background: #10231F; color: #E6ECE7; font-size: 13px; font-variant-numeric: tabular-nums; }
+    .belt[hidden] { display: none; }
+    .belt-date { flex: none; padding: 0 16px 0 28px; color: #A5B5AA; font-size: 12.5px; white-space: nowrap; }
+    .belt-window { flex: 1; min-width: 0; overflow: hidden; }
+    .belt-track { display: flex; width: max-content; animation: belt var(--belt-time) linear infinite !important; }
+    .belt-track[data-still="true"] { animation-play-state: paused !important; }
+    @media (hover: hover) { .belt-window:hover .belt-track { animation-play-state: paused !important; } }
+    .belt ul { display: flex; margin: 0; padding: 0; list-style: none; }
+    .belt li { padding: 0 18px; border-left: 1px solid rgba(255, 255, 255, 0.14); white-space: nowrap; }
+    .belt li strong { color: #fff; font-weight: 600; }
+    .belt [data-move="up"] { color: #6FD6A6; } .belt [data-move="down"] { color: #FF9C92; } .belt [data-move="flat"] { color: #A5B5AA; }
+    .belt button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; color: #C7D3CB; } .belt button .icon { width: 15px; height: 15px; }
+    .belt button:focus-visible { outline: 2px solid #DEC48A; outline-offset: -3px; }
+    @keyframes belt { to { transform: translateX(-50%); } }
+    @media (max-width: 680px) { .belt { height: 38px; } .belt-date { display: none; } .belt li { padding: 0 14px; } }
+    .icon-btn.sign-in { width: auto; white-space: nowrap; padding: 0 14px; background: #1B4638; border-color: #1B4638; color: #fff; font-size: 13.5px; font-weight: 500; text-decoration: none; }
+    .side-nav > .side-sign { display: none; }
+    @media (max-width: 680px) { .icon-btn.sign-in { display: none; } .side-nav > .side-sign { display: block; } }
+    .icon-btn.sign-in:hover { background: #12392F; color: #fff; }
     .sidebar :focus-visible { outline-color: #fff; outline-offset: -2px; border-radius: var(--r-ctl); }
-    .side-foot { padding: 14px 18px 16px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 12.5px; line-height: 1.5; }
+    .side-foot { padding: 10px 18px 12px; border-top: 1px solid rgba(255, 255, 255, 0.12); font-size: 12.5px; line-height: 1.5; }
     .side-foot strong { display: block; color: #fff; font-weight: 600; }
     .collapse-btn { display: flex; align-items: center; gap: 12px; min-height: 40px; margin: 0 12px 10px; padding: 0 12px; border-radius: var(--r-ctl); color: #B4C4BA; font-size: 13px; white-space: nowrap; }
     .collapse-btn:hover { background: rgba(255, 255, 255, 0.08); color: #fff; }
@@ -176,7 +186,7 @@
       font-size: 12px; font-weight: 600; letter-spacing: 0.02em; white-space: nowrap;
     }
     .quick { display: flex; gap: 2px; flex: none; }
-    .q-pill { min-height: 36px; padding: 0 12px; border-radius: var(--r-ctl); font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; transition: background var(--ease), color var(--ease); }
+    .q-pill { display: inline-flex; align-items: center; text-decoration: none; min-height: 36px; padding: 0 12px; border-radius: var(--r-ctl); font-size: 13px; font-weight: 500; color: var(--muted); white-space: nowrap; transition: background var(--ease), color var(--ease); }
     .q-pill:hover { background: var(--bg); color: var(--navy); }
     .q-pill.active { background: #E9EEE6; color: #12392F; font-weight: 600; }
 
@@ -432,7 +442,7 @@
     .surface canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; border-radius: var(--r-ctl); } .surface canvas:active { cursor: grabbing; }
 
     /* ---------- Responsive ---------- */
-    @media (min-width: 1024px) and (max-width: 1240px) { .topbar { gap: 12px; } .q-pill { padding: 0 9px; } }
+    @media (min-width: 1024px) and (max-width: 1440px) { .topbar { gap: 12px; } .q-pill { padding: 0 9px; } .title-line { flex-wrap: nowrap; } .title-line > * { white-space: nowrap; } }
     @media (max-width: 1360px) {
       .stats.six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
@@ -453,9 +463,7 @@
       .sidebar.collapsed .sidebar-label { display: revert; }
       .sidebar.collapsed .nav-btn { justify-content: flex-start; padding: 0 12px; }
       .collapse-btn { display: none; } .close-btn, .menu-btn { display: grid; }
-      .nav-btn, .ws-link, .ws-list a, .nav-group { min-height: 44px; } .sidebar.collapsed .nav-items[data-open="false"] { display: none; }
-      .sidebar.collapsed .ws-list { display: block; }
-      .sidebar.collapsed .ws-link { justify-content: flex-start; padding: 0 12px; }
+      .nav-btn { min-height: 44px; }
       .backdrop.open { display: block; }
       .topbar { flex-wrap: wrap; padding: 10px 20px 0; }
       .quick { width: calc(100% + 40px); margin: 0 -20px; padding: 0 20px; overflow-x: auto; scrollbar-width: none; border-top: 1px solid var(--line); }
@@ -706,49 +714,7 @@
       <button type="button" class="close-btn" onclick="toggleMobileNav(false)" aria-label="Close menu"><svg class="icon"><use href="#i-close"/></svg></button>
     </div>
 
-    <nav class="side-nav" aria-label="Main navigation">
-      <div>
-        <a class="ws-link" href="/login" target="_top" title="Sign in"><svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.500" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M5 20c.6-4 3.300-6 7-6s6.400 2 7 6" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span class="sidebar-label">Sign in</span></a>
-      </div>
-      <div>
-        <h2 class="sidebar-label">Core intelligence</h2>
-        <button type="button" data-view="overview" class="nav-btn active" onclick="navigate('overview')"><svg class="icon"><use href="#i-overview"/></svg><span class="sidebar-label">Overview</span></button>
-        <button type="button" data-view="market" class="nav-btn" onclick="navigate('market')"><svg class="icon"><use href="#i-market"/></svg><span class="sidebar-label">Market Intelligence</span></button>
-      </div>
-      <div>
-        <h2 class="sidebar-label">Markets and assets</h2>
-        <button type="button" data-view="equities" class="nav-btn" onclick="navigate('equities')"><svg class="icon"><use href="#i-equities"/></svg><span class="sidebar-label">Equities</span></button>
-        <button type="button" data-view="fixed-income" class="nav-btn" onclick="navigate('fixed-income')"><svg class="icon"><use href="#i-bonds"/></svg><span class="sidebar-label">Fixed Income</span></button>
-        <button type="button" data-view="portfolio" class="nav-btn" onclick="navigate('portfolio')"><svg class="icon"><use href="#i-portfolio"/></svg><span class="sidebar-label">Portfolio Studio</span></button>
-      </div>
-      <div>
-        <h2 class="sidebar-label">Analysis and education</h2>
-        <button type="button" data-view="valuation" class="nav-btn" onclick="navigate('valuation')"><svg class="icon"><use href="#i-valuation"/></svg><span class="sidebar-label">Valuation</span></button>
-        <button type="button" data-view="research" class="nav-btn" onclick="navigate('research')"><svg class="icon"><use href="#i-research"/></svg><span class="sidebar-label">Research</span></button>
-        <button type="button" data-view="learning" class="nav-btn" onclick="navigate('learning')"><svg class="icon"><use href="#i-learning"/></svg><span class="sidebar-label">Learning</span></button>
-      </div>
-      <div>
-        <h2 class="sidebar-label">Full workspaces</h2>
-        <div class="ws-list">
-          <a href="/investor-tools" target="_top">Investor tools</a>
-          <a href="/market-intelligence" target="_top">Market Intelligence Centre</a>
-          <a href="/data-sources" target="_top">Data sources</a>
-          <a href="/market-data" target="_top">Market data</a>
-          <a href="/equity-screener" target="_top">Stock screener</a>
-          <a href="/treasury-calculator" target="_top">Treasury calculator</a>
-          <a href="/fixed-income" target="_top">Bond calculation</a>
-          <a href="/valuation-studio" target="_top">Valuation Studio</a>
-          <a href="/portfolio-studio" target="_top">Portfolio Management</a>
-          <a href="/portfolio-risk" target="_top">Portfolio risk</a>
-          <a href="/recommendations" target="_top">Recommendations</a>
-          <a href="/issuer-reports" target="_top">Issuer reports</a>
-          <a href="/company-research" target="_top">Company analysis</a>
-          <a href="/academic-research" target="_top">Academic research lab</a>
-          <a href="/evidence" target="_top">Evidence and readiness</a>
-          <a href="/user-test" target="_top">Help test TEI</a>
-        </div>
-      </div>
-    </nav>
+    <nav class="side-nav" id="sideNav" aria-label="Main navigation" data-no-tr></nav>
 
     <button type="button" id="collapseBtn" class="collapse-btn" onclick="toggleCollapse()" aria-label="Collapse sidebar"><svg class="icon"><use href="#i-left"/></svg><span class="sidebar-label">Collapse sidebar</span></button>
     <div class="side-foot sidebar-label">
@@ -764,19 +730,21 @@
     <header class="topbar">
       <button type="button" id="menuBtn" class="menu-btn" onclick="toggleMobileNav(true)" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar"><svg class="icon"><use href="#i-menu"/></svg></button>
       <div class="topbar-title">
-        <div class="title-line"><span class="crumb">Workspace</span><h1 id="pageTitle">Overview</h1><span class="stage-tag">Development</span></div>
+        <div class="title-line"><span class="crumb" id="menuGroup" data-no-tr></span><h1 id="pageTitle">Overview</h1><span class="stage-tag">Development</span></div>
       </div>
-      <nav class="quick" id="quickNav" aria-label="Quick links">
-        <button type="button" data-q="overview" class="q-pill active" onclick="navigate('overview')">Overview</button>
-        <button type="button" data-q="equities" class="q-pill" onclick="navigate('equities')">Equities</button>
-        <button type="button" data-q="fixed-income" class="q-pill" onclick="navigate('fixed-income')">Bonds</button>
-        <button type="button" data-q="portfolio" class="q-pill" onclick="navigate('portfolio')">Portfolio</button>
-        <button type="button" data-q="valuation" class="q-pill" onclick="navigate('valuation')">DDM</button>
-      </nav>
+      <nav class="quick" id="quickNav" aria-label="Pages in this part of the menu" data-no-tr></nav>
       <button type="button" class="find-btn" onclick="Finder.open()" aria-label="Search the dashboard"><svg class="icon"><use href="#i-search"/></svg><span>Search</span><kbd>Ctrl K</kbd></button>
       <button type="button" class="icon-btn lang-btn" id="langBtn" data-no-tr>Kiswahili</button>
+      <a class="icon-btn sign-in" href="/login" target="_top">Sign in</a>
       <button type="button" class="icon-btn" onclick="openSettings()" aria-label="Settings"><svg class="icon"><use href="#i-gear"/></svg></button>
     </header>
+
+    <!-- Latest closing prices, on the sections that use market data -->
+    <section class="belt" id="belt" aria-label="Latest closing prices" data-no-tr hidden>
+      <span class="belt-date" id="beltDate"></span>
+      <div class="belt-window"><div class="belt-track" id="beltTrack"></div></div>
+      <button type="button" id="beltStop" aria-label="Stop the prices"><svg class="icon"><use href="#i-pause"/></svg></button>
+    </section>
 
     <!-- Content -->
     <main>
@@ -873,7 +841,7 @@
             <p class="small muted push" id="moversFlat" style="padding-top:14px"></p>
           </div>
           <div class="card c6">
-            <div class="card-head"><div><h3>Portfolio performance</h3><p>Model portfolio at its current studio allocation</p></div><button type="button" class="link-btn" onclick="navigate('portfolio')">Open Portfolio Studio</button></div>
+            <div class="card-head"><div><h3>Portfolio performance</h3><p>Model portfolio at its current studio allocation</p></div><button type="button" class="link-btn" onclick="navigate('portfolio')">Open allocation</button></div>
             <dl class="perf" id="perfStats"></dl>
             <div class="push">
               <div class="kv" style="padding-top:0;border:0"><span style="font-weight:500">Allocation</span><span class="muted" id="ovAllocNote"></span></div>
@@ -1268,6 +1236,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
   <script src="/tei-market-data.js"></script>
+  <script src="/tei-menu.js"></script>
   <script>
     /* Prices, index, breadth, turnover, sectors and yields come from /tei-market-data.js, the same
        feed every TEI page reads. Everything else on the page is calculated from it. */
@@ -1685,14 +1654,37 @@
     /* ---------- Navigation ---------- */
     const TITLES = {
       overview: ['Overview', 'Market condition, portfolio and research at a glance'],
-      market: ['Market Intelligence', 'Sector moves and investor participation'],
+      market: ['Sectors', 'Sector moves and investor participation'],
       equities: ['Equities', 'Screen and compare DSE counters'],
-      'fixed-income': ['Fixed Income', 'Treasury bond yields, maturities and pricing'],
-      portfolio: ['Portfolio Studio', 'Asset allocation, yield and risk profile'],
-      valuation: ['Valuation', 'Dividend discount model and sensitivity'],
-      research: ['Research', 'Educational notes and data disclosure'],
-      learning: ['Learning', 'Capital markets study checklist']
+      'fixed-income': ['Bonds', 'Treasury bond yields, maturities and pricing'],
+      portfolio: ['Allocation', 'Asset allocation, yield and risk profile'],
+      valuation: ['Quick valuation', 'Dividend discount model and sensitivity'],
+      research: ['Research notes', 'Educational notes and data disclosure'],
+      learning: ['Lessons', 'Capital markets study checklist']
     };
+
+    /* The menu comes from /tei-menu.js, the same list the other pages use. An entry can hold several
+       pages. They become the buttons in the header, and sections of this page open without a reload. */
+    const Menu = (() => {
+      const groups = window.TEI_MENU || [], entries = groups.flatMap(g => g.entries.map(e => ({ ...e, group: g })));
+      let sw = false; try { sw = localStorage.getItem('tei-lang') === 'sw'; } catch (e) { /* English */ }
+      const say = (en, other) => sw ? other.replace(/\bhatifungani\b(?! \()/i, '$& (bond)') : en, name = x => say(x.label, x.sw);
+      const open = p => p.view ? `href="#${p.view}" data-go="${p.view}"` : `href="${p.href}" target="_top"`;
+      const holds = v => entries.find(e => e.pages.some(p => p.view === v));
+      $('sideNav').innerHTML = groups.map(g => `<div role="group" aria-label="${name(g)}: ${say(g.note, g.noteSw)}"><p class="nav-head sidebar-label" aria-hidden="true"><strong>${name(g)}</strong><span>${say(g.note, g.noteSw)}</span></p>${g.entries.map(e => `<a class="nav-btn" ${open(e.pages[0])} data-entry="${e.label}" aria-label="${name(e)}" title="${name(e)}"><svg class="icon"><use href="#i-${e.drawing}"/></svg><span class="sidebar-label">${name(e)}</span></a>`).join('')}</div>`).join('') + `<div class="side-sign"><a class="nav-btn" href="/login" target="_top">${say('Sign in', 'Ingia')}</a></div>`;
+      document.addEventListener('click', e => { const a = e.target.closest('[data-go]'); if (!a || e.metaKey || e.ctrlKey || e.shiftKey) return; e.preventDefault(); navigate(a.dataset.go); });
+      return {
+        say,
+        pages: entries.flatMap(e => e.pages.map(p => ({ name: name(p), entry: name(e), href: p.href, view: p.view }))),
+        show(view) {
+          const entry = holds(view);
+          document.querySelectorAll('#sideNav .nav-btn').forEach(b => { const on = !!entry && b.dataset.entry === entry.label; b.classList.toggle('active', on); if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+          $('menuGroup').textContent = entry ? name(entry.group) : say('Workspace', 'Ukurasa');
+          $('quickNav').innerHTML = entry && entry.pages.length > 1 ? entry.pages.map(p => `<a class="q-pill${p.view === view ? ' active' : ''}" ${open(p)}${p.view === view ? ' aria-current="page"' : ''}>${name(p)}</a>`).join('') : '';
+          $('belt').hidden = !entry || !entry.group.market;
+        }
+      };
+    })();
 
     /** The view with this exact name, or undefined. Names come from the address bar, so nothing else is accepted. */
     const viewNamed = name => Object.keys(TITLES).find(key => key === name);
@@ -1702,12 +1694,7 @@
       view = viewNamed(view) || 'overview';
       currentView = view;
       document.querySelectorAll('.view-section').forEach(s => { s.hidden = s.id !== 'view-' + view; });
-      document.querySelectorAll('.nav-btn').forEach(b => {
-        const on = b.dataset.view === view;
-        b.classList.toggle('active', on);
-        if (on) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
-      });
-      document.querySelectorAll('.q-pill').forEach(p => p.classList.toggle('active', p.dataset.q === view));
+      Menu.show(view);
       const pill = document.querySelector('.q-pill.active'), bar = $('quickNav');
       if (pill) bar.scrollLeft = pill.offsetLeft - bar.offsetLeft - (bar.clientWidth - pill.offsetWidth) / 2;
       const [t, sub] = TITLES[view];
@@ -1737,8 +1724,7 @@
       const sb = $('sidebar');
       const collapsed = sb.classList.toggle('collapsed', typeof force === 'boolean' ? force : undefined);
       $('collapseBtn').setAttribute('aria-label', collapsed ? 'Expand sidebar' : 'Collapse sidebar');
-      document.querySelectorAll('.nav-btn').forEach(b => { b.title = collapsed ? TITLES[b.dataset.view][0] : ''; });
-      if (typeof force !== 'boolean') store.save({ collapsed });
+            if (typeof force !== 'boolean') store.save({ collapsed });
     }
 
     /* ---------- Overview ---------- */
@@ -2586,7 +2572,7 @@
       let items = [], shown = [], cur = 0;
       const build = () => {
         const go = v => () => navigate(v), out = [];
-        Object.entries(TITLES).forEach(([v, [t, s]]) => out.push({ g: 'Sections', t, s, k: v, run: go(v) }));
+        Menu.pages.forEach(p => out.push({ g: 'Pages', t: p.name, s: p.view ? TITLES[p.view][1] : p.entry, k: `${p.entry} ${p.view || p.href}`, run: p.view ? go(p.view) : () => { top.location.href = p.href; } }));
         EQUITIES.forEach(e => out.push({ g: 'Counters', t: e.ticker, s: e.name, r: chg(e.chg), k: e.sector + ' share stock price chart', run: () => { navigate('equities'); Pro.show(e.ticker); $('priceChart').scrollIntoView({ block: 'center' }); } }));
         [['Record a transaction', 'Buy, sell or income', 'trade add new purchase sale dividend', () => { navigate('portfolio'); openTrade(); }], ['See holdings', 'Quantity, cost, value and gain', 'positions portfolio', () => { navigate('portfolio'); showDesk('holdings'); }], ['See transactions', 'The full register', 'ledger history', () => { navigate('portfolio'); showDesk('transactions'); }], ['Export to CSV', 'Transactions or holdings', 'download excel spreadsheet', () => { navigate('portfolio'); openExport(); }], ['Update a price', 'Value a holding at your own price', 'mark valuation', () => { navigate('portfolio'); showDesk('holdings'); openMark(); }], ['Play day to night', 'On the skyline', 'time evening city animation', () => { navigate('overview'); Skyline.replay(); }], ['Settings', 'Charts and motion', 'preferences 3d flat reset', openSettings]].forEach(([t, s, k, run]) => out.push({ g: 'Actions', t, s, k, run }));
         NOTES.forEach(n => out.push({ g: 'Research notes', t: n.title, s: n.type, k: n.lead, run: () => { openNote(n.id); navigate('research'); } }));
@@ -2596,7 +2582,7 @@
       function draw() {
         const q = $('findText').value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
         const rate = i => { const t = i.t.toLowerCase(), all = `${t} ${i.s} ${i.k || ''} ${i.g}`.toLowerCase(); if (!words.every(w => all.includes(w))) return 0; return t === q ? 5 : t.startsWith(q) ? 4 : words.every(w => t.includes(w)) ? 3 : 1; };
-        shown = q ? items.map(i => ({ i, n: rate(i) })).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 12).map(x => x.i) : items.filter(i => i.g === 'Sections' || i.g === 'Actions');
+        shown = q ? items.map(i => ({ i, n: rate(i) })).filter(x => x.n).sort((a, b) => b.n - a.n).slice(0, 12).map(x => x.i) : items.filter(i => i.g === 'Pages' || i.g === 'Actions');
         const groups = [...new Set(shown.map(i => i.g))]; shown = groups.flatMap(g => shown.filter(i => i.g === g)); cur = Math.min(cur, Math.max(0, shown.length - 1)); let n = 0;
         $('findList').innerHTML = shown.length ? groups.map(g => `<li role="presentation" class="find-g">${g}</li>` + shown.filter(i => i.g === g).map(i => { const k = n++; return `<li role="option" id="find-${k}" data-k="${k}" aria-selected="${k === cur}"><span><b>${esc(i.t)}</b><small>${esc(i.s)}</small></span>${i.r || ''}</li>`; }).join('')).join('') : `<li class="find-none">Nothing matches “${esc($('findText').value)}”. Try a ticker, a section or a term.</li>`;
         $('findText').setAttribute('aria-activedescendant', shown.length ? 'find-' + cur : ''); const e = $('find-' + cur); if (e) e.scrollIntoView({ block: 'nearest' });
@@ -2776,7 +2762,10 @@
       box.className = 'sky-box ph'; pins.className = 'pins'; canvas.tabIndex = 0; canvas.setAttribute('role', 'img'); box.append(canvas, pins);
 
       let gl = null, loc = {}, prog = {}, film = null, layers = [], host = null, mode = '', W = 0, H = 0, raf = 0, last = 0, ready = false, seen = true, quality = 1, slow = 0;
-      let time = 0, eve = calm.matches ? 0.68 : 0, eveGoal = null, lapse = false, paused = calm.matches, hover = null, open = null, dimNow = 0, dragLevel = null, chosen = false, pushed = calm.matches;
+      const PLAY_SECONDS = 60; // one day on the skyline
+      const darMinutes = () => { const [h, m] = new Intl.DateTimeFormat('en-GB', { timeZone: 'Africa/Dar_es_Salaam', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date()).split(':').map(Number); return h * 60 + m; };
+      const lightAt = m => m < 330 ? 1 : m < 1100 ? cap((m - 536) / 1128, 0, 0.5) : cap(0.5 + (m - 1100) / 240, 0.5, 1);
+      let time = 0, eve = lightAt(darMinutes()), eveGoal = null, lapse = false, paused = calm.matches, hover = null, open = null, dimNow = 0, dragLevel = null, chosen = false, pushed = calm.matches;
       const cam = { x: 512, y: 410, s: 1 }, pan = { x: 0, y: 0 }, par = { x: 0, y: 0, gx: 0, gy: 0 }, data = { tpa: 0, pa: 0, pb: 0, mnf: 0, learn: '' }, now = { tpa: 0, pa: 0, pb: 0, mnf: 0 }, rip = Array.from({ length: 8 }, () => [0, 0, -1]); let ripAt = 0;
       const focusNow = [0, 0, 0, 0, 0];
       const place = k => PLACES.find(p => p.key === k);
@@ -2825,10 +2814,10 @@
           });
           ready = true; box.classList.add('live');
           canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); ready = false; box.classList.remove('live'); flat(); });
-        } catch (e) { gl = null; ready = false; console.info('Skyline shows the still photo:', e.message || e); eve = 0; flat(); }
+        } catch (e) { gl = null; ready = false; console.info('Skyline shows the still photo:', e.message || e); flat(); }
         document.body.classList.toggle('still-photo', !ready); if (open) card();
-        // The opening: hold on the real daytime photo, then let the evening come in
-        if (ready && !calm.matches && !chosen) setTimeout(() => { if (!chosen && eveGoal === null) play(0.68); }, 1100);
+        // The picture follows the real time in Dar es Salaam until the visitor moves the slider
+        setInterval(() => { if (!chosen && eveGoal === null) { eve = lightAt(darMinutes()); clock(); wake(); } }, 60000);
         wake();
       }
       // Without WebGL the plain photo stands in, framed by the same camera, so every label still lands on its building
@@ -2907,7 +2896,7 @@
         LEVELS.forEach(k => { now[k] = ease(now[k], data[k], 5); });
         const mark = open || hover; dimNow = ease(dimNow, mark ? (open ? 0.85 : 0.6) : 0, 7);
         PLACES.forEach((p, i) => { focusNow[i] = mark ? (mark === p.key ? 1 : 0) : focusNow[i]; });
-        if (eveGoal !== null) { const d = eveGoal - eve, step = dt * (lapse ? 0.15 : 1.4); if (quick || Math.abs(d) <= step) { eve = eveGoal; eveGoal = null; lapse = false; } else { eve += Math.sign(d) * step; busy = true; } clock(); }
+        if (eveGoal !== null) { const d = eveGoal - eve, step = dt * (lapse ? 1 / PLAY_SECONDS : 1.4); if (quick || Math.abs(d) <= step) { eve = eveGoal; eveGoal = null; lapse = false; } else { eve += Math.sign(d) * step; busy = true; } clock(); }
         if (ready) draw(); else flat();
         spread();
         if (seen && !document.hidden && (busy || moving())) raf = requestAnimationFrame(frame);
@@ -2915,7 +2904,7 @@
 
       /* ---------- Controls ---------- */
       const hm = v => { const m = Math.round(v < 0.5 ? 536 + v * 1128 : 1100 + (v - 0.5) * 240); return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; };
-      function clock() { const s = $('skyTime'); if (!s) return; if (document.activeElement !== s || eveGoal !== null) s.value = Math.round(eve * 100); s.style.setProperty('--p', eve * 100 + '%'); $('skyClock').textContent = hm(eve); s.setAttribute('aria-valuetext', hm(eve)); }
+      function clock() { const s = $('skyTime'); if (!s) return; if (document.activeElement !== s || eveGoal !== null) s.value = Math.round(eve * 100); s.style.setProperty('--p', eve * 100 + '%'); const now = darMinutes(), shown = chosen ? hm(eve) : `${Math.floor(now / 60)}:${String(now % 60).padStart(2, '0')}`; $('skyClock').textContent = shown; s.setAttribute('aria-valuetext', shown); }
       function play(to) { eveGoal = to; lapse = true; if (paused && !calm.matches) pause(false); wake(); }
       function pause(v) { paused = v; const b = $('skyPause'); b.setAttribute('aria-pressed', v); b.querySelector('span').textContent = v ? 'Play motion' : 'Pause motion'; b.querySelector('use').setAttribute('href', v ? '#i-play' : '#i-pause'); wake(); }
 
@@ -2993,8 +2982,8 @@
       return {
         tpa: { title: 'The market today', big: `${fmt(RANGE_SERIES['1M'][8], 2)} ${chg(m.indexChg)}`, text: `Of the ${moved} counters that moved, ${m.adv} rose.${lit ? ` So ${fmt(m.adv / moved * 100)}% of the tower's floors are lit.` : ''}`, go: 'Open Market Intelligence' },
         pa: { title: 'Equities', big: eq + '%', text: held(eq), go: 'Open Equities' },
-        pb: { title: 'Treasury bonds', big: fi + '%', text: held(fi), go: 'Open Fixed Income' },
-        mnf: { title: 'Cash and money market', big: cash + '%', text: held(cash), go: 'Open Portfolio Studio' },
+        pb: { title: 'Treasury bonds', big: fi + '%', text: held(fi), go: 'Open bonds' },
+        mnf: { title: 'Cash and money market', big: cash + '%', text: held(cash), go: 'Open allocation' },
         church: { title: 'Your learning', big: `${MODULES.filter(x => x.done).length} of ${MODULES.length}`, text: 'Modules finished in the capital markets curriculum.', go: 'Open Learning' }
       }[k];
     }
@@ -3316,11 +3305,9 @@
   const cell = (k, n, i, v) => `<td class="r"><input id="fs-${k}-${i}" data-calc="fs" class="field" type="number" step="any" style="width:100%;text-align:right" aria-label="${n}, ${i ? 'prior' : 'latest'} period" value="${esc(S.inputs[`fs-${k}-${i}`] ?? v)}" /></td>`;
 
   /* ---------- Sections, using the existing titles, banner and sidebar ---------- */
-  Object.assign(TITLES, { statements: ['Financial Statements', 'Profitability, liquidity, leverage, efficiency and earnings quality'], signals: ['Recommendation Centre', 'Educational signals with visible evidence coverage'], risk: ['Risk and Quant', 'Beta, alpha, efficient frontier, rebalancing and stress tests'], evidence: ['Data and Evidence', 'Imports, issuer reports, thesis ledger and saved runs'] });
+  Object.assign(TITLES, { statements: ['Financial statements', 'Profitability, liquidity, leverage, efficiency and earnings quality'], signals: ['Quick signals', 'Educational signals with visible evidence coverage'], risk: ['Rebalancing', 'Beta, alpha, efficient frontier, rebalancing and stress tests'], evidence: ['Imports and saved runs', 'Imports, issuer reports, thesis ledger and saved runs'] });
   Object.assign(HEADINGS, { statements: 'Read the accounts, not just the price', signals: 'See why, not only what', risk: 'How much risk is in the mix?', evidence: 'Every figure needs a source' });
   Object.assign(FRAMES, { statements: [450, 236, 2.0, 'PSPF Commercial Towers'], signals: [250, 292, 2.3, 'Tanzania Ports Authority Tower'], risk: [742, 290, 2.2, 'Mwalimu Nyerere Foundation Square'], evidence: [800, 520, 2.1, 'Dar es Salaam waterfront'] });
-  const icons = { statements: 'valuation', signals: 'check', risk: 'market', evidence: 'research' };
-  document.querySelector('.side-nav').insertAdjacentHTML('beforeend', `<div><h2 class="sidebar-label">Evidence and risk</h2>${Object.keys(icons).map(v => `<button type="button" data-view="${v}" class="nav-btn" onclick="navigate('${v}')"><svg class="icon"><use href="#i-${icons[v]}"/></svg><span class="sidebar-label">${TITLES[v][0]}</span></button>`).join('')}</div>`);
   const bar = '<div class="card" data-source-bar></div>', grid = 'display:grid;gap:12px';
 
   main.insertAdjacentHTML('beforeend', `
@@ -3421,7 +3408,7 @@
   function priceClash(names) {
     const D = src(), off = names.filter(t => D.series[t] && markOf(t) !== D.series[t].c[D.series[t].c.length - 1]); if (!off.length) return { block: '', note: '' };
     const body = `${off.join(', ')} ${off.length === 1 ? 'is' : 'are'} valued at a price from outside this data set.`;
-    return D.key === 'imported' ? { block: `${body} In Data and Evidence, value holdings with the latest closes.`, note: '' } : off.some(fromImport) ? { block: `${body} In Data and Evidence, go back to market prices.`, note: '' } : { block: '', note: `${body} Weights use your own price; returns use market prices.` };
+    return D.key === 'imported' ? { block: `${body} In Imports and saved runs, value holdings with the latest closes.`, note: '' } : off.some(fromImport) ? { block: `${body} In Imports and saved runs, go back to market prices.`, note: '' } : { block: '', note: `${body} Weights use your own price; returns use market prices.` };
   }
   function desk() {
     const a = take({ rf: 'rkRf', bond: 'rkBond', cash: 'rkCash' }), b = book(), D = src(), held = b.rows.filter(r => r.ticker !== BOND.ticker), names = held.map(r => r.ticker), bench = !!D.series[BM], al = align(bench ? [...names, BM] : names), clash = priceClash(names), why = [...a.bad], note = [...a.warn];
@@ -3646,7 +3633,6 @@
   [['m5', 'Reading Financial Statements', 'Margins, liquidity, leverage and the gap between profit and cash.', 'statements'], ['m6', 'CAPM, WACC and DCF', 'How a discount rate is built, and why terminal value dominates.', 'valuation'], ['m7', "Beta, Jensen's Alpha and the Frontier", 'Separating market risk from skill, and mixing assets.', 'risk'], ['m8', 'Duration and Convexity', 'Why a bond price moves when yields do.', 'fixed-income']].forEach(([id, title, about, view]) => { if (!MODULES.some(m => m.id === id)) MODULES.push({ id, title, about, view, done: done[id] === true }); });
   renderLearning();
   const foot = document.querySelector('.foot-text span'); foot.textContent = foot.textContent.replace('V63', 'V64');
-  if ($('sidebar').classList.contains('collapsed')) document.querySelectorAll('.nav-btn').forEach(b => { b.title = TITLES[b.dataset.view][0]; });
   window.TEI64 = Object.freeze({ version: VERSION, selfCheck, judge, SCALE, WEIGHT, calc: Object.freeze({ metrics, minVariance, maxSharpe, variance, dcfCore, bondCore, yieldFrom, parseCsv, cov, rets, over, dot, sha, saveFile }) });
   keep(); sourceBars(); loadFacts(); if (T.some(fromImport)) refreshDesk();
   const asked = viewInAddress(); if (asked && asked !== currentView) navigate(asked, true); else draw(currentView);
@@ -4020,23 +4006,18 @@
   frameBanner(currentView); show(currentView);
 })();
 </script>
-<!-- Menu groups: one group open at a time to start with, the rest folded behind a chevron -->
+<!-- The price belt: the index and every share, at a reading pace -->
 <script>
 (() => {
   'use strict';
-  const groups = [...document.querySelectorAll('.side-nav > div')].flatMap((box, i) => {
-    const h = box.querySelector('h2'); if (!h) return [];
-    const items = document.createElement('div'), btn = document.createElement('button'), name = document.createElement('span');
-    items.className = 'nav-items'; items.id = `navGroup${i}`; items.append(...[...box.children].filter(x => x !== h)); box.append(items);
-    name.textContent = h.textContent; btn.type = 'button'; btn.className = 'nav-group'; btn.setAttribute('aria-controls', items.id);
-    btn.append(name); btn.insertAdjacentHTML('beforeend', '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>'); h.replaceChildren(btn);
-    const set = open => { btn.setAttribute('aria-expanded', open); items.dataset.open = open; };
-    btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true')); set(false);
-    return [{ items, set }];
-  });
-  const follow = v => groups.forEach(g => { if (g.items.querySelector(`[data-view="${v}"]`)) g.set(true); });
-  const baseInit = window.initChartsForView; window.initChartsForView = v => { baseInit(v); follow(v); };
-  follow(currentView);
+  const index = FEED.index.levels, rows = [['DSEI', 'DSE All Share Index', index[index.length - 1], FEED.index.chg], ...FEED.counters.map(c => [c.ticker, c.name, c.price, c.chg])];
+  const list = copy => `<ul${copy ? ' aria-hidden="true"' : ''}>${rows.map(([code, name, now, move]) => `<li title="${name}"><strong>${code}</strong> ${fmt(now, now % 1 ? 2 : 0)} <span data-move="${move > 0 ? 'up' : move < 0 ? 'down' : 'flat'}">${move > 0 ? '▲' : move < 0 ? '▼' : ''} ${Math.abs(move).toFixed(2)}%</span></li>`).join('')}</ul>`;
+  const track = $('beltTrack'), stop = $('beltStop'); let still = false;
+  track.innerHTML = list(false) + list(true); track.style.setProperty('--belt-time', `${rows.length * 7}s`);
+  $('beltDate').textContent = `${Menu.say('Close', 'Bei ya')} ${FEED.asOf}`; $('belt').title = `Source: ${SOURCE}`;
+  const KEY = 'tei-belt-stopped', dress = () => { track.dataset.still = still; stop.setAttribute('aria-label', still ? 'Move the prices' : 'Stop the prices'); stop.querySelector('use').setAttribute('href', still ? '#i-play' : '#i-pause'); };
+  try { still = localStorage.getItem(KEY) === 'yes'; } catch (e) { /* moving */ }
+  stop.addEventListener('click', () => { still = !still; dress(); try { localStorage.setItem(KEY, still ? 'yes' : 'no'); } catch (e) { /* this visit only */ } }); dress();
 })();
 </script>
 <script src="tei-sw.js"></script>

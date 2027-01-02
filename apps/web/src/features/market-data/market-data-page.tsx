@@ -262,7 +262,7 @@ export default function MarketDataPage() {
           </div>
         </div>
         <div className="tei-market-actions">
-          <div><strong>Daily returns for risk analysis</strong><span>Equal weights across the first {basketSize} shares, in the layout that <Link href="/portfolio-risk">Portfolio risk</Link> imports.</span></div>
+          <div><strong>Daily returns for risk analysis</strong><span>Equal weights across the first {basketSize} shares, in the layout that <Link href="/portfolio-model">Portfolio model</Link> imports.</span></div>
           <div className="tei-market-basket">
             <label>Shares
               <select value={basketSize} onChange={(event) => setBasketSize(Number(event.target.value) as (typeof BASKET_SIZES)[number])}>

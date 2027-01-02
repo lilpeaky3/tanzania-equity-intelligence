@@ -154,7 +154,6 @@ export function MarketIntelligenceWorkspace() {
             <p><Link className="market-signin-link" href="/market-data">Open market data for every share, fund and bond</Link></p></div>
           <Link className="market-back" href="/">← Workspace overview</Link>
         </div>
-        <MarketTicker />
         <section className="market-integrity">
           <strong>Evidence and rights controls are enforced</strong>
           <span>Analytics requests are served only from sources explicitly permitted for analytics. When a series has no coverage it is shown as missing.</span>
@@ -304,40 +303,6 @@ export function MarketIntelligenceWorkspace() {
 }
 
 
-const tickerFormat = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 2 });
-const tickerPercent = new Intl.NumberFormat("en-TZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-
-/** The latest close of every share, scrolling. */
-function MarketTicker() {
-  const tape = useMemo(() => TICKERS.flatMap((ticker) => {
-    const [previous, current] = seriesFor(ticker).slice(-2);
-    return current ? [{ ticker, price: current.close, change: (current.close / previous.close - 1) * 100 }] : [];
-  }), []);
-  const items = [...tape, ...tape];
-  return (
-    <section className="market-ticker" aria-label="Latest closing prices">
-      <div className="market-ticker-heading">
-        <strong>MARKET WATCH</strong>
-        <span><i /> CLOSE OF {LAST_TRADE_DATE}</span>
-      </div>
-      <div className="market-ticker-window">
-        <div className="market-ticker-track">
-          {items.map((item, index) => {
-            const direction = item.change > 0.0001 ? "up" : item.change < -0.0001 ? "down" : "flat";
-            return (
-              <div className={`market-ticker-item is-${direction}`} key={`${item.ticker}-${index}`} aria-hidden={index >= tape.length}>
-                <strong title={shareLabel(item.ticker)}>{item.ticker}</strong>
-                <b>{tickerFormat.format(item.price)} <small>TZS</small></b>
-                <span>{direction === "up" ? "▲" : direction === "down" ? "▼" : "—"} {direction === "flat" ? "0.00" : tickerPercent.format(Math.abs(item.change))}%</span>
-              </div>
-            );
-          })}
-        </div>
-      </div>
-      <div className="market-ticker-foot">Source: {sourceName(MARKET_SOURCE)}</div>
-    </section>
-  );
-}
 
 const priceNumberFormat = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 2 });
 const formatPrice = (value: number) => priceNumberFormat.format(value);

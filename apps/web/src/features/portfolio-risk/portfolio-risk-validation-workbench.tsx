@@ -274,8 +274,7 @@ export function PortfolioRiskValidationWorkbench({
       <header className="pvw-heading">
         <div className="pvw-icon"><Activity size={18} /></div>
         <div>
-          <span>QUANTITATIVE PORTFOLIO MODEL</span>
-          <h2 id="portfolio-validation-title">Portfolio risk validation</h2>
+          <h2 id="portfolio-validation-title">Weights and returns</h2>
           <p>Enter each asset, its decimal portfolio weight, and aligned periodic simple returns together in one row-based table.</p>
         </div>
       </header>
