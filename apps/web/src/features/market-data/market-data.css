@@ -1,0 +1,61 @@
+.tei-market{width:100%;max-width:1240px;margin:0 auto;padding:30px 28px 56px;display:grid;gap:18px;color:#23342C}
+.tei-market-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:18px}
+.tei-market-kicker{font-size:12px;font-weight:800;letter-spacing:.16em;color:#1B4638;margin:0}
+.tei-market-heading-actions{display:flex;gap:8px;flex-wrap:wrap}.tei-market-heading h1{font-size:30px;letter-spacing:-.04em;margin:8px 0;color:#24372D}
+.tei-market-heading p:not(.tei-market-kicker){font-size:12px;color:#55685E;margin:0;line-height:1.5}
+.tei-market-back{font-size:12px;font-weight:700;color:#1B4638;white-space:nowrap;padding:10px 12px;border:1px solid #DBDFD9;border-radius:7px;background:#fff}
+.tei-market-card{background:#fff;border:1px solid #E4E7E2;border-radius:11px;padding:20px;min-width:0}
+.tei-market-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 0;padding:0}
+.tei-market-metrics>div{padding:0 0 0 12px;border-left:2px solid #DBDFD9;min-width:0}
+.tei-market-metrics dt{font-size:12px;color:#55685E}
+.tei-market-metrics dd{margin:4px 0 0;font-size:20px;font-weight:700;color:#2E4439;font-variant-numeric:tabular-nums}
+.tei-market-metrics small{font-size:12px;font-weight:700}
+.tei-market .up{color:#1F7A4D}.tei-market .down{color:#A3352B}
+.tei-market-session{display:flex;align-items:flex-end;gap:6px;flex:0 0 auto}
+.tei-market-session button{width:40px;height:40px;border:1px solid #DADFD8;border-radius:7px;background:#fff;color:#1B4638;font-size:20px;line-height:1;cursor:pointer}
+.tei-market-session button:disabled{opacity:.4;cursor:not-allowed}
+.tei-market-tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 10px}
+.tei-market-tabs button{min-height:40px;border:1px solid #DADFD8;border-radius:7px;background:#fff;color:#2E4439;padding:0 14px;font-size:13px;font-weight:700;cursor:pointer}
+.tei-market-tabs button small{font-weight:500;color:#55685E}
+.tei-market-tabs button[aria-pressed=true]{background:#1B4638;border-color:#1B4638;color:#fff}
+.tei-market-tabs button[aria-pressed=true] small{color:#DCE7E1}
+.tei-market-section-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:14px}
+.tei-market-section-heading h2{font-size:16px;margin:0 0 5px;color:#2C4338}
+.tei-market-section-heading p{font-size:12px;color:#55685E;margin:0}
+.tei-market-section-heading label,.tei-market-search{display:grid;gap:6px;font-size:12px;font-weight:700;color:#55685E}
+.tei-market-section-heading select,.tei-market-search input{height:38px;border:1px solid #DADFD8;border-radius:7px;padding:8px 10px;font:inherit;color:#23342C;background:#fff;min-width:170px}
+.tei-market-chart{margin-top:17px;background:#fff;border:1px solid #ECEDE8;border-radius:8px;padding:12px;min-width:0}
+.tei-market-chart-meta{display:flex;gap:20px;flex-wrap:wrap;margin-top:11px;font-size:12px;color:#55685E}
+.tei-market-chart-meta strong{color:#2E463A}
+.tei-market-actions{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px;padding:14px;border:1px solid #E2E5E0;border-radius:8px;background:#FAF9F5}
+.tei-market-actions>div{display:grid;gap:4px;min-width:0}
+.tei-market-actions strong{font-size:12px;color:#2E463A}
+.tei-market-actions span{font-size:12px;line-height:1.5;color:#55685E}
+.tei-market-actions button{flex:0 0 auto;min-height:40px;border:0;border-radius:7px;background:#1B4638;color:#fff;padding:0 14px;font-size:12px;font-weight:750;cursor:pointer}
+.tei-market-actions+.tei-market-actions{margin-top:10px}
+.tei-market-actions a{color:#1B4638;font-weight:750;text-decoration:underline}
+.tei-market-basket,.tei-market-explorer-controls{display:flex;align-items:flex-end;gap:10px;flex:0 0 auto}
+.tei-market-basket label{display:grid;gap:6px;font-size:12px;font-weight:700;color:#55685E}
+.tei-market-basket select{height:40px;border:1px solid #DADFD8;border-radius:7px;padding:0 10px;font:inherit;background:#fff}
+.tei-market-actions button:hover{background:#1B4638}
+.tei-market-actions button:disabled{opacity:.45;cursor:not-allowed}
+.tei-market-actions button:focus-visible{outline:3px solid #1B4638;outline-offset:3px}
+.tei-market-export{height:36px;border:0;border-radius:7px;background:#1B4638;color:#fff;padding:0 13px;font-size:12px;font-weight:700;cursor:pointer}
+.tei-market-search{max-width:330px;margin:17px 0 12px}
+.tei-market-search input{width:100%;min-width:0;font-size:12px}
+.tei-market-table-wrap{width:100%;overflow:auto}
+.tei-market-table-wrap table{width:100%;min-width:820px;border-collapse:collapse;text-align:left}
+.tei-market-table-wrap th{background:#f7faf8;color:#55685E;font-size:12px;text-transform:uppercase;letter-spacing:.07em}
+.tei-market-table-wrap th,.tei-market-table-wrap td{padding:10px 9px;border-bottom:1px solid #E9EAE2;white-space:nowrap;font-size:12px}
+.tei-market-table-wrap td{color:#55685E;font-variant-numeric:tabular-nums}
+.tei-market-table-wrap td strong{color:#2E4439}
+.tei-market-table-wrap td small{display:block;margin-top:2px;color:#55685E}
+.tei-market-table-wrap .num{text-align:right}
+.tei-market-table-wrap td.up{color:#1F7A4D}.tei-market-table-wrap td.down{color:#A3352B}
+.tei-market-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;color:#55685E;font-size:12px}
+.tei-market-pagination>div{display:flex;align-items:center;gap:9px}
+.tei-market-pagination button{border:1px solid #DBDFD9;border-radius:6px;background:#fff;color:#4C5E55;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.tei-market-pagination button:disabled{opacity:.4;cursor:not-allowed}
+.tei-market-footnote{font-size:12px;color:#55685E;line-height:1.5;margin:12px 0 0}
+@media(max-width:760px){.tei-market{padding:22px 14px 40px}.tei-market-heading{align-items:flex-start;flex-direction:column}.tei-market-heading h1{font-size:26px}@media(max-width:600px){.tei-market-actions{align-items:stretch;flex-direction:column}.tei-market-actions button{width:100%}.tei-market-basket,.tei-market-explorer-controls{flex-wrap:wrap;align-items:stretch;width:100%}.tei-market-section-heading label,.tei-market-section-heading select{width:100%;min-width:0;max-width:100%}.tei-market-session{width:100%}.tei-market-session label{flex:1}.tei-market-basket label,.tei-market-explorer-controls label{flex:1 1 100%}}
+@media(max-width:460px){.tei-market-metrics dd{font-size:17px}.tei-market-pagination>div{width:100%;justify-content:space-between}}

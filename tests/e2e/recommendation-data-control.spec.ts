@@ -46,18 +46,17 @@ test("a real issuer's DCF cannot be scored with another instrument's price", asy
   await page.route("**/api/calculations/recommendation", route => { posted += 1; return route.abort(); });
   await stageHandoff(page, {
     ...crdbValuation,
-    // Market Intelligence defaults to the synthetic instrument NMB-SIM.
-    currentSharePrice: "296",
+    currentSharePrice: "1940",
     priceCurrencyCode: "TZS",
-    priceInstrumentCode: "NMB-SIM",
+    priceInstrumentCode: "NMB",
     priceObservedAt: "2026-12-18T23:59:59.000Z",
-    priceSourceReference: "TEI rights-filtered close; NMB-SIM; 2026-12-18; TEI_SYNTHETIC_DEMO",
+    priceSourceReference: "TEI rights-filtered close; NMB; 2026-12-18; TEI_MARKET_ENGINE",
   });
   await page.goto("/recommendations");
 
   const readiness = page.locator(".recommendation-readiness");
   await expect(readiness).toContainText("Data control");
-  await expect(readiness).toContainText("measured for NMB-SIM, not CRDB");
+  await expect(readiness).toContainText("measured for NMB, not CRDB");
   await expect(page.locator(".recommendation-lineage")).toContainText("Different company");
 
   await page.getByRole("button", { name: "Calculate recommendation" }).click();
@@ -65,8 +64,8 @@ test("a real issuer's DCF cannot be scored with another instrument's price", asy
   await expect(feedback).toBeVisible();
   await expect(feedback).toBeFocused();
   await expect(feedback).toContainText("things need attention");
-  await expect(feedback).toContainText("NMB-SIM");
-  await expect(feedback).toContainText("Synthetic simulation data");
+  await expect(feedback).toContainText("NMB");
+  await expect(feedback).toContainText("TEI market engine figures");
   expect(posted).toBe(0);
 });
 
@@ -97,28 +96,28 @@ test("switching issuer clears inputs prepared for the previous one", async ({ pa
     trendSource: "TEI rights-filtered daily bars; CRDB; sources DSE",
   });
   await page.goto("/recommendations");
-  await expect(page.getByLabel("Authorized issuer report")).toHaveValue("report-CRDB");
+  await expect(page.locator(".recommendation-field-wide select")).toHaveValue("report-CRDB");
   await expect(page.getByLabel("90-day price return (%)")).toHaveValue("6.2");
 
-  await page.getByLabel("Authorized issuer report").selectOption("report-NMB");
+  await page.locator(".recommendation-field-wide select").selectOption("report-NMB");
   await expect(page.locator(".recommendation-notice")).toContainText("prepared for CRDB were cleared");
   await expect(page.getByLabel("90-day price return (%)")).toHaveValue("");
 });
 
-test("sample liquidity data cannot support a recommendation", async ({ page }) => {
+test("a worked example cannot support a recommendation", async ({ page }) => {
   await signedInWithReports(page, ["CRDB"]);
   await stageHandoff(page, {
     liquidityZeroTradingRatio: "0.33",
     liquidityAmihud: "0.01",
     liquidityInstrumentCode: "CRDB",
     liquidityObservedAt: "2026-12-19T07:00:00.000Z",
-    liquiditySource: "TEI equity-liquidity 1.0.0; 3 observed sessions; Illustrative sample inputs only — fictional values, not issuer or DSE data",
+    liquiditySource: "TEI equity-liquidity 1.0.0; 3 observed sessions; Worked example, not any company’s figures",
   });
   await page.goto("/recommendations");
-  await expect(page.locator(".recommendation-readiness")).toContainText("illustrative sample values");
+  await expect(page.locator(".recommendation-readiness")).toContainText("worked example");
 });
 
-test("sandbox simulation flows into the Recommendation center as a labelled, consistent package", async ({ page }) => {
+test("a listed share flows from Market data into the Recommendation center as one consistent package", async ({ page }) => {
   await signedInWithReports(page, []);
   await page.route("**/api/calculations/equity/liquidity", route => route.fulfill({
     status: 200,
@@ -141,25 +140,24 @@ test("sandbox simulation flows into the Recommendation center as a labelled, con
     return route.abort();
   });
 
-  await page.goto("/market-data-sandbox");
-  await page.getByLabel("Chart instrument").selectOption("DSE-SIM");
+  await page.goto("/market-data");
+  await page.getByLabel("Share or fund").selectOption("DSE");
   await page.getByRole("button", { name: "Open in Recommendation center" }).click();
   await expect(page).toHaveURL(/\/recommendations/);
 
-  // The simulation instrument is offered although no filed report exists for it.
-  await expect(page.getByLabel("Authorized issuer report")).toHaveValue("synthetic:DSE-SIM");
-  await expect(page.locator(".recommendation-simulation-banner").first()).toContainText("SIMULATION");
+  // The share is offered although no issuer report is registered for it.
+  await expect(page.locator(".recommendation-field-wide select")).toHaveValue("market:DSE");
   const lineage = page.locator(".recommendation-lineage");
-  await expect(lineage).toContainText("DSE-SIM");
+  await expect(lineage).toContainText("DSE");
   await expect(lineage).not.toContainText("Different company");
   await expect(lineage).not.toContainText("Not recorded");
   await expect(page.locator(".recommendation-readiness")).toContainText("Ready to calculate");
 
   await page.getByRole("button", { name: "Calculate recommendation" }).click();
   await expect.poll(() => request).not.toBeNull();
-  expect(request!.issuer_code).toBe("DSE-SIM");
-  expect(request!.valuation_source_reference).toContain("TEI_SYNTHETIC_DEMO");
-  expect(request!.liquidity_source_reference).toContain("TEI_SYNTHETIC_DEMO");
+  expect(request!.issuer_code).toBe("DSE");
+  expect(request!.valuation_source_reference).toContain("TEI_MARKET_ENGINE");
+  expect(request!.liquidity_source_reference).toContain("TEI_MARKET_ENGINE");
   expect(request!.valuation_currency_code).toBe("TZS");
 });
 
@@ -235,7 +233,7 @@ test("Clear all inputs empties the form and removes stale evidence", async ({ pa
   await expect(page.getByRole("button", { name: "Clear all inputs" })).toBeDisabled();
 });
 
-test("the Sandbox's ?demo=synthetic link opens a consistent, labelled simulation for the chosen instrument", async ({ page }) => {
+test("links from earlier versions open the share with today's figures", async ({ page }) => {
   await signedInWithReports(page, []);
   await page.route("**/api/calculations/equity/liquidity", route => route.fulfill({
     status: 200,
@@ -253,15 +251,13 @@ test("the Sandbox's ?demo=synthetic link opens a consistent, labelled simulation
     }),
   }));
   await page.route("**/api/calculations/recommendation", route => route.fulfill({
-    status: 200, contentType: "application/json", body: JSON.stringify(okResult("KA-SIM")),
+    status: 200, contentType: "application/json", body: JSON.stringify(okResult("KA")),
   }));
 
   await page.goto("/recommendations?demo=synthetic&instrument=KA-SIM");
-  await expect(page.getByLabel("Authorized issuer report")).toHaveValue("synthetic:KA-SIM");
-  await expect(page.getByText(/SYNTHETIC DEMONSTRATION MODE/)).toBeVisible();
-  await expect(page.locator(".recommendation-lineage")).toContainText("KA-SIM");
+  await expect(page.locator(".recommendation-field-wide select")).toHaveValue("market:KA");
+  await expect(page.locator(".recommendation-lineage")).toContainText("KA");
   await expect(page.locator(".recommendation-lineage")).not.toContainText("Different company");
   await page.getByRole("button", { name: "Calculate recommendation" }).click();
   await expect(page.locator(".recommendation-action-buy")).toBeVisible();
-  await expect(page.locator(".recommendation-simulation-banner").last()).toContainText("SIMULATION");
 });

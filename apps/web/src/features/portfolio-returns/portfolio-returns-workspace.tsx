@@ -60,7 +60,7 @@ export function PortfolioReturnsWorkspace() {
     });
   }
 
-  function loadSampleData() {
+  function loadExample() {
     setCashFlows([
       { flow_date: "2024-01-02", amount: "-1000000" },
       { flow_date: "2025-01-02", amount: "1200000" },
@@ -180,7 +180,7 @@ export function PortfolioReturnsWorkspace() {
                   onRemoveRow={removeCashFlow}
                 />
                 <div className="returns-form-actions">
-                  <button className="returns-add" type="button" onClick={loadSampleData}>Load sample data</button>
+                  <button className="returns-add" type="button" onClick={loadExample}>Fill in an example</button>
                   <button className="returns-submit" type="submit" disabled={loading}>{loading ? "Calculating…" : "Calculate XIRR"}</button>
                 </div>
               </form>

@@ -1,3 +1,4 @@
+import { usesMarketFigures } from "./listed-share-subject";
 import type { BuyHoldSellRecommendationRequest } from "@/lib/calculation-api";
 import type { IssuerReportRecord } from "@/features/issuer-reports/issuer-report-api";
 import type { RecommendationHandoff } from "./recommendation-handoff";
@@ -5,7 +6,7 @@ import type { RecommendationHandoff } from "./recommendation-handoff";
 /** Form state of the Recommendation Center. Every value is a string so it can live in sessionStorage. */
 export type Draft = {
   asOf: string;
-  valuationMethod: "DCF" | "DDM" | "SIMULATED" | "";
+  valuationMethod: "DCF" | "DDM" | "MODEL" | "";
   valuationIssuerCode: string;
   valuationSecurityCode: string;
   valuationUpside: string;
@@ -246,7 +247,7 @@ export function toRequest(report: IssuerReportRecord, draft: Draft): BuyHoldSell
   }
   return {
     issuer_code: report.issuer_code,
-    company_name: report.issuer_code,
+    company_name: usesMarketFigures(report) ? report.title : report.issuer_code,
     as_of: timestamp(draft.asOf, "As-of timestamp"),
     ...valuationInputs,
     ...sourceFields(draft, [["return_on_equity_pct", "roe"], ["debt_to_equity", "debtToEquity"]], draft.qualityDate, draft.qualitySource, "financial_quality_observed_at", "financial_quality_source_reference", "financial quality"),

@@ -6,5 +6,5 @@ update public.tei_market_data_sources
        rights_approved_by = 'NAME OF THE PERSON WHO APPROVED IT',
        rights_reviewed_at = now(),
        rights_expires_at = 'YYYY-MM-DD',
-       permitted_uses = array['analytics']  -- only what the agreement grants
+       permitted_uses = array['analytics']  -- only what the agreement grants. Pages show DSE prices only with 'display'
  where source_code = 'DSE_OFFICIAL';

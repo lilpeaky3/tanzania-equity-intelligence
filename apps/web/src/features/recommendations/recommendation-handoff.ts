@@ -18,7 +18,7 @@ type DcfHandoffResult = {
 export interface RecommendationHandoff {
   fairValue?: string;
   valuationCurrencyCode?: string;
-  valuationMethod?: "DCF" | "DDM" | "SIMULATED";
+  valuationMethod?: "DCF" | "DDM" | "MODEL";
   valuationIssuerCode?: string;
   valuationSecurityCode?: string;
   valuationSource?: string;
@@ -48,8 +48,11 @@ export interface RecommendationHandoff {
   dividendsSource?: string;
 }
 
-/** Appended to the source of any evidence derived from illustrative sample values. */
-export const SAMPLE_DATA_NOTE = "Illustrative sample inputs only — fictional values, not issuer or DSE data";
+/** When a session's closing figures are known: 16:30 in Dar es Salaam, after trading ends. */
+export const sessionEnd = (tradeDate: string) => `${tradeDate}T13:30:00.000Z`;
+
+/** Appended to the source of any evidence calculated from a worked example. */
+export const EXAMPLE_NOTE = "Worked example, not any company’s figures";
 
 const CODE_PATTERN = /^[A-Z0-9._-]{1,32}$/;
 const CURRENCY_PATTERN = /^[A-Z]{3}$/;
@@ -130,7 +133,7 @@ export function marketTrendRecommendationHandoff(
   if (!currencyCode || !/^[A-Z]{3}$/.test(currencyCode)) return null;
   const observedAt = latest.captured_at && Number.isFinite(Date.parse(latest.captured_at))
     ? new Date(latest.captured_at).toISOString()
-    : new Date(`${latest.trade_date}T23:59:59.000Z`).toISOString();
+    : sessionEnd(latest.trade_date);
   return {
     priceTrendPct: (((latest.close / baseline.close) - 1) * 100).toFixed(6),
     trendInstrumentCode: instrument.toUpperCase(),
@@ -149,7 +152,7 @@ export function liquidityRecommendationHandoff(
   observations: Array<{ session_date: string }>,
   calculatedAt: string,
   instrumentCode?: string,
-  usesSampleData = false,
+  usesExample = false,
   sourceNote?: string,
 ): RecommendationHandoff | null {
   if (result.average_amihud_illiquidity_per_tzs_million === null || !observations.length) {
@@ -166,7 +169,7 @@ export function liquidityRecommendationHandoff(
       `${result.observation_count} observed sessions`,
       `session dates ${sessionDates[0]} to ${sessionDates[sessionDates.length - 1]}`,
       ...(sourceNote ? [sourceNote] : []),
-      ...(usesSampleData ? [SAMPLE_DATA_NOTE] : []),
+      ...(usesExample ? [EXAMPLE_NOTE] : []),
     ].join("; "),
   };
 }
@@ -210,7 +213,7 @@ export function consumeRecommendationHandoff(): RecommendationHandoff {
       Number(candidate.fairValue) > 0 &&
       typeof candidate.valuationCurrencyCode === "string" &&
       CURRENCY_PATTERN.test(candidate.valuationCurrencyCode) &&
-      (candidate.valuationMethod === "DCF" || candidate.valuationMethod === "DDM" || candidate.valuationMethod === "SIMULATED") &&
+      (candidate.valuationMethod === "DCF" || candidate.valuationMethod === "DDM" || candidate.valuationMethod === "MODEL") &&
       codeOrUndefined(candidate.valuationIssuerCode) &&
       (candidate.valuationSecurityCode === undefined || codeOrUndefined(candidate.valuationSecurityCode)) &&
       nonEmpty(candidate.valuationSource)

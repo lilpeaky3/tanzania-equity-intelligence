@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MarketGate } from "@/components/market-gate";
 import { UserTest } from "@/features/user-test/user-test";
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function Page() {
-  return <UserTest />;
+  return <MarketGate><UserTest /></MarketGate>;
 }

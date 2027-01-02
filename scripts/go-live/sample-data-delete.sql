@@ -1,6 +1,5 @@
--- Deletes every stored sample row for good. DSE rows and the rights history are not touched.
--- Run sample-data-hide.sql first and use TEI for a few days. The samples can be exported again from
--- the DSE Data Sandbox and imported, so this can be undone by hand.
+-- Deletes the test prices that TEI used before the market engine (source TEI_SYNTHETIC_DEMO).
+-- Market engine rows, DSE rows and the rights history are not touched.
 do $$
 declare
   sample uuid := (select id from public.tei_market_data_sources where source_code = 'TEI_SYNTHETIC_DEMO');

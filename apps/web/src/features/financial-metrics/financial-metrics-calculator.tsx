@@ -24,8 +24,8 @@ type Metrics = {
   correlation: number; rSquared: number; downsideDeviation: number;
 };
 const PERIODS: Record<Frequency, number> = { daily: 252, weekly: 52, monthly: 12 };
-const SAMPLE_ASSET = "2.1\n-1.4\n3.2\n0.8\n-2.0\n1.7\n2.4\n-0.6\n1.2\n2.8\n-1.1\n1.9";
-const SAMPLE_BENCHMARK = "1.5\n-0.9\n2.1\n0.5\n-1.3\n1.2\n1.8\n-0.4\n0.9\n2.0\n-0.7\n1.4";
+const EXAMPLE_ASSET = "2.1\n-1.4\n3.2\n0.8\n-2.0\n1.7\n2.4\n-0.6\n1.2\n2.8\n-1.1\n1.9";
+const EXAMPLE_BENCHMARK = "1.5\n-0.9\n2.1\n0.5\n-1.3\n1.2\n1.8\n-0.4\n0.9\n2.0\n-0.7\n1.4";
 
 function parseReturns(raw: string): number[] {
   return raw.split(/[\s,;]+/).map((part) => part.trim()).filter(Boolean).map((part) => {
@@ -123,10 +123,10 @@ export function FinancialMetricsCalculator() {
     } catch (e) { setError(e instanceof Error ? e.message : "Calculation failed."); }
   }
   function loadExample() {
-    const asset = SAMPLE_ASSET.split("\n");
-    const benchmark = SAMPLE_BENCHMARK.split("\n");
+    const asset = EXAMPLE_ASSET.split("\n");
+    const benchmark = EXAMPLE_BENCHMARK.split("\n");
     setReturnRows(asset.map((value, index) => [value, benchmark[index]]));
-    setInputLabel("Illustrative asset"); setBenchmarkLabel("Illustrative benchmark");
+    setInputLabel("Example asset"); setBenchmarkLabel("Example benchmark");
     setResult(null); setError("");
   }
   function importReturns(records: SpreadsheetRecord[]) {

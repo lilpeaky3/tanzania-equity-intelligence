@@ -2,8 +2,8 @@
  * A short usability test: five tasks with checkable answers, then the ten-question
  * System Usability Scale (Brooke, 1996). Nothing here identifies the person.
  */
-import { homeDataset } from "@/features/market-data-sandbox/home-dataset";
-import { sampleProfile } from "@/features/market-data-sandbox/synthetic-market-names";
+import { homeDataset } from "@/features/market-data/home-dataset";
+import { ENGINE_SOURCE, MARKET_SOURCE, market, shareProfile } from "@/features/market-data/market-data";
 import { companyCheck, marketMap } from "@/features/investor-tools/model";
 
 export interface Task { id: string; href: string; en: string; sw: string; right: (answer: string) => boolean; choices?: { value: string; en: string; sw: string }[] }
@@ -11,18 +11,23 @@ export interface Task { id: string; href: string; en: string; sw: string; right:
 const number = (answer: string) => Number(answer.replace(/[^\d.]/g, ""));
 const same = (answer: string, expected: number) => answer.trim() !== "" && number(answer) === expected;
 
-const biggest = sampleProfile(marketMap("1 month")[0].ticker);
-const nmbScore = companyCheck("NMB-SIM")!.reduce((sum, area) => sum + area.score, 0);
+// Answers come from the market feed, so they are worked out when they are needed.
+const isBiggest = (answer: string) => {
+  const { ticker, name } = shareProfile(marketMap("1 month")[0].ticker);
+  const text = answer.trim().toLowerCase();
+  return [ticker, name].some((word) => text.includes(word.toLowerCase()));
+};
+const nmbScore = () => companyCheck("NMB")?.reduce((sum, area) => sum + area.score, 0);
 /** A 364-day bill at 94 per 100, after 10% tax, on a 365-day year. */
 const billYield = ((100 - 94) * 0.9 / 94) * (365 / 364) * 100;
 
 export const TASKS: readonly Task[] = [
-  { id: "breadth", href: "/", en: "On the home page, how many shares went up in the latest session?", sw: "Kwenye ukurasa wa mwanzo, hisa ngapi zilipanda siku ya mwisho?", right: (answer) => same(answer, homeDataset().breadth.adv) },
-  { id: "map", href: "/investor-tools", en: "In Investor Tools, which company has the biggest tile on the market map?", sw: "Kwenye Zana za mwekezaji, kampuni gani ina kigae kikubwa zaidi kwenye ramani ya soko?", right: (answer) => answer.trim().toLowerCase().includes(biggest.short.toLowerCase()) },
-  { id: "check", href: "/investor-tools", en: "In Company check, how many of the 15 rules does NMB Bank pass?", sw: "Kwenye Pima kampuni, NMB Bank imefaulu kanuni ngapi kati ya 15?", right: (answer) => answer.trim() !== "" && number(answer.split(/\/|of|kati/i)[0]) === nmbScore },
+  { id: "breadth", href: "/", en: "On the home page, how many shares went up in the latest session?", sw: "Kwenye ukurasa wa mwanzo, hisa ngapi zilipanda siku ya mwisho?", right: (answer) => same(answer, homeDataset(market()).breadth.adv) },
+  { id: "map", href: "/investor-tools", en: "In Investor Tools, which company has the biggest tile on the market map?", sw: "Kwenye Zana za mwekezaji, kampuni gani ina kigae kikubwa zaidi kwenye ramani ya soko?", right: (answer) => isBiggest(answer) },
+  { id: "check", href: "/investor-tools", en: "In Company check, how many of the 15 rules does NMB Bank pass?", sw: "Kwenye Pima kampuni, NMB Bank imefaulu kanuni ngapi kati ya 15?", right: (answer) => answer.trim() !== "" && number(answer.split(/\/|of|kati/i)[0]) === nmbScore() },
   { id: "bill", href: "/treasury-calculator", en: "In the Treasury calculator, calculate the 364-day bill at a price of 94. What is the yield after tax?", sw: "Kwenye Kikokotoo cha dhamana, hesabu dhamana ya siku 364 kwa bei ya 94. Mapato baada ya kodi ni asilimia ngapi?", right: (answer) => answer.trim() !== "" && Math.abs(number(answer) - billYield) < 0.011 },
-  { id: "data", href: "/investor-tools", en: "Are the share prices on TEI real DSE prices?", sw: "Je, bei za hisa kwenye TEI ni bei halisi za DSE?", right: (answer) => answer === "sample",
-    choices: [{ value: "real", en: "Yes, real prices", sw: "Ndiyo, ni bei halisi" }, { value: "sample", en: "No, sample prices for learning", sw: "Hapana, ni bei za mfano za kujifunza" }, { value: "unsure", en: "I could not tell", sw: "Sikuweza kujua" }] },
+  { id: "data", href: "/investor-tools", en: "Where do the share prices on TEI come from?", sw: "Bei za hisa kwenye TEI zinatoka wapi?", right: (answer) => answer === (MARKET_SOURCE === ENGINE_SOURCE ? "engine" : "dse"),
+    choices: [{ value: "dse", en: "The stock exchange, DSE", sw: "Soko la hisa, DSE" }, { value: "engine", en: "The TEI market engine", sw: "TEI market engine" }, { value: "unsure", en: "I could not tell", sw: "Sikuweza kujua" }] },
 ];
 
 export const STATEMENTS: readonly { en: string; sw: string }[] = [

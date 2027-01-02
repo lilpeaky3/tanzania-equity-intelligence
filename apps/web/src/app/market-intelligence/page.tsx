@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MarketGate } from "@/components/market-gate";
 import { MarketIntelligenceWorkspace } from "@/features/market-intelligence/market-intelligence-workspace";
 import "@/features/market-intelligence/market-intelligence.css";
 
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function MarketIntelligencePage() {
-  return <MarketIntelligenceWorkspace />;
+  return <MarketGate><MarketIntelligenceWorkspace /></MarketGate>;
 }

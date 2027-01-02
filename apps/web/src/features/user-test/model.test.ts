@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { companyCheck, marketMap } from "@/features/investor-tools/model";
+import { homeDataset } from "@/features/market-data/home-dataset";
+import { market } from "@/features/market-data/market-data";
 import { decodeResults, encodeResult, resultsCsv, STATEMENTS, summarise, susScore, TASKS } from "./model";
 
 describe("usability score", () => {
@@ -13,19 +16,21 @@ describe("usability score", () => {
 });
 
 describe("tasks", () => {
+  const data = homeDataset(market());
+  const score = companyCheck("NMB")!.reduce((sum, area) => sum + area.score, 0);
   const answer = (id: string, text: string) => TASKS.find((task) => task.id === id)!.right(text);
   it("accepts the right answers as people type them", () => {
-    expect(answer("breadth", "22")).toBe(true);
-    expect(answer("map", " mninga timber ")).toBe(true);
-    expect(answer("check", "6 of 15")).toBe(true);
-    expect(answer("check", "6/15")).toBe(true);
+    expect(answer("breadth", String(data.breadth.adv))).toBe(true);
+    expect(answer("map", ` ${marketMap("1 month")[0].ticker.toLowerCase()} `)).toBe(true);
+    expect(answer("check", `${score} of 15`)).toBe(true);
+    expect(answer("check", `${score}/15`)).toBe(true);
     expect(answer("bill", "5.76%")).toBe(true);
-    expect(answer("data", "sample")).toBe(true);
+    expect(answer("data", "engine")).toBe(true);
   });
   it("rejects wrong or empty answers", () => {
     for (const task of TASKS) expect(task.right("")).toBe(false);
     expect(answer("bill", "6.4")).toBe(false);
-    expect(answer("data", "real")).toBe(false);
+    expect(answer("data", "dse")).toBe(false);
   });
 });
 

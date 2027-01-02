@@ -1,14 +1,13 @@
 "use client";
 
 import { useMemo, useState, useSyncExternalStore, type PointerEvent } from "react";
-import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
-import { sampleLabel, sampleProfile } from "@/features/market-data-sandbox/synthetic-market-names";
+import { FIRST_TRADE_DATE, LAST_TRADE_DATE, MARKET_SOURCE, TICKERS, canonicalTickerFor, shareLabel, shareProfile, sourceName } from "@/features/market-data/market-data";
 import { useLanguage, useText, type Translate } from "@/lib/i18n";
 import { backtest, companyCheck, forecast, marketMap, PERIODS, squarify, type CheckArea, type Period } from "./model";
 import styles from "./investor-tools.module.css";
 
 const MAX_PICKS = 6;
-const DEFAULT_PICKS = SANDBOX_TICKERS.slice(0, 4);
+const DEFAULT_PICKS = ["CRDB", "NMB", "TBL", "TPCC"];
 const KEY = "tei-watchlist";
 const TEAL = "#008a78", OCHRE = "#c07a1e";
 
@@ -16,7 +15,6 @@ const whole = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 0 });
 const short = new Intl.NumberFormat("en-TZ", { notation: "compact", maximumFractionDigits: 1 });
 const tzs = (value: number) => `TZS ${whole.format(value)}`;
 const signed = (value: number, places = 1) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${Math.abs(value * 100).toFixed(places)}%`;
-const shortName = (ticker: string) => sampleProfile(ticker).short;
 
 /** Kiswahili for the fixed labels that come from the calculation model. */
 const LABELS: Record<string, string> = {
@@ -30,10 +28,10 @@ const LABELS: Record<string, string> = {
 };
 const label = (t: Translate, english: string) => t(english, LABELS[english] ?? english);
 const evidence = (t: Translate, english: string) => t(english, english
-  .replace("below simulated fair value", "chini ya thamani stahiki ya mfano").replace("above simulated fair value", "juu ya thamani stahiki ya mfano")
+  .replace("below fair value", "chini ya thamani stahiki").replace("above fair value", "juu ya thamani stahiki")
   .replace("Debt to equity", "Deni kwa mtaji").replace("Dividend yield", "Mapato ya gawio").replace("Volatility", "Kuyumba").replace("worst fall", "anguko kubwa"));
 
-/* The watchlist lives in this browser. A blocked or empty store falls back to four sample shares. */
+/* The watchlist lives in this browser. A blocked or empty store falls back to four large shares. */
 const listeners = new Set<() => void>();
 let memory: string | null = null;
 function readList(): string {
@@ -51,7 +49,7 @@ function useWatchlist() {
     readList,
     () => DEFAULT_PICKS.join(","),
   );
-  return useMemo(() => raw.split(",").filter((ticker) => SANDBOX_TICKERS.includes(ticker)).slice(0, MAX_PICKS), [raw]);
+  return useMemo(() => [...new Set(raw.split(",").map(canonicalTickerFor))].filter((ticker) => TICKERS.includes(ticker)).slice(0, MAX_PICKS), [raw]);
 }
 
 /** Grey at no change, teal for gains and red for falls, strongest at the cap. */
@@ -66,7 +64,7 @@ export function InvestorTools() {
   const language = useLanguage();
   const picks = useWatchlist();
   const [period, setPeriod] = useState<Period>("1 month");
-  const [selected, setSelected] = useState(SANDBOX_TICKERS[0]);
+  const [selected, setSelected] = useState(TICKERS[0]);
   const [lumpSum, setLumpSum] = useState("1000000");
   const [monthly, setMonthly] = useState("100000");
   const [years, setYears] = useState("10");
@@ -89,7 +87,7 @@ export function InvestorTools() {
       <header>
         <h1>{t("Investor tools", "Zana za mwekezaji")}</h1>
         <p>{t("See the whole market at a glance, check a company against clear rules, then test an idea before risking money.", "Ona soko lote kwa mtazamo mmoja, pima kampuni kwa kanuni zilizo wazi, kisha jaribu wazo kabla ya kuhatarisha pesa.")}</p>
-        <p className={styles.notice}><strong>{t("Sample data.", "Data za mfano.")}</strong> {t("Prices and company figures are generated for learning. They are not DSE quotes, twelve of the companies are invented, and nothing here is investment advice.", "Bei na takwimu za kampuni zimetengenezwa kwa ajili ya kujifunza. Si bei za DSE, kampuni kumi na mbili ni za kubuni, na hakuna ushauri wa uwekezaji hapa.")}</p>
+        <p className={styles.small}>{t(`Prices to ${LAST_TRADE_DATE}. Source: ${sourceName(MARKET_SOURCE)}. Nothing here is investment advice.`, `Bei hadi ${LAST_TRADE_DATE}. Chanzo: ${sourceName(MARKET_SOURCE)}. Hakuna ushauri wa uwekezaji hapa.`)}</p>
       </header>
 
       <section aria-labelledby="map-title">
@@ -103,7 +101,7 @@ export function InvestorTools() {
         <div className={styles.scale}><span>−{(cap * 100).toFixed(0)}%{t(" or more", " au zaidi")}</span><i style={{ background: `linear-gradient(90deg, ${tileColour(-cap, cap)}, ${tileColour(0, cap)}, ${tileColour(cap, cap)})` }} /><span>+{(cap * 100).toFixed(0)}%{t(" or more", " au zaidi")}</span></div>
         <details className={styles.table}><summary>{t("Show the map as a table", "Onyesha ramani kama jedwali")}</summary>
           <div><table><thead><tr><th>{t("Share", "Hisa")}</th><th>{t("Close, TZS", "Bei ya kufunga, TZS")}</th><th>{t("Change", "Mabadiliko")}, {label(t, period)}</th><th>{t("Average daily turnover, TZS", "Wastani wa mauzo kwa siku, TZS")}</th></tr></thead>
-            <tbody>{items.map((item) => <tr key={item.ticker}><td>{sampleLabel(item.ticker)}</td><td>{whole.format(item.close)}</td><td>{signed(item.change)}</td><td>{whole.format(item.size)}</td></tr>)}</tbody></table></div>
+            <tbody>{items.map((item) => <tr key={item.ticker}><td>{shareLabel(item.ticker)}</td><td>{whole.format(item.close)}</td><td>{signed(item.change)}</td><td>{whole.format(item.size)}</td></tr>)}</tbody></table></div>
         </details>
       </section>
 
@@ -112,24 +110,24 @@ export function InvestorTools() {
           <div><h2 id="check-title">{t("Company check", "Pima kampuni")}</h2><p>{t("Fifteen pass-or-fail rules in five areas. Every rule is shown, so you can disagree with it.", "Kanuni kumi na tano katika maeneo matano. Kila kanuni imeonyeshwa, hivyo unaweza kutokubaliana nayo.")}</p></div>
           <div className={styles.pick}>
             <label htmlFor="it-share">{t("Share", "Hisa")}</label>
-            <select id="it-share" value={selected} onChange={(event) => setSelected(event.target.value)}>{SANDBOX_TICKERS.map((ticker) => <option key={ticker} value={ticker}>{sampleLabel(ticker)}</option>)}</select>
+            <select id="it-share" value={selected} onChange={(event) => setSelected(event.target.value)}>{TICKERS.map((ticker) => <option key={ticker} value={ticker}>{shareLabel(ticker)}</option>)}</select>
             <button type="button" onClick={() => toggle(selected)} disabled={!inList && picks.length >= MAX_PICKS}>{inList ? t("Remove from watchlist", "Ondoa kwenye orodha") : t("Add to watchlist", "Weka kwenye orodha")}</button>
           </div>
         </div>
         {areas ? <div className={styles.check}>
-          <Radar areas={areas} name={sampleProfile(selected).name} t={t} />
+          <Radar areas={areas} name={shareProfile(selected).name} t={t} />
           <ul>{areas.map((area) => <li key={area.name}>
             <div><strong>{label(t, area.name)}</strong><span>{t(`${area.score} of 3`, `${area.score} kati ya 3`)}</span></div><p>{evidence(t, area.checks[0].evidence)}</p>
             <ol>{area.checks.map((check) => <li key={check.label} data-pass={check.passed}><b aria-hidden="true">{check.passed ? "✓" : "✕"}</b><span>{label(t, check.label)}<em>{check.passed ? t(", passed", ", imefaulu") : t(", not passed", ", haijafaulu")}</em></span></li>)}</ol>
           </li>)}</ul>
-        </div> : null}
+        </div> : <p className={styles.empty}>{t(`Company figures for ${shareLabel(selected)} are not available yet, so the rules cannot be checked.`, `Takwimu za ${shareLabel(selected)} bado hazipatikani, hivyo kanuni haziwezi kupimwa.`)}</p>}
       </section>
 
       <section aria-labelledby="list-title">
         <div className={styles.head}><div><h2 id="list-title">{t("Your watchlist", "Orodha yako")}</h2><p>{t(`Up to ${MAX_PICKS} shares, saved in this browser. The two tests below use them in equal amounts.`, `Hadi hisa ${MAX_PICKS}, zinahifadhiwa kwenye kivinjari hiki. Majaribio mawili hapa chini yanazitumia kwa viwango sawa.`)}</p></div></div>
         {picks.length ? <ul className={styles.chips}>{picks.map((ticker) => { const item = items.find((entry) => entry.ticker === ticker)!; return <li key={ticker}>
-          <button type="button" onClick={() => setSelected(ticker)}><strong>{shortName(ticker)}</strong><span>TZS {whole.format(item.close)}</span><span data-up={item.change >= 0}>{item.change >= 0 ? "▲" : "▼"} {signed(item.change)}</span></button>
-          <button type="button" aria-label={t(`Remove ${sampleProfile(ticker).name} from watchlist`, `Ondoa ${sampleProfile(ticker).name} kwenye orodha`)} onClick={() => toggle(ticker)}>✕</button></li>; })}</ul>
+          <button type="button" onClick={() => setSelected(ticker)}><strong>{ticker}</strong><span>TZS {whole.format(item.close)}</span><span data-up={item.change >= 0}>{item.change >= 0 ? "▲" : "▼"} {signed(item.change)}</span></button>
+          <button type="button" aria-label={t(`Remove ${shareProfile(ticker).name} from watchlist`, `Ondoa ${shareProfile(ticker).name} kwenye orodha`)} onClick={() => toggle(ticker)}>✕</button></li>; })}</ul>
           : <p className={styles.empty}>{t("Your watchlist is empty. Choose a share above and press “Add to watchlist”.", "Orodha yako haina kitu. Chagua hisa hapo juu kisha bonyeza “Weka kwenye orodha”.")}</p>}
         <div className={styles.inputs}>
           <Field label={t("Start with, TZS", "Kiasi cha kuanzia, TZS")} value={lumpSum} onChange={setLumpSum} step={100000} />
@@ -141,11 +139,11 @@ export function InvestorTools() {
 
       <div className={styles.pair}>
         <section aria-labelledby="past-title">
-          <h2 id="past-title">{t("Backtest", "Jaribio la nyuma")}</h2><p>{t(`What this plan would have done from ${SANDBOX_FIRST_DATE} to ${SANDBOX_LAST_DATE}.`, `Mpango huu ungefanya nini kuanzia ${SANDBOX_FIRST_DATE} hadi ${SANDBOX_LAST_DATE}.`)}</p>
+          <h2 id="past-title">{t("Backtest", "Jaribio la nyuma")}</h2><p>{t(`What this plan would have done from ${FIRST_TRADE_DATE} to ${LAST_TRADE_DATE}.`, `Mpango huu ungefanya nini kuanzia ${FIRST_TRADE_DATE} hadi ${LAST_TRADE_DATE}.`)}</p>
           {past ? <>
             <Figures items={[[t("Paid in", "Ulichoweka"), tzs(past.paidIn.at(-1)!)], [t("Worth at the end", "Thamani mwishoni"), tzs(past.value.at(-1)!)], [t("Gain or loss", "Faida au hasara"), `${past.gain < 0 ? "−" : "+"}${tzs(Math.abs(past.gain))}`], [t("Worst fall on the way", "Anguko kubwa njiani"), signed(past.worstFall)]]} />
-            <Lines title={t("Value of the plan compared with holding all 40 shares", "Thamani ya mpango ikilinganishwa na hisa zote 40")} labels={past.dates} series={[{ name: t("Your watchlist", "Orodha yako"), values: past.value, colour: TEAL }, { name: t("All 40 shares", "Hisa zote 40"), values: past.market, colour: OCHRE }]} paidIn={past.paidIn} />
-            <p className={styles.small}>{t("Equal amounts, bought and held. No fees, tax or dividends. One generated year proves nothing about the future.", "Viwango sawa, zimenunuliwa na kushikiliwa. Bila ada, kodi wala gawio. Mwaka mmoja wa kutengenezwa hauthibitishi chochote kuhusu siku zijazo.")}</p>
+            <Lines title={t(`Value of the plan compared with holding all ${TICKERS.length} shares`, `Thamani ya mpango ikilinganishwa na hisa zote ${TICKERS.length}`)} labels={past.dates} series={[{ name: t("Your watchlist", "Orodha yako"), values: past.value, colour: TEAL }, { name: t(`All ${TICKERS.length} shares`, `Hisa zote ${TICKERS.length}`), values: past.market, colour: OCHRE }]} paidIn={past.paidIn} />
+            <p className={styles.small}>{t("Equal amounts, bought and held. No fees, tax or dividends. One year proves nothing about the future.", "Viwango sawa, zimenunuliwa na kushikiliwa. Bila ada, kodi wala gawio. Mwaka mmoja hauthibitishi chochote kuhusu siku zijazo.")}</p>
           </> : <p className={styles.empty}>{t("Add at least one share and an amount to run this test.", "Weka angalau hisa moja na kiasi ili kufanya jaribio hili.")}</p>}
         </section>
         <section aria-labelledby="future-title">
@@ -175,8 +173,8 @@ function MarketMap({ items, cap, selected, onSelect }: { items: ReturnType<typeo
   return <>{[[1000, 430, styles.wide], [360, 560, styles.narrow]].map(([width, height, className]) => (
     <div key={String(className)} className={`${styles.map} ${className}`} style={{ aspectRatio: `${width} / ${height}` }}>
       {squarify(items, Number(width), Number(height)).map((tile) => {
-        const name = shortName(tile.ticker), text = Math.min(26, (tile.width - 8) / (Math.max(5, name.length) * 0.76), tile.height / 1.5), both = Math.min(text, tile.height / 2.7);
-        return <button key={tile.ticker} type="button" aria-pressed={tile.ticker === selected} aria-label={`${sampleLabel(tile.ticker)}, ${signed(tile.change)}, TZS ${whole.format(tile.close)}`} title={`${sampleLabel(tile.ticker)}\n${signed(tile.change)}\n${t("Close", "Bei")} TZS ${whole.format(tile.close)}\n${t("Daily turnover", "Mauzo ya siku")} TZS ${short.format(tile.size)}`} onClick={() => onSelect(tile.ticker)}
+        const name = tile.ticker, text = Math.min(26, (tile.width - 8) / (Math.max(5, name.length) * 0.76), tile.height / 1.5), both = Math.min(text, tile.height / 2.7);
+        return <button key={tile.ticker} type="button" aria-pressed={tile.ticker === selected} aria-label={`${shareLabel(tile.ticker)}, ${signed(tile.change)}, TZS ${whole.format(tile.close)}`} title={`${shareLabel(tile.ticker)}\n${signed(tile.change)}\n${t("Close", "Bei")} TZS ${whole.format(tile.close)}\n${t("Daily turnover", "Mauzo ya siku")} TZS ${short.format(tile.size)}`} onClick={() => onSelect(tile.ticker)}
           style={{ left: `${(tile.x / Number(width)) * 100}%`, top: `${(tile.y / Number(height)) * 100}%`, width: `${(tile.width / Number(width)) * 100}%`, height: `${(tile.height / Number(height)) * 100}%`, background: tileColour(tile.change, cap), fontSize: both >= 13.5 ? both : text }}>
           {text >= 11 ? <><strong>{name}</strong>{both >= 13.5 ? <span>{signed(tile.change)}</span> : null}</> : null}
         </button>;

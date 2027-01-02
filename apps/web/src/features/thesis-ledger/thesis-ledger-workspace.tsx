@@ -18,8 +18,6 @@ import {
   XCircle,
 } from "lucide-react";
 import { useCallback, useMemo, useState, useSyncExternalStore, type SetStateAction } from "react";
-import { SAMPLE_DATA } from "@/config/sample-data";
-import { DEMO_THESES } from "./demo-data";
 import { calculateLedgerMetrics, canRevisePrediction } from "./ledger";
 import { validateEvidence, validatePrediction, validateThesisDraft } from "./validation";
 import type {
@@ -35,6 +33,7 @@ import type {
   ThesisStatus,
 } from "./types";
 
+// The name is from the first version. It stays so that saved theses are still found.
 const STORAGE_KEY = "tei.thesis-ledger.demo.v1";
 
 const EMPTY_DRAFT: LedgerDraft = {
@@ -76,7 +75,6 @@ function isInvestmentThesis(value: unknown): value is InvestmentThesis {
   ];
   if (!arrayFields.every((field) => Array.isArray(value[field]))) return false;
   return (
-    value.synthetic === true &&
     (value.evidence as unknown[]).every(isRecord) &&
     (value.predictions as unknown[]).every(isRecord) &&
     (value.decisions as unknown[]).every(isRecord) &&
@@ -114,29 +112,19 @@ function subscribeToThesisStorage(onChange: () => void): () => void {
   };
 }
 
-const STARTING_THESES: InvestmentThesis[] = SAMPLE_DATA ? DEMO_THESES : [];
-const isDemo = (thesis: InvestmentThesis) => DEMO_THESES.some((demo) => demo.id === thesis.id);
+/** An example that earlier versions put in every ledger. */
+const OLD_EXAMPLE = "thesis-demo-tbl";
+const NO_THESES: InvestmentThesis[] = [];
 
 function parseThesisSnapshot(snapshot: string | null): InvestmentThesis[] {
-  if (!snapshot) return STARTING_THESES;
+  if (!snapshot) return NO_THESES;
   try {
     const parsed: unknown = JSON.parse(snapshot);
     return Array.isArray(parsed) && parsed.every(isInvestmentThesis)
-      ? (SAMPLE_DATA ? parsed : parsed.filter((thesis) => !isDemo(thesis)))
-      : STARTING_THESES;
+      ? parsed.filter((thesis) => thesis.id !== OLD_EXAMPLE)
+      : NO_THESES;
   } catch {
-    return STARTING_THESES;
-  }
-}
-
-/** With sample data off, saved demonstration theses are kept out of sight, not lost. */
-function hiddenDemos(snapshot: string | null): InvestmentThesis[] {
-  if (SAMPLE_DATA || !snapshot) return [];
-  try {
-    const parsed: unknown = JSON.parse(snapshot);
-    return Array.isArray(parsed) && parsed.every(isInvestmentThesis) ? parsed.filter(isDemo) : [];
-  } catch {
-    return [];
+    return NO_THESES;
   }
 }
 
@@ -145,7 +133,7 @@ function updateThesisStore(
 ): void {
   const current = parseThesisSnapshot(getThesisSnapshot());
   const next = typeof updater === "function" ? updater(current) : updater;
-  memorySnapshot = JSON.stringify([...next, ...hiddenDemos(getThesisSnapshot())]);
+  memorySnapshot = JSON.stringify(next);
   try {
     window.localStorage.setItem(STORAGE_KEY, memorySnapshot);
   } catch {
@@ -210,7 +198,6 @@ export function ThesisLedgerWorkspace() {
       author: draft.author.trim(),
       createdAt: timestamp,
       updatedAt: timestamp,
-      synthetic: true,
       evidence: [],
       predictions: [],
       decisions: [],
@@ -252,7 +239,6 @@ export function ThesisLedgerWorkspace() {
       commentary: input.commentary.trim(),
       addedBy: thesis.author,
       addedAt: nowIso(),
-      synthetic: true,
     };
     updateSelected((current) => ({
       ...current,
@@ -294,7 +280,6 @@ export function ThesisLedgerWorkspace() {
       outcomeValue: "",
       outcomeEvaluatedAt: "",
       outcomeCommentary: "",
-      synthetic: true,
       revisions: [],
     };
     updateSelected((current) => ({
@@ -405,7 +390,6 @@ export function ThesisLedgerWorkspace() {
           explanation,
           evidenceIds,
           actor: current.author,
-          synthetic: true,
         },
       ],
       updatedAt: nowIso(),
@@ -444,7 +428,7 @@ export function ThesisLedgerWorkspace() {
       <main className="thesis-main" id="thesis-content">
         <header className="thesis-topbar">
           <div className="thesis-breadcrumb"><Link href="/">Workspace overview</Link><span>/</span><strong>Thesis ledger</strong></div>
-          <div className="thesis-topbar-status"><span>{SAMPLE_DATA ? "Demo workspace" : "Saved in this browser"}</span></div>
+          <div className="thesis-topbar-status"><span>Saved in this browser</span></div>
         </header>
 
         <div className="thesis-content">
@@ -463,12 +447,6 @@ export function ThesisLedgerWorkspace() {
               </button>
             </div>
           </header>
-
-          {SAMPLE_DATA ? <div className="thesis-demo-banner" role="note">
-            <ShieldCheck size={18} />
-            <div><strong>Synthetic demonstration records</strong><span>No market prices, real filing claims or company figures are supplied. Browser changes are saved locally only.</span></div>
-            <span className="demo-badge">DEMO DATA</span>
-          </div> : null}
 
           {draftOpen ? (
             <section className="thesis-form-panel" aria-labelledby="new-thesis-title">
@@ -615,7 +593,7 @@ export function ThesisLedgerWorkspace() {
           </> : <p>No theses yet. Select “New thesis” to record your first one.</p>}
 
           <footer className="thesis-report-footer">
-            <div><strong>Data-source and methodology disclosure</strong><p>{SAMPLE_DATA ? "Synthetic interface data only. " : ""}No source rights are assumed. Currency, source publication date and observation date remain distinct. This workspace does not provide market prices or investment recommendations.</p></div>
+            <div><strong>Data-source and methodology disclosure</strong><p>No source rights are assumed. Currency, source publication date and observation date remain distinct. This workspace does not provide market prices or investment recommendations.</p></div>
             <button type="button" className="secondary-button" onClick={() => window.print()}><ArrowLeft size={15} /> Print report</button>
           </footer>
         </div>

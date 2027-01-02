@@ -1,4 +1,3 @@
-import { withoutSamples } from "@/config/sample-data";
 
 export interface MarketSource {
   source_code: string;
@@ -117,14 +116,10 @@ async function marketPost<T>(path: string, body: BodyInit, contentType: string):
   return response.json() as Promise<T>;
 }
 export const marketApi = {
-  sources: () => marketGet<{ sources: MarketSource[] }>("/sources")
-    .then((result) => ({ ...result, sources: withoutSamples(result.sources) })),
-  coverage: () => marketGet<{ coverage: MarketCoverage[]; analytics_rule: string }>("/coverage")
-    .then((result) => ({ ...result, coverage: withoutSamples(result.coverage) })),
-  overview: () => marketGet<MarketOverview>("/overview")
-    .then((result) => ({ ...result, indices: withoutSamples(result.indices) })),
-  quotes: () => marketGet<{ quotes: MarketQuote[]; count: number; data_kind_rule: string }>("/quotes")
-    .then((result) => ({ ...result, quotes: withoutSamples(result.quotes) })),
+  sources: () => marketGet<{ sources: MarketSource[] }>("/sources"),
+  coverage: () => marketGet<{ coverage: MarketCoverage[]; analytics_rule: string }>("/coverage"),
+  overview: () => marketGet<MarketOverview>("/overview"),
+  quotes: () => marketGet<{ quotes: MarketQuote[]; count: number; data_kind_rule: string }>("/quotes"),
   indexLevels: (index: string, start: string, end: string) =>
     marketGet<{ records: MarketBar[]; count: number }>(
       `/index-daily-levels?index_code=${encodeURIComponent(index)}&start_date=${encodeURIComponent(start)}&end_date=${encodeURIComponent(end)}&limit=500`,
@@ -134,7 +129,7 @@ export const marketApi = {
   bars: (instrument: string, start: string, end: string) =>
     marketGet<{ records: MarketBar[]; count: number; rights_filter: string }>(
       `/equity-daily-bars?instrument_code=${encodeURIComponent(instrument)}&start_date=${encodeURIComponent(start)}&end_date=${encodeURIComponent(end)}&limit=500`,
-    ).then((result) => { const records = withoutSamples(result.records); return { ...result, records, count: records.length }; }),
+    ),
   importCsv: (sourceCode: string, seriesType: MarketSeriesType, file: File) =>
     marketPost<MarketImportResult>(
       `/imports/csv?source_code=${encodeURIComponent(sourceCode)}&series_type=${encodeURIComponent(seriesType)}&filename=${encodeURIComponent(file.name)}`,

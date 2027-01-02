@@ -2,7 +2,7 @@ import { draftIssuerCode, type Draft } from "./recommendation-draft";
 
 export type EvidenceCategory = "valuation" | "price" | "quality" | "dividends" | "trend" | "liquidity";
 export type SubjectStatus = "match" | "mismatch" | "unlabelled" | "entered";
-export type SyntheticMix = "none" | "all" | "mixed";
+export type SourceMix = "none" | "all" | "mixed";
 
 export interface IntegrityIssue {
   severity: "blocking" | "warning";
@@ -13,10 +13,10 @@ export interface IntegrityIssue {
     | "currency_mismatch"
     | "price_currency_missing"
     | "observed_after_as_of"
-    | "synthetic_mixed"
+    | "sources_mixed"
     | "stale_evidence"
     | "evidence_for_other_issuer"
-    | "sample_data";
+    | "example_values";
   message: string;
   category?: EvidenceCategory;
 }
@@ -29,7 +29,7 @@ export interface LineageRow {
   status: SubjectStatus;
   observedAt: string;
   source: string;
-  synthetic: boolean;
+  fromEngine: boolean;
 }
 
 export interface IntegrityAssessment {
@@ -37,7 +37,7 @@ export interface IntegrityAssessment {
   issues: IntegrityIssue[];
   blocking: IntegrityIssue[];
   warnings: IntegrityIssue[];
-  synthetic: SyntheticMix;
+  engine: SourceMix;
   needsConfirmation: boolean;
   canScore: boolean;
 }
@@ -52,10 +52,10 @@ export const STALE_AFTER_DAYS: Record<EvidenceCategory, number> = {
   dividends: 450,
 };
 
-/** Markers the calculators put on illustrative inputs; they must never reach a recommendation. */
-const SAMPLE_MARKER = /illustrative sample inputs|fictional (training )?values/i;
-const SAMPLE_ISSUER = /^SAMPLE(_CO)?$/i;
-const SYNTHETIC_SOURCE = /TEI[ _-]SYNTHETIC[ _-]DEMO/i;
+/** Markers the calculators put on worked examples, now and in earlier versions. They must never reach a recommendation. */
+const EXAMPLE_MARKER = /worked example, not any|illustrative sample inputs|fictional (training )?values/i;
+const EXAMPLE_ISSUER = /^(SAMPLE|EXAMPLE)(_CO)?$/i;
+const ENGINE_FIGURES = /TEI[ _-](MARKET[ _-]ENGINE|SYNTHETIC[ _-]DEMO)/i;
 const DAY_MS = 86_400_000;
 
 const LABELS: Record<EvidenceCategory, string> = {
@@ -74,15 +74,15 @@ function classify(subject: string, issuerCode: string, securityCode: string): Su
 }
 
 /** Provenance is judged from the source reference, never from an instrument's name. */
-function isSynthetic(source: string): boolean {
-  return SYNTHETIC_SOURCE.test(source);
+function isFromEngine(source: string): boolean {
+  return ENGINE_FIGURES.test(source);
 }
 
 /**
  * Decides whether the evidence in a draft may be combined into one recommendation
  * for `issuerCode`. The API cannot make this decision: it receives a single issuer
  * code and free-text source references, so subject, currency, timing and
- * synthetic-versus-real consistency are enforced here, before anything is sent.
+ * source consistency are enforced here, before anything is sent.
  */
 export function assessRecommendationIntegrity(draft: Draft, issuerCode: string): IntegrityAssessment {
   const issuer = issuerCode.toUpperCase();
@@ -94,7 +94,7 @@ export function assessRecommendationIntegrity(draft: Draft, issuerCode: string):
   const usesFairValue = Boolean(draft.fairValue);
 
   const valuationPresent = usesFairValue || Boolean(draft.valuationUpside);
-  const rows: Array<Omit<LineageRow, "label" | "status" | "synthetic"> & { rawSubject: string; manual?: boolean }> = [
+  const rows: Array<Omit<LineageRow, "label" | "status" | "fromEngine"> & { rawSubject: string; manual?: boolean }> = [
     { category: "valuation", present: valuationPresent, rawSubject: usesFairValue ? draft.valuationIssuerCode : "", subject: usesFairValue ? draft.valuationIssuerCode : "", observedAt: draft.valuationDate, source: draft.valuationSource, manual: !usesFairValue },
     { category: "price", present: usesFairValue && Boolean(draft.currentSharePrice), rawSubject: draft.priceInstrumentCode, subject: draft.priceInstrumentCode, observedAt: draft.priceObservedAt, source: draft.priceSourceReference },
     { category: "quality", present: Boolean(draft.roe || draft.debtToEquity), rawSubject: draft.qualityIssuerCode, subject: draft.qualityIssuerCode, observedAt: draft.qualityDate, source: draft.qualitySource, manual: !draft.qualityIssuerCode },
@@ -122,8 +122,8 @@ export function assessRecommendationIntegrity(draft: Draft, issuerCode: string):
       status,
       observedAt: row.observedAt,
       source: row.source,
-      synthetic: row.present && (isSynthetic(row.source) ||
-        (row.category === "valuation" && draft.valuationMethod === "SIMULATED")),
+      fromEngine: row.present && (isFromEngine(row.source) ||
+        (row.category === "valuation" && draft.valuationMethod === "MODEL")),
     };
   });
 
@@ -186,24 +186,24 @@ export function assessRecommendationIntegrity(draft: Draft, issuerCode: string):
     }
   }
 
-  // 5. Synthetic data is allowed on its own (a simulation) but never mixed with real evidence.
-  const syntheticCount = present.filter(row => lineage.find(item => item.category === row.category)?.synthetic).length;
-  const synthetic: SyntheticMix = syntheticCount === 0 ? "none" : syntheticCount === present.length ? "all" : "mixed";
-  if (synthetic === "mixed") {
-    const real = present.filter(row => !row.synthetic).map(row => row.label.toLowerCase()).join(", ");
-    const fake = present.filter(row => row.synthetic).map(row => row.label.toLowerCase()).join(", ");
+  // 5. Market engine figures are used on their own, never mixed with issuer or exchange evidence.
+  const engineCount = present.filter(row => row.fromEngine).length;
+  const engine: SourceMix = engineCount === 0 ? "none" : engineCount === present.length ? "all" : "mixed";
+  if (engine === "mixed") {
+    const other = present.filter(row => !row.fromEngine).map(row => row.label.toLowerCase()).join(", ");
+    const engineRows = present.filter(row => row.fromEngine).map(row => row.label.toLowerCase()).join(", ");
     issues.push({
-      severity: "blocking", code: "synthetic_mixed",
-      message: `Synthetic simulation data (${fake}) cannot be combined with real evidence (${real}). Use all-synthetic inputs for a simulation, or all-real inputs for a research view.`,
+      severity: "blocking", code: "sources_mixed",
+      message: `TEI market engine figures (${engineRows}) cannot be combined with evidence from other sources (${other}). Use one or the other for all inputs.`,
     });
   }
 
-  // 6. Sample (fictional) values are for learning the tools, never for a recommendation.
+  // 6. Worked examples teach the tools. They are never evidence for a recommendation.
   for (const row of present) {
-    if (SAMPLE_MARKER.test(row.source) || SAMPLE_ISSUER.test(row.subject)) {
+    if (EXAMPLE_MARKER.test(row.source) || EXAMPLE_ISSUER.test(row.subject)) {
       issues.push({
-        severity: "blocking", code: "sample_data", category: row.category,
-        message: `${row.label} is built from illustrative sample values, not real data. Replace it with a sourced calculation.`,
+        severity: "blocking", code: "example_values", category: row.category,
+        message: `${row.label} comes from a worked example. Replace it with a sourced calculation.`,
       });
     }
   }
@@ -220,7 +220,7 @@ export function assessRecommendationIntegrity(draft: Draft, issuerCode: string):
     issues,
     blocking,
     warnings: issues.filter(item => item.severity === "warning"),
-    synthetic,
+    engine,
     needsConfirmation,
     canScore: blocking.length === 0,
   };

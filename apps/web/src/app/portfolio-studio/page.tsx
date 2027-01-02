@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MarketGate } from "@/components/market-gate";
 import { PortfolioStudioWorkspace } from "@/features/portfolio-studio/portfolio-studio-workspace";
 import "@/features/portfolio-studio/portfolio-studio.css";
 
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function PortfolioStudioPage() {
-  return <PortfolioStudioWorkspace />;
+  return <MarketGate><PortfolioStudioWorkspace /></MarketGate>;
 }

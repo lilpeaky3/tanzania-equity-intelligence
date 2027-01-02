@@ -94,8 +94,6 @@
 
 /* Data lineage and consistency controls */
 .recommendation-notice { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #e3d9b8; border-radius: 7px; background: #fbf8ec; color: #6a5a35; font-size: 12px; line-height: 1.5; }
-.recommendation-simulation-banner { margin: 10px 0 0; padding: 9px 12px; border: 1px solid #D3DACF; border-radius: 7px; background: #F4F8F5; color: #1B4638; font-size: 12px; line-height: 1.5; }
-.recommendation-simulation-banner strong { letter-spacing: .08em; margin-right: 6px; }
 .recommendation-lineage { margin: 12px 0 0; padding: 12px 14px; border: 1px solid #E0E3DE; border-radius: 9px; background: #fff; }
 .recommendation-lineage-heading { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; margin-bottom: 8px; font-size: 12px; }
 .recommendation-lineage-heading span { color: #55685E; }

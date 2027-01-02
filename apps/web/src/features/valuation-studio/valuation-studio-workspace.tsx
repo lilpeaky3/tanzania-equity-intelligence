@@ -42,14 +42,14 @@ type InputField = {
   step?: string;
 };
 
-const SAMPLE_SOURCE_NOTE =
-  "Illustrative sample inputs only — fictional values, not issuer or DSE data. Replace with verified sources.";
+const EXAMPLE_NOTE =
+  "Worked example, not any company’s figures. Replace every value with your own sourced figures.";
 
-const SAMPLE_VALUES: Record<Exclude<Method, "overview" | "history">, Record<string, string>> = {
+const EXAMPLE_VALUES: Record<Exclude<Method, "overview" | "history">, Record<string, string>> = {
   dcf: {},
   ddm: {
-    issuer_code: "SAMPLE_CO",
-    security_code: "SAMPLE",
+    issuer_code: "EXAMPLE_CO",
+    security_code: "EXAMPLE",
     currency: "TZS",
     valuation_date: "2025-12-31",
     model: "gordon",
@@ -57,11 +57,11 @@ const SAMPLE_VALUES: Record<Exclude<Method, "overview" | "history">, Record<stri
     dividends: "100,110,120",
     ke: "0.14",
     growth: "0.04",
-    sources: SAMPLE_SOURCE_NOTE,
+    sources: EXAMPLE_NOTE,
   },
   relative: {
-    issuer_code: "SAMPLE_CO",
-    security_code: "SAMPLE",
+    issuer_code: "EXAMPLE_CO",
+    security_code: "EXAMPLE",
     currency: "TZS",
     valuation_date: "2025-12-31",
     share_price: "5000",
@@ -73,11 +73,11 @@ const SAMPLE_VALUES: Record<Exclude<Method, "overview" | "history">, Record<stri
     book_equity: "75000000000",
     peer_multiples: "8,9,10",
     multiple_type: "price_earnings",
-    sources: SAMPLE_SOURCE_NOTE,
+    sources: EXAMPLE_NOTE,
   },
   "asset-based": {
-    issuer_code: "SAMPLE_CO",
-    security_code: "SAMPLE",
+    issuer_code: "EXAMPLE_CO",
+    security_code: "EXAMPLE",
     currency: "TZS",
     valuation_date: "2025-12-31",
     assets: "150000000000",
@@ -85,11 +85,11 @@ const SAMPLE_VALUES: Record<Exclude<Method, "overview" | "history">, Record<stri
     preferred: "0",
     nci: "2000000000",
     shares: "100000000",
-    sources: SAMPLE_SOURCE_NOTE,
+    sources: EXAMPLE_NOTE,
   },
   irr: {
-    issuer_code: "SAMPLE_CO",
-    security_code: "SAMPLE",
+    issuer_code: "EXAMPLE_CO",
+    security_code: "EXAMPLE",
     currency: "TZS",
     initial: "1000000",
     flows: "100000,120000,150000",
@@ -98,11 +98,11 @@ const SAMPLE_VALUES: Record<Exclude<Method, "overview" | "history">, Record<stri
     years: "3",
     valuation_date: "2025-12-31",
     discount: "0.12",
-    sources: SAMPLE_SOURCE_NOTE,
+    sources: EXAMPLE_NOTE,
   },
   sensitivity: {
-    issuer_code: "SAMPLE_CO",
-    security_code: "SAMPLE",
+    issuer_code: "EXAMPLE_CO",
+    security_code: "EXAMPLE",
     currency: "TZS",
     valuation_date: "2025-12-31",
     analysis: "sensitivity",
@@ -116,7 +116,7 @@ const SAMPLE_VALUES: Record<Exclude<Method, "overview" | "history">, Record<stri
     shares: "100000000",
     other_claims: "0",
     non_operating_assets: "500000000",
-    sources: SAMPLE_SOURCE_NOTE,
+    sources: EXAMPLE_NOTE,
   },
 };
 
@@ -125,7 +125,7 @@ const FIELD_GUIDANCE: Record<string, string> = {
   security_code: "Optional identifier for the specific share class or instrument.",
   currency: "Use the same currency for every monetary input in this calculation.",
   valuation_date: "Date the assumptions and financial information apply to.",
-  sources: "Record where your figures came from. Sample text is not evidence.",
+  sources: "Record where your figures came from. Example text is not evidence.",
   dividend: "Next expected dividend per share (D₁), not the last dividend paid.",
   dividends: "Enter forecast dividends or receipts in period order, separated by commas.",
   ke: "Shareholders’ required return as a decimal; 0.14 means 14%.",
@@ -204,7 +204,7 @@ function ValuationInputTable({ fields }: { fields: InputField[] }) {
   );
 }
 
-function fillSampleData(form: HTMLFormElement | null, values: Record<string, string>) {
+function fillExample(form: HTMLFormElement | null, values: Record<string, string>) {
   if (!form) return;
   for (const [name, value] of Object.entries(values)) {
     const field = form.elements.namedItem(name);
@@ -357,8 +357,8 @@ export function ValuationStudioWorkspace() {
   const [projects, setProjects] = useState<ResearchProjectOption[]>([]);
   const [historyIssuer, setHistoryIssuer] = useState("");
   const [pendingHandoff, setPendingHandoff] = useState<RecommendationHandoff | null>(null);
-  const [sampleLoaded, setSampleLoaded] = useState<Method | null>(null);
-  const sampleActionsReady = useSyncExternalStore(
+  const [exampleLoaded, setExampleLoaded] = useState<Method | null>(null);
+  const exampleReady = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
@@ -408,10 +408,10 @@ export function ValuationStudioWorkspace() {
   function selectMethod(next: Method) {
     router.replace(next === "overview" ? "/valuation-studio" : `/valuation-studio?method=${next}`, { scroll: false });
     if (next !== "ddm") setPendingHandoff(null);
-    setSampleLoaded(null);
+    setExampleLoaded(null);
   }
 
-  function loadStudioSample(next: Exclude<Method, "overview" | "history" | "dcf">) {
+  function loadExample(next: Exclude<Method, "overview" | "history" | "dcf">) {
     const formByMethod = {
       ddm: ddmForm.current,
       relative: relativeForm.current,
@@ -419,12 +419,12 @@ export function ValuationStudioWorkspace() {
       irr: irrForm.current,
       sensitivity: sensitivityForm.current,
     };
-    fillSampleData(formByMethod[next], SAMPLE_VALUES[next]);
+    fillExample(formByMethod[next], EXAMPLE_VALUES[next]);
     setError("");
     setResult(null);
     setResultCurrency("");
     setPendingHandoff(null);
-    setSampleLoaded(next);
+    setExampleLoaded(next);
   }
 
   async function run<TRequest extends object, TResult>(
@@ -1061,10 +1061,10 @@ export function ValuationStudioWorkspace() {
         ));
       }} /> : null}
 
-      {method === "ddm" ? <form className="valuation-studio-form" onSubmit={handleDDM} ref={ddmForm} onInput={() => setSampleLoaded(null)}>
+      {method === "ddm" ? <form className="valuation-studio-form" onSubmit={handleDDM} ref={ddmForm} onInput={() => setExampleLoaded(null)}>
         <div className="valuation-studio-form-heading">
           <div><h2>Dividend Discount Model</h2><p>Enter one assumption per row. Rates use decimals: 0.14 means 14%.</p></div>
-          <button type="button" className="valuation-sample-button" disabled={!sampleActionsReady} onClick={() => loadStudioSample("ddm")}>Use sample values</button>
+          <button type="button" className="valuation-example-button" disabled={!exampleReady} onClick={() => loadExample("ddm")}>Fill in an example</button>
         </div>
         <ValuationInputTable fields={[
           { name: "issuer_code", label: "Issuer code", type: "text", placeholder: "e.g. TBL", guidance: FIELD_GUIDANCE.issuer_code, required: true, pattern: "[A-Z0-9._-]{1,32}" },
@@ -1078,14 +1078,14 @@ export function ValuationStudioWorkspace() {
           { name: "growth", label: "Dividend growth rate", guidance: FIELD_GUIDANCE.growth, placeholder: "e.g. 0.04", required: true },
           { name: "sources", label: "Input source references", type: "textarea", guidance: FIELD_GUIDANCE.sources, placeholder: "Source document, page, or approved observation; one per line", required: true },
         ]} />
-        {sampleLoaded === "ddm" ? <p className="valuation-sample-notice" role="status">{SAMPLE_SOURCE_NOTE}</p> : null}
+        {exampleLoaded === "ddm" ? <p className="valuation-example-notice" role="status">{EXAMPLE_NOTE}</p> : null}
         <button type="submit" disabled={busy}>{busy ? "Calculating…" : "Calculate DDM"}</button>
       </form> : null}
 
-      {method === "relative" ? <form className="valuation-studio-form" onSubmit={handleRelative} ref={relativeForm} onInput={() => setSampleLoaded(null)}>
+      {method === "relative" ? <form className="valuation-studio-form" onSubmit={handleRelative} ref={relativeForm} onInput={() => setExampleLoaded(null)}>
         <div className="valuation-studio-form-heading">
           <div><h2>Relative Valuation</h2><p>Enter financial figures in one currency and reporting period; ratios are not investment recommendations.</p></div>
-          <button type="button" className="valuation-sample-button" disabled={!sampleActionsReady} onClick={() => loadStudioSample("relative")}>Use sample values</button>
+          <button type="button" className="valuation-example-button" disabled={!exampleReady} onClick={() => loadExample("relative")}>Fill in an example</button>
         </div>
         <ValuationInputTable fields={[
           { name: "issuer_code", label: "Issuer code", type: "text", placeholder: "e.g. TBL", guidance: FIELD_GUIDANCE.issuer_code, required: true, pattern: "[A-Z0-9._-]{1,32}" },
@@ -1103,14 +1103,14 @@ export function ValuationStudioWorkspace() {
           { name: "multiple_type", label: "Peer multiple basis", type: "select", guidance: FIELD_GUIDANCE.multiple_type, options: [{ value: "price_earnings", label: "P/E" }, { value: "price_book", label: "P/B" }, { value: "price_sales", label: "P/S" }] },
           { name: "sources", label: "Input source references", type: "textarea", guidance: FIELD_GUIDANCE.sources, placeholder: "Price and financial statement source references; one per line", required: true },
         ]} />
-        {sampleLoaded === "relative" ? <p className="valuation-sample-notice" role="status">{SAMPLE_SOURCE_NOTE}</p> : null}
+        {exampleLoaded === "relative" ? <p className="valuation-example-notice" role="status">{EXAMPLE_NOTE}</p> : null}
         <button type="submit" disabled={busy}>{busy ? "Calculating…" : "Calculate multiples"}</button>
       </form> : null}
 
-      {method === "asset-based" ? <form className="valuation-studio-form" onSubmit={handleAsset} ref={assetForm} onInput={() => setSampleLoaded(null)}>
+      {method === "asset-based" ? <form className="valuation-studio-form" onSubmit={handleAsset} ref={assetForm} onInput={() => setExampleLoaded(null)}>
         <div className="valuation-studio-form-heading">
           <div><h2>Asset-Based Valuation</h2><p>Use total asset and liability figures from the same statement scope and date.</p></div>
-          <button type="button" className="valuation-sample-button" disabled={!sampleActionsReady} onClick={() => loadStudioSample("asset-based")}>Use sample values</button>
+          <button type="button" className="valuation-example-button" disabled={!exampleReady} onClick={() => loadExample("asset-based")}>Fill in an example</button>
         </div>
         <ValuationInputTable fields={[
           { name: "issuer_code", label: "Issuer code", type: "text", placeholder: "e.g. TBL", guidance: FIELD_GUIDANCE.issuer_code, required: true, pattern: "[A-Z0-9._-]{1,32}" },
@@ -1124,14 +1124,14 @@ export function ValuationStudioWorkspace() {
           { name: "shares", label: "Diluted shares", guidance: FIELD_GUIDANCE.shares, required: true },
           { name: "sources", label: "Input source references", type: "textarea", guidance: FIELD_GUIDANCE.sources, placeholder: "Statement source, reporting period and page/record references", required: true },
         ]} />
-        {sampleLoaded === "asset-based" ? <p className="valuation-sample-notice" role="status">{SAMPLE_SOURCE_NOTE}</p> : null}
+        {exampleLoaded === "asset-based" ? <p className="valuation-example-notice" role="status">{EXAMPLE_NOTE}</p> : null}
         <button type="submit" disabled={busy}>{busy ? "Calculating…" : "Calculate NAV"}</button>
       </form> : null}
 
-      {method === "irr" ? <form className="valuation-studio-form" onSubmit={handleIRR} ref={irrForm} onInput={() => setSampleLoaded(null)}>
+      {method === "irr" ? <form className="valuation-studio-form" onSubmit={handleIRR} ref={irrForm} onInput={() => setExampleLoaded(null)}>
         <div className="valuation-studio-form-heading">
           <div><h2>Internal Rate of Return</h2><p>Enter expected annual receipts. IRR describes investment return; it is not intrinsic value.</p></div>
-          <button type="button" className="valuation-sample-button" disabled={!sampleActionsReady} onClick={() => loadStudioSample("irr")}>Use sample values</button>
+          <button type="button" className="valuation-example-button" disabled={!exampleReady} onClick={() => loadExample("irr")}>Fill in an example</button>
         </div>
         <ValuationInputTable fields={[
           { name: "issuer_code", label: "Issuer code", type: "text", placeholder: "e.g. TBL", guidance: FIELD_GUIDANCE.issuer_code, required: true, pattern: "[A-Z0-9._-]{1,32}" },
@@ -1146,14 +1146,14 @@ export function ValuationStudioWorkspace() {
           { name: "discount", label: "NPV discount rate", guidance: FIELD_GUIDANCE.discount, placeholder: "e.g. 0.12", required: true },
           { name: "sources", label: "Cash-flow and assumption sources", type: "textarea", guidance: FIELD_GUIDANCE.sources, placeholder: "Source references or analyst-supplied scenario assumptions", required: true },
         ]} />
-        {sampleLoaded === "irr" ? <p className="valuation-sample-notice" role="status">{SAMPLE_SOURCE_NOTE}</p> : null}
+        {exampleLoaded === "irr" ? <p className="valuation-example-notice" role="status">{EXAMPLE_NOTE}</p> : null}
         <button type="submit" disabled={busy}>{busy ? "Calculating…" : "Calculate IRR & NPV"}</button>
       </form> : null}
 
-      {method === "sensitivity" ? <form className="valuation-studio-form" onSubmit={handleSensitivity} ref={sensitivityForm} onInput={() => setSampleLoaded(null)}>
+      {method === "sensitivity" ? <form className="valuation-studio-form" onSubmit={handleSensitivity} ref={sensitivityForm} onInput={() => setExampleLoaded(null)}>
         <div className="valuation-studio-form-heading">
           <div><h2>Sensitivity &amp; Scenario Analysis</h2><p>Enter paired assumption values. For example, 0.12 means 12%.</p></div>
-          <button type="button" className="valuation-sample-button" disabled={!sampleActionsReady} onClick={() => loadStudioSample("sensitivity")}>Use sample values</button>
+          <button type="button" className="valuation-example-button" disabled={!exampleReady} onClick={() => loadExample("sensitivity")}>Fill in an example</button>
         </div>
         <ValuationInputTable fields={[
           { name: "issuer_code", label: "Issuer code", type: "text", placeholder: "e.g. TBL", guidance: FIELD_GUIDANCE.issuer_code, required: true, pattern: "[A-Z0-9._-]{1,32}" },
@@ -1173,7 +1173,7 @@ export function ValuationStudioWorkspace() {
           { name: "non_operating_assets", label: "Non-operating assets (DCF)", guidance: FIELD_GUIDANCE.non_operating_assets, placeholder: "Use 0 only if verified or explicitly assumed" },
           { name: "sources", label: "Input source references", type: "textarea", guidance: FIELD_GUIDANCE.sources, placeholder: "Approved observation IDs or source document/page references", required: true },
         ]} />
-        {sampleLoaded === "sensitivity" ? <p className="valuation-sample-notice" role="status">{SAMPLE_SOURCE_NOTE}</p> : null}
+        {exampleLoaded === "sensitivity" ? <p className="valuation-example-notice" role="status">{EXAMPLE_NOTE}</p> : null}
         <button type="submit" disabled={busy}>{busy ? "Calculating…" : "Run analysis"}</button>
       </form> : null}
 
@@ -1289,7 +1289,7 @@ export function ValuationStudioWorkspace() {
             </div>
           );
         })}</dl>
-        {sampleLoaded === method ? <p className="valuation-sample-notice" role="note">This calculation used illustrative sample inputs. Replace them with verified company data before relying on the output.</p> : null}
+        {exampleLoaded === method ? <p className="valuation-example-notice" role="note">This calculation used the worked example. Replace its values with a company’s own figures before you rely on the result.</p> : null}
       </section> : null}
     </main>
   );

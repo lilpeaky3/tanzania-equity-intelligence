@@ -8,7 +8,7 @@ import {
   liquidityRecommendationHandoff,
   marketTrendRecommendationHandoff,
   saveRecommendationHandoff,
-  SAMPLE_DATA_NOTE,
+  EXAMPLE_NOTE,
 } from "./recommendation-handoff";
 
 describe("recommendation handoffs from completed calculations", () => {
@@ -289,7 +289,7 @@ describe("evidence subject and currency are never silently merged", () => {
       method_version: "1.0.0",
     } as EquityLiquidityResult;
     const sample = liquidityRecommendationHandoff(result, [{ session_date: "2026-01-02" }], "2026-12-16T07:00:00.000Z", "", true);
-    expect(sample?.liquiditySource).toContain(SAMPLE_DATA_NOTE);
+    expect(sample?.liquiditySource).toContain(EXAMPLE_NOTE);
     const real = liquidityRecommendationHandoff(result, [{ session_date: "2026-01-02" }], "2026-12-16T07:00:00.000Z", "TBL", false);
     expect(real?.liquiditySource).not.toContain("Illustrative");
   });
@@ -307,12 +307,12 @@ describe("evidence subject and currency are never silently merged", () => {
     expect(consumed).not.toHaveProperty("trendInstrumentCode");
   });
 
-  it("accepts a simulated valuation, and quality and dividend evidence with their subject", () => {
+  it("accepts a modelled valuation, and quality and dividend evidence with their subject", () => {
     install();
     const handoff = {
       fairValue: "1200",
       valuationCurrencyCode: "TZS",
-      valuationMethod: "SIMULATED" as const,
+      valuationMethod: "MODEL" as const,
       valuationIssuerCode: "SYNTH01",
       valuationSource: "TEI_SYNTHETIC_DEMO simulated",
       qualityRoePct: "12.5",

@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { DEMO_THESES } from "./demo-data";
 import { calculateLedgerMetrics } from "./ledger";
+import type { InvestmentThesis } from "./types";
 import { validateEvidence, validatePrediction, validateThesisDraft } from "./validation";
 
 describe("thesis ledger domain helpers", () => {
-  it("does not invent demo evidence and reports separate accountability metrics", () => {
-    const metrics = calculateLedgerMetrics(DEMO_THESES);
+  it("starts at zero and reports separate accountability metrics", () => {
+    expect(calculateLedgerMetrics([])).toMatchObject({ activeTheses: 0, pendingPredictions: 0, hitRate: null });
+    const thesis = { status: "Active", evidence: [{ classification: "Neutral" }], predictions: [{ outcome: "Pending" }] } as unknown as InvestmentThesis;
+    const metrics = calculateLedgerMetrics([thesis]);
     expect(metrics.activeTheses).toBe(1);
     expect(metrics.pendingPredictions).toBe(1);
     expect(metrics.evaluatedPredictions).toBe(0);
@@ -40,14 +42,14 @@ describe("thesis ledger domain helpers", () => {
       sourceUrl: "",
       sourceReference: "",
       classification: "Neutral",
-      commentary: "Synthetic commentary",
+      commentary: "Commentary",
     });
     expect(result.valid).toBe(false);
   });
 
   it("rejects non-finite prediction targets", () => {
     const result = validatePrediction({
-      statement: "Synthetic metric improvement",
+      statement: "Metric improvement",
       metric: "Gross margin",
       unit: "percentage points",
       targetValue: "Infinity",

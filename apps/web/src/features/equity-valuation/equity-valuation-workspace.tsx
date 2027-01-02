@@ -101,7 +101,7 @@ export function EquityValuationWorkspace({ embedded = false, onCalculation }: Eq
   const [issuerCode, setIssuerCode] = useState("");
   const [securityCode, setSecurityCode] = useState("");
   const [sourceReferences, setSourceReferences] = useState("");
-  const canLoadSample = useSyncExternalStore(
+  const canLoadExample = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
@@ -143,8 +143,8 @@ export function EquityValuationWorkspace({ embedded = false, onCalculation }: Eq
   }
 
   function loadExampleData() {
-    setIssuerCode("SAMPLE_CO");
-    setSecurityCode("SAMPLE");
+    setIssuerCode("EXAMPLE_CO");
+    setSecurityCode("EXAMPLE");
     setForecastRows(["12000000000", "13500000000", "15000000000"]);
     setWacc("0.12");
     setGrowth("0.03");
@@ -155,7 +155,7 @@ export function EquityValuationWorkspace({ embedded = false, onCalculation }: Eq
     setValuationDate("2026-01-02");
     setCurrencyCode("TZS");
     setSourceReferences(
-      "Illustrative sample inputs only — fictional values, not issuer or DSE data. Replace with verified sources.",
+      "Worked example, not any company’s figures. Replace every value with your own sourced figures.",
     );
     setResult(null);
     setError(null);
@@ -292,9 +292,9 @@ export function EquityValuationWorkspace({ embedded = false, onCalculation }: Eq
             <section className="valuation-panel">
               <div className="valuation-panel-heading">
                 <div><span className="valuation-overline">MODEL INPUTS</span><h2>Valuation assumptions</h2><p>Rates are decimal fractions: enter 0.12 for 12%.</p></div>
-                <div className="valuation-input-actions"><button type="button" disabled={!canLoadSample} onClick={loadExampleData}>Use sample values</button><Calculator size={19} /></div>
+                <div className="valuation-input-actions"><button type="button" disabled={!canLoadExample} onClick={loadExampleData}>Fill in an example</button><Calculator size={19} /></div>
               </div>
-              <p className="valuation-sample-note">Sample inputs are fictional training values, available to everyone. They are not DSE data or issuer evidence; replace them with verified figures before use.</p>
+              <p className="valuation-example-note">The example shows how the method works. Its values belong to no company, so replace them before you use a result.</p>
 
               <form className="valuation-form" onSubmit={handleSubmit}>
                 <label className="valuation-field">
