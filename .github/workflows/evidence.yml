@@ -91,7 +91,7 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test market-data recommendation-data-control
+      - run: npx playwright test market-data navigation recommendation-data-control
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

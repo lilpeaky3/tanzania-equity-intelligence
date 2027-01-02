@@ -80,7 +80,7 @@ export function ListedSharePanel({ portfolio, holdings, marketTransactionCount, 
     const link = document.createElement("a");
     link.href = url; link.download = `tei-market-portfolio-risk-${basket.length}-assets.csv`; link.click();
     URL.revokeObjectURL(url);
-    onNotify(`Exported ${basket.length} listed shares, weighted as held, for Portfolio risk → Import aligned portfolio return series.${held.length < holdings.length ? " Other holdings are left out because they have no market history." : ""}`);
+    onNotify(`Exported ${basket.length} listed shares, weighted as held, for Portfolio model → Import aligned portfolio return series.${held.length < holdings.length ? " Other holdings are left out because they have no market history." : ""}`);
   }
 
   return (
@@ -114,8 +114,8 @@ export function ListedSharePanel({ portfolio, holdings, marketTransactionCount, 
       <div className="ps-listed-actions">
         <button type="button" onClick={loadModel}>Load model portfolio</button>
         <button type="button" onClick={onRefreshPrices} disabled={held.length === 0}>Update prices to the latest close</button>
-        <button type="button" onClick={downloadRiskCsv} disabled={held.length === 0}>Export for Portfolio risk</button>
-        <Link href="/portfolio-risk">Open Portfolio risk</Link>
+        <button type="button" onClick={downloadRiskCsv} disabled={held.length === 0}>Export for Portfolio model</button>
+        <Link href="/portfolio-model">Open Portfolio model</Link>
         <button type="button" className="ps-danger" onClick={onRemove} disabled={marketTransactionCount === 0}>Remove these records ({marketTransactionCount})</button>
       </div>
 

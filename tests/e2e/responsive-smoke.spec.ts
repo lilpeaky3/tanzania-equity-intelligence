@@ -107,14 +107,6 @@ test("valuation result shows a concise results heading without explanatory copy"
   await expect(page.getByText("125.5")).toBeVisible();
 });
 
-test("bond workspace uses the bond calculation navigation label", async ({ page }) => {
-  await page.goto("/");
-  await expect(page.getByRole("link", { name: "Bond calculation", exact: true })).toBeVisible();
-  await page.goto("/fixed-income");
-  await expect(page.getByRole("link", { name: "Bond calculation", exact: true }))
-    .toHaveAttribute("aria-current", "page");
-});
-
 test("portfolio risk explains its overview and labels drawdown scale", async ({ page }) => {
   await page.goto("/portfolio-risk");
   await expect(page.getByText("PORTFOLIO VALUE", { exact: true })).toBeVisible();

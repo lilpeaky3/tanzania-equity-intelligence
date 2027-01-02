@@ -241,7 +241,7 @@ test("tabular inputs accept Excel paste and Enter advances cells", async ({ page
 });
 
 test("portfolio risk observations accept pasted variable-width Excel ranges", async ({ page }) => {
-  await page.goto("/portfolio-risk");
+  await page.goto("/portfolio-model");
   const table = page.getByLabel("Portfolio asset weights and return observations");
   await expect(table.getByRole("columnheader", { name: "S/N" })).toBeVisible();
   const clipboard = await page.evaluateHandle(() => {

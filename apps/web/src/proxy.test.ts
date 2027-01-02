@@ -71,9 +71,9 @@ describe("cross-site request protection", () => {
     });
     const all = files(fileURLToPath(new URL("./app", import.meta.url)));
     expect(all.length).toBeGreaterThan(15);
-    // Two routes outside /api publish the market data. They can only be read.
+    // Three routes outside /api publish the market data and the menu. They can only be read.
     const published = all.filter((path) => !path.includes(join("app", "api")));
-    expect(published.map((path) => path.split(join("app", "/")).at(-1)).sort()).toEqual(["market-feed.json/route.ts", "tei-market-data.js/route.ts"]);
+    expect(published.map((path) => path.split(join("app", "/")).at(-1)).sort()).toEqual(["market-feed.json/route.ts", "tei-market-data.js/route.ts", "tei-menu.js/route.ts"]);
     for (const path of published) expect(readFileSync(path, "utf8")).not.toMatch(/export (async )?function (POST|PUT|PATCH|DELETE)/);
     for (const path of all) {
       // The scheduled import runs on GET because Vercel Cron does. It needs its own secret, not a cookie.

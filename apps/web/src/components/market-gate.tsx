@@ -5,7 +5,9 @@ import { loadMarket, marketLoaded, type MarketFeed } from "@/features/market-dat
 import { useText } from "@/lib/i18n";
 
 let request: Promise<void> | null = null;
-function fetchMarket(): Promise<void> {
+/** Loads the market data once, however many parts of the page ask for it. */
+export function fetchMarket(): Promise<void> {
+  if (marketLoaded()) return Promise.resolve();
   request ??= fetch("/market-feed.json")
     .then(async (response) => {
       if (!response.ok) throw new Error(String(response.status));
@@ -22,7 +24,7 @@ export function MarketGate({ children }: { children: ReactNode }) {
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
-    (marketLoaded() ? Promise.resolve() : fetchMarket())
+    fetchMarket()
       .then(() => current && setState("ready"), () => current && setState("failed"));
     return () => { current = false; };
   }, [attempt]);

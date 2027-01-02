@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { ChevronDown, Menu, Search, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { setLanguage, useLanguage, useText } from "@/lib/i18n";
-import { navigation, navigationGroups } from "./navigation";
+import { navigationGroups, placeOf, places } from "./navigation";
+import { PriceBelt } from "./price-belt";
 import "./tei-app-shell.css";
 
 /** Pages whose own text is available in Kiswahili. The menu is translated everywhere. */
@@ -13,13 +14,11 @@ const TRANSLATED = ["/investor-tools", "/treasury-calculator", "/user-test"];
 
 export function TeiAppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const searchParams = useSearchParams();
   const router = useRouter();
   const language = useLanguage();
   const t = useText();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [toggled, setToggled] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const [user, setUser] = useState<{ id: string; email: string | null; displayName: string | null } | null>(null);
   const [accountError, setAccountError] = useState("");
@@ -72,22 +71,11 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
 
   const matches = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    if (!normalized) return navigation;
-    return navigation.filter(item =>
-      item.label.toLowerCase().includes(normalized) || item.sw.toLowerCase().includes(normalized),
-    );
+    if (!normalized) return places;
+    return places.filter(({ page, entry }) => [page.label, page.sw, entry.label, entry.sw].some((name) => name.toLowerCase().includes(normalized)));
   }, [query]);
 
-  const isActive = (item: (typeof navigation)[number]) => {
-    const [route, query] = item.href.split("?");
-    const routeMatches = route === "/" ? pathname === "/" : pathname.startsWith(route);
-    if (!routeMatches) return false;
-    const expectedMethod = query ? new URLSearchParams(query).get("method") : null;
-    return expectedMethod
-      ? searchParams.get("method") === expectedMethod
-      : !searchParams.has("method");
-  };
-  const current = navigation.find(isActive);
+  const here = placeOf(pathname);
 
   // The dashboard brings its own menu.
   if (pathname === "/") return <>{children}</>;
@@ -113,46 +101,29 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
         </Link>
 
         <nav id="tei-primary-navigation" className="tei-nav" aria-label="Main navigation">
-          {navigationGroups.map((group, index) => {
-            const single = group.items.length === 1;
-            const open = single || (toggled[group.label] ?? group.items.some(isActive));
-            return (
-              <div className="tei-nav-group" key={group.label}>
-                {single ? null : (
-                  <button
-                    type="button"
-                    className="tei-nav-label"
-                    aria-expanded={open}
-                    aria-controls={`tei-nav-group-${index}`}
-                    onClick={() => setToggled(value => ({ ...value, [group.label]: !open }))}
+          {navigationGroups.map((group) => (
+            <div className="tei-nav-group" key={group.label} role="group" aria-label={`${t(group.label, group.sw)}: ${t(group.note, group.noteSw)}`}>
+              <p className="tei-nav-label" aria-hidden="true"><strong>{t(group.label, group.sw)}</strong><span>{t(group.note, group.noteSw)}</span></p>
+              {group.entries.map((entry) => {
+                const Icon = entry.icon;
+                const active = here?.entry === entry;
+                return (
+                  <Link
+                    key={entry.label}
+                    href={entry.pages[0].href}
+                    aria-label={t(entry.label, entry.sw)}
+                    title={t(entry.label, entry.sw)}
+                    className={active ? "tei-nav-item tei-nav-active" : "tei-nav-item"}
+                    aria-current={active ? "page" : undefined}
+                    onClick={() => setMobileOpen(false)}
                   >
-                    <span>{t(group.label, group.sw)}</span>
-                    <ChevronDown size={16} aria-hidden="true" />
-                  </button>
-                )}
-                <div className="tei-nav-items" id={`tei-nav-group-${index}`} data-open={open}>
-                  {group.items.map(item => {
-                    const Icon = item.icon;
-                    const active = isActive(item);
-                    return (
-                      <Link
-                        key={item.href}
-                        href={item.href}
-                        aria-label={t(item.label, item.sw)}
-                        title={t(item.label, item.sw)}
-                        className={active ? "tei-nav-item tei-nav-active" : "tei-nav-item"}
-                        aria-current={active ? "page" : undefined}
-                        onClick={() => setMobileOpen(false)}
-                      >
-                        <Icon size={17} strokeWidth={1.8} />
-                        <span>{t(item.label, item.sw)}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            );
-          })}
+                    <Icon size={17} strokeWidth={1.8} />
+                    <span>{t(entry.label, entry.sw)}</span>
+                  </Link>
+                );
+              })}
+            </div>
+          ))}
         </nav>
 
         <div className="tei-sidebar-footer">
@@ -183,7 +154,7 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
             {mobileOpen ? <X size={19} /> : <Menu size={19} />}
           </button>
           <div className="tei-breadcrumb">
-            <span>{t("Workspace", "Ukurasa")}</span><b>/</b><strong>{current ? t(current.label, current.sw) : t("Workspace", "Ukurasa")}</strong>
+            <span>{here ? t(here.group.label, here.group.sw) : t("Workspace", "Ukurasa")}</span><b>/</b><strong>{here ? t(here.entry.label, here.entry.sw) : t("Workspace", "Ukurasa")}</strong>
           </div>
           <div className="tei-topbar-actions">
             <button className="tei-language" type="button" lang={language === "sw" ? "en" : "sw"} onClick={() => setLanguage(language === "sw" ? "en" : "sw")}>
@@ -202,9 +173,9 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
                   placeholder={t("Type a name", "Andika jina")}
                 />
                 <div className="tei-search-results">
-                  {matches.length ? matches.map(item => (
-                    <Link key={item.href} href={item.href}>
-                      {t(item.label, item.sw)}
+                  {matches.length ? matches.map(({ page, entry }) => (
+                    <Link key={page.href} href={page.href}>
+                      {t(page.label, page.sw)}{page.label === entry.label ? null : <small>{t(entry.label, entry.sw)}</small>}
                     </Link>
                   )) : <span>{t("No matching workspace.", "Hakuna ukurasa unaolingana.")}</span>}
                 </div>
@@ -228,6 +199,15 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
             )}
           </div>
         </header>
+
+        {here && here.entry.pages.length > 1 ? (
+          <nav className="tei-tabs" aria-label={t(`Pages in ${here.entry.label}`, `Kurasa za ${here.entry.sw}`)}>
+            {here.entry.pages.map((page) => (
+              <Link key={page.href} href={page.href} aria-current={page === here.page ? "page" : undefined}>{t(page.label, page.sw)}</Link>
+            ))}
+          </nav>
+        ) : null}
+        {here?.group.market ? <PriceBelt /> : null}
 
         {language === "sw" && !TRANSLATED.includes(pathname) ? (
           <p className="tei-language-note" lang="sw">Menyu iko kwa Kiswahili. Maelezo ya ukurasa huu bado yako kwa Kiingereza.</p>
