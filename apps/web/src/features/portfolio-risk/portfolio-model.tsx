@@ -27,7 +27,7 @@ export function PortfolioModel() {
               <PerformanceChart perMonth={1} series={series} range={range} onRangeChange={setRange} />
             </article>
             <article className="risk-panel risk-drawdown-panel">
-              <div className="risk-panel-heading"><div><h3>Drawdown</h3><p>Largest fall {summary.maximumDrawdown}, from {summary.peak.toLowerCase()} to {summary.trough.toLowerCase()}</p></div></div>
+              <div className="risk-panel-heading"><div><h3>Drawdown</h3><p>{series.some((point) => point.drawdown < 0) ? `Largest fall ${summary.maximumDrawdown}, from ${summary.peak.toLowerCase()} to ${summary.trough.toLowerCase()}` : "These returns never fall below an earlier peak."}</p></div></div>
               <DrawdownChart perMonth={1} series={series} range={range} />
             </article>
           </div>
