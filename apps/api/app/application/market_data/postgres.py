@@ -18,9 +18,17 @@ from psycopg.types.json import Jsonb
 from app.domains.governance.evidence import SourceRightsStatus
 from app.domains.market_data.models import MarketDataSource, MarketDataSourceType
 from .csv_import import (
-    EquityMarketCapSnapshot, IndexDailyLevel, MarketDailySummary,
+    BondDailyTrade, EquityMarketCapSnapshot, IndexDailyLevel, MarketDailySummary, MarketSeriesType,
     DuplicateMarketDataImport, MarketDataImportBatch, QuarantinedRow,
 )
+
+
+# Generated days stop counting the moment licensed DSE data may be used, so the two never mix.
+_ONE_SOURCE = """ and not (s.source_code='TEI_MARKET_ENGINE' and exists (
+                       select 1 from public.tei_market_data_sources d
+                       where d.source_code='DSE_OFFICIAL' and d.rights_status='permitted'
+                         and 'analytics'=any(d.permitted_uses)
+                         and (d.rights_expires_at is null or d.rights_expires_at>now())))"""
 
 
 class PostgresMarketDataImportStore:
@@ -31,6 +39,9 @@ class PostgresMarketDataImportStore:
         self._connection: ContextVar[psycopg.Connection | None] = ContextVar(
             f"tei_market_data_connection_{id(self)}", default=None
         )
+        self._stored: ContextVar[tuple[MarketSeriesType, set] | None] = ContextVar(
+            f"tei_market_data_stored_{id(self)}", default=None
+        )
 
     @contextmanager
     def transaction(self):
@@ -38,10 +49,12 @@ class PostgresMarketDataImportStore:
             raise RuntimeError("Nested market-data transactions are not supported.")
         with connect_database(self._database_url, row_factory=dict_row) as conn:
             token = self._connection.set(conn)
+            stored = self._stored.set(None)
             try:
                 with conn.transaction():
                     yield
             finally:
+                self._stored.reset(stored)
                 self._connection.reset(token)
 
     def _fetchall(self, sql: str, params=()):
@@ -59,6 +72,47 @@ class PostgresMarketDataImportStore:
         with connect_database(self._database_url, row_factory=dict_row) as conn:
             cursor = conn.execute(sql, params)
             return cursor.fetchone() if returning else None
+
+    def _executemany(self, sql: str, rows: list[tuple]) -> None:
+        """Sends all rows together, so a long file is not one trip to the database per row."""
+        if not rows:
+            return
+        active = self._connection.get()
+        if active is not None:
+            with active.cursor() as cursor:
+                cursor.executemany(sql, rows)
+            return
+        with connect_database(self._database_url, row_factory=dict_row) as conn, conn.cursor() as cursor:
+            cursor.executemany(sql, rows)
+
+    _KEYS = {
+        MarketSeriesType.EQUITY_DAILY_BAR: ("tei_equity_daily_bars", "instrument_code"),
+        MarketSeriesType.INDEX_DAILY_LEVEL: ("tei_index_daily_levels", "index_code"),
+        MarketSeriesType.EQUITY_MARKET_CAP: ("tei_equity_market_cap_snapshots", "instrument_code"),
+        MarketSeriesType.MARKET_DAILY_SUMMARY: ("tei_market_daily_summaries", "'MARKET'"),
+        MarketSeriesType.BOND_DAILY_TRADE: ("tei_bond_daily_trades", "bond_code"),
+    }
+
+    def remember_stored_rows(self, series_type: MarketSeriesType, source_id: UUID, dates: set[str]) -> None:
+        """Loads the keys already stored for a file's dates. Only valid inside the import's transaction."""
+        known = []
+        for value in dates:
+            try:
+                known.append(date.fromisoformat(value))
+            except ValueError:
+                pass  # the importer quarantines this row
+        table, code = self._KEYS[series_type]
+        rows = self._fetchall(
+            f"select {code} as code, trade_date from public.{table} where source_id=%s and trade_date=any(%s)",
+            (source_id, known),
+        )
+        self._stored.set((series_type, {(row["code"], row["trade_date"]) for row in rows}))
+
+    def _is_stored(self, series_type: MarketSeriesType, code: str, trade_date: date) -> bool | None:
+        remembered = self._stored.get()
+        if remembered is None or remembered[0] is not series_type:
+            return None
+        return (code, trade_date) in remembered[1]
 
     def source_by_code(self, source_code: str) -> MarketDataSource | None:
         row = self._execute(
@@ -102,6 +156,9 @@ class PostgresMarketDataImportStore:
             raise DuplicateMarketDataImport("This exact source file has already been imported.")
 
     def contains_daily_bar(self, source_id: UUID, instrument_code: str, trade_date: date) -> bool:
+        known = self._is_stored(MarketSeriesType.EQUITY_DAILY_BAR, instrument_code, trade_date)
+        if known is not None:
+            return known
         row = self._execute(
             "select 1 from public.tei_equity_daily_bars where source_id=%s and instrument_code=%s and trade_date=%s",
             (source_id,instrument_code,trade_date), returning=True,
@@ -123,6 +180,9 @@ class PostgresMarketDataImportStore:
         return dict(row) if row is not None else None
 
     def contains_index_level(self, source_id: UUID, index_code: str, trade_date: date) -> bool:
+        known = self._is_stored(MarketSeriesType.INDEX_DAILY_LEVEL, index_code, trade_date)
+        if known is not None:
+            return known
         row = self._execute(
             "select 1 from public.tei_index_daily_levels where source_id=%s and index_code=%s and trade_date=%s",
             (source_id,index_code,trade_date), returning=True,
@@ -130,6 +190,9 @@ class PostgresMarketDataImportStore:
         return row is not None
 
     def contains_market_cap(self, source_id: UUID, instrument_code: str, trade_date: date) -> bool:
+        known = self._is_stored(MarketSeriesType.EQUITY_MARKET_CAP, instrument_code, trade_date)
+        if known is not None:
+            return known
         row = self._execute(
             "select 1 from public.tei_equity_market_cap_snapshots where source_id=%s and instrument_code=%s and trade_date=%s",
             (source_id,instrument_code,trade_date), returning=True,
@@ -137,61 +200,119 @@ class PostgresMarketDataImportStore:
         return row is not None
 
     def contains_market_summary(self, source_id: UUID, trade_date: date) -> bool:
+        known = self._is_stored(MarketSeriesType.MARKET_DAILY_SUMMARY, "MARKET", trade_date)
+        if known is not None:
+            return known
         row = self._execute(
             "select 1 from public.tei_market_daily_summaries where source_id=%s and trade_date=%s",
             (source_id,trade_date), returning=True,
         )
         return row is not None
 
+    def contains_bond_trade(self, source_id: UUID, bond_code: str, trade_date: date) -> bool:
+        known = self._is_stored(MarketSeriesType.BOND_DAILY_TRADE, bond_code, trade_date)
+        if known is not None:
+            return known
+        row = self._execute(
+            "select 1 from public.tei_bond_daily_trades where source_id=%s and bond_code=%s and trade_date=%s",
+            (source_id,bond_code,trade_date), returning=True,
+        )
+        return row is not None
+
+    def add_bond_trades(self, rows: tuple[BondDailyTrade, ...], batch_id: UUID) -> None:
+        self._executemany(
+            """insert into public.tei_bond_daily_trades
+               (id,batch_id,source_id,bond_code,trade_date,clean_price,yield_percent,face_value,
+                turnover,deal_count,currency_code,source_record_reference,captured_at)
+               values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            [(row.id,batch_id,row.source_id,row.bond_code,row.trade_date,row.clean_price,
+              row.yield_percent,row.face_value,row.turnover,row.deal_count,row.currency_code,
+              row.source_record_reference,row.captured_at) for row in rows],
+        )
+
+    def add_dividends(self, source_id: UUID, rows, captured_at: datetime) -> None:
+        """Each row is (instrument code, ex-dividend date, amount per share, reference)."""
+        self._executemany(
+            """insert into public.tei_market_data_corporate_actions
+               (id,source_id,instrument_code,action_type,ex_date,cash_amount,currency_code,
+                source_record_reference,captured_at)
+               values (gen_random_uuid(),%s,%s,'dividend',%s,%s,'TZS',%s,%s)
+               on conflict do nothing""",
+            [(source_id,code,ex_date,amount,reference,captured_at) for code,ex_date,amount,reference in rows],
+        )
+
+    def latest_summary_date(self, source_id: UUID) -> date | None:
+        row = self._execute(
+            "select max(trade_date) as latest from public.tei_market_daily_summaries where source_id=%s",
+            (source_id,), returning=True,
+        )
+        return row["latest"] if row else None
+
+    def read_feed(self, source_id: UUID, start: date) -> dict[str, list[dict]]:
+        """Everything a source reported from `start`, for the market feed."""
+        def rows(sql: str) -> list[dict]:
+            return self._fetchall(sql, (source_id, start))
+        return {
+            "bars": rows("""select instrument_code as code,trade_date,open_price,high_price,low_price,
+                                   close_price,volume,turnover,deal_count
+                            from public.tei_equity_daily_bars where source_id=%s and trade_date>=%s"""),
+            "indices": rows("""select index_code as code,trade_date,close_level
+                               from public.tei_index_daily_levels where source_id=%s and trade_date>=%s"""),
+            "summaries": rows("""select trade_date,total_market_cap,domestic_market_cap,equity_turnover,
+                                        equity_volume,equity_deal_count
+                                 from public.tei_market_daily_summaries where source_id=%s and trade_date>=%s"""),
+            "bonds": rows("""select bond_code as code,trade_date,clean_price,yield_percent,face_value,turnover,deal_count
+                             from public.tei_bond_daily_trades where source_id=%s and trade_date>=%s"""),
+            "dividends": rows("""select instrument_code as code,ex_date,cash_amount
+                                 from public.tei_market_data_corporate_actions
+                                 where source_id=%s and ex_date>=%s and action_type='dividend'"""),
+        }
+
     def add_market_caps(self, rows: tuple[EquityMarketCapSnapshot, ...], batch_id: UUID) -> None:
-        for row in rows:
-            self._execute(
-                """insert into public.tei_equity_market_cap_snapshots
-                   (id,batch_id,source_id,instrument_code,trade_date,market_cap,
-                    currency_code,source_record_reference,captured_at)
-                   values (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                (row.id,batch_id,row.source_id,row.instrument_code,row.trade_date,
-                 row.market_cap,row.currency_code,row.source_record_reference,row.captured_at),
-            )
+        self._executemany(
+            """insert into public.tei_equity_market_cap_snapshots
+               (id,batch_id,source_id,instrument_code,trade_date,market_cap,
+                currency_code,source_record_reference,captured_at)
+               values (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            [(row.id,batch_id,row.source_id,row.instrument_code,row.trade_date,
+             row.market_cap,row.currency_code,row.source_record_reference,row.captured_at) for row in rows],
+        )
 
     def add_market_summaries(self, rows: tuple[MarketDailySummary, ...], batch_id: UUID) -> None:
-        for row in rows:
-            self._execute(
-                """insert into public.tei_market_daily_summaries
-                   (id,batch_id,source_id,trade_date,total_market_cap,domestic_market_cap,
-                    equity_turnover,equity_volume,equity_deal_count,currency_code,
-                    source_record_reference,captured_at)
-                   values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                (row.id,batch_id,row.source_id,row.trade_date,row.total_market_cap,
-                 row.domestic_market_cap,row.equity_turnover,row.equity_volume,
-                 row.equity_deal_count,row.currency_code,row.source_record_reference,row.captured_at),
-            )
+        self._executemany(
+            """insert into public.tei_market_daily_summaries
+               (id,batch_id,source_id,trade_date,total_market_cap,domestic_market_cap,
+                equity_turnover,equity_volume,equity_deal_count,currency_code,
+                source_record_reference,captured_at)
+               values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            [(row.id,batch_id,row.source_id,row.trade_date,row.total_market_cap,
+             row.domestic_market_cap,row.equity_turnover,row.equity_volume,
+             row.equity_deal_count,row.currency_code,row.source_record_reference,row.captured_at) for row in rows],
+        )
 
     def add_daily_bars(self, rows, batch_id: UUID) -> None:
-        for row in rows:
-            self._execute(
-                """insert into public.tei_equity_daily_bars
-                   (id,batch_id,source_id,instrument_code,trade_date,open_price,
-                    high_price,low_price,close_price,volume,turnover,deal_count,
-                    currency_code,source_record_reference,captured_at,
-                    adjustment_basis,adjustment_method)
-                   values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                (row.id,batch_id,row.source_id,row.instrument_code,row.trade_date,
-                 row.open_price,row.high_price,row.low_price,row.close_price,row.volume,
-                 row.turnover,row.deal_count,row.currency_code,row.source_record_reference,
-                 row.captured_at,row.adjustment_basis.value,row.adjustment_method),
-            )
+        self._executemany(
+            """insert into public.tei_equity_daily_bars
+               (id,batch_id,source_id,instrument_code,trade_date,open_price,
+                high_price,low_price,close_price,volume,turnover,deal_count,
+                currency_code,source_record_reference,captured_at,
+                adjustment_basis,adjustment_method)
+               values (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            [(row.id,batch_id,row.source_id,row.instrument_code,row.trade_date,
+             row.open_price,row.high_price,row.low_price,row.close_price,row.volume,
+             row.turnover,row.deal_count,row.currency_code,row.source_record_reference,
+             row.captured_at,row.adjustment_basis.value,row.adjustment_method) for row in rows],
+        )
 
     def add_index_levels(self, rows: tuple[IndexDailyLevel, ...], batch_id: UUID) -> None:
-        for row in rows:
-            self._execute(
-                """insert into public.tei_index_daily_levels
-                   (id,batch_id,source_id,index_code,trade_date,close_level,
-                    currency_code,source_record_reference,captured_at)
-                   values (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
-                (row.id,batch_id,row.source_id,row.index_code,row.trade_date,
-                 row.close_level,row.currency_code,row.source_record_reference,row.captured_at),
-            )
+        self._executemany(
+            """insert into public.tei_index_daily_levels
+               (id,batch_id,source_id,index_code,trade_date,close_level,
+                currency_code,source_record_reference,captured_at)
+               values (%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            [(row.id,batch_id,row.source_id,row.index_code,row.trade_date,
+             row.close_level,row.currency_code,row.source_record_reference,row.captured_at) for row in rows],
+        )
 
     def add_quarantine(self, rows: tuple[QuarantinedRow, ...], batch_id: UUID) -> None:
         for row in rows:
@@ -239,7 +360,7 @@ class PostgresMarketDataImportStore:
                       b.captured_at,b.adjustment_basis,b.adjustment_method
                from public.tei_analytics_equity_daily_bars b
                join public.tei_market_data_sources s on s.id=b.source_id
-               where b.instrument_code=%s and b.trade_date between %s and %s
+               where b.instrument_code=%s and b.trade_date between %s and %s""" + _ONE_SOURCE + """
                order by b.trade_date asc limit %s""",
             (instrument_code,start_date,end_date,limit),
         )
@@ -252,7 +373,7 @@ class PostgresMarketDataImportStore:
                       s.source_code,d.source_record_reference,d.captured_at
                from public.tei_analytics_index_daily_levels d
                join public.tei_market_data_sources s on s.id=d.source_id
-               where d.index_code=%s and d.trade_date between %s and %s
+               where d.index_code=%s and d.trade_date between %s and %s""" + _ONE_SOURCE + """
                order by d.trade_date asc limit %s""",
             (index_code,start_date,end_date,limit),
         )
@@ -389,7 +510,7 @@ class PostgresMarketDataImportStore:
                    join public.tei_market_data_sources s on s.id=q.source_id
                    where s.rights_status='permitted'
                      and 'analytics'=any(s.permitted_uses)
-                     and (s.rights_expires_at is null or s.rights_expires_at>now())
+                     and (s.rights_expires_at is null or s.rights_expires_at>now())""" + _ONE_SOURCE + """
                    order by q.instrument_code""",
             )
         return [dict(row) for row in rows]
@@ -431,7 +552,7 @@ class PostgresMarketDataImportStore:
                from public.tei_market_daily_summaries m
                join public.tei_market_data_sources s on s.id=m.source_id
                where s.rights_status='permitted' and 'analytics'=any(s.permitted_uses)
-                 and (s.rights_expires_at is null or s.rights_expires_at>now())
+                 and (s.rights_expires_at is null or s.rights_expires_at>now())""" + _ONE_SOURCE + """
                order by m.trade_date desc limit 1"""
         )
         index_rows = self._fetchall(
@@ -440,13 +561,15 @@ class PostgresMarketDataImportStore:
                from public.tei_index_daily_levels d
                join public.tei_market_data_sources s on s.id=d.source_id
                where s.rights_status='permitted' and 'analytics'=any(s.permitted_uses)
-                 and (s.rights_expires_at is null or s.rights_expires_at>now())
+                 and (s.rights_expires_at is null or s.rights_expires_at>now())""" + _ONE_SOURCE + """
                order by d.trade_date desc,d.index_code"""
         )
         breadth_rows = self._fetchall(
-            """select instrument_code,close_price,trade_date,captured_at
-               from public.tei_analytics_equity_daily_bars
-               where trade_date=(select max(trade_date) from public.tei_analytics_equity_daily_bars)
+            """with usable as (
+                 select b.instrument_code,b.close_price,b.trade_date,b.captured_at
+                 from public.tei_analytics_equity_daily_bars b
+                 join public.tei_market_data_sources s on s.id=b.source_id where true""" + _ONE_SOURCE + """)
+               select * from usable where trade_date=(select max(trade_date) from usable)
                order by instrument_code"""
         )
         return {
@@ -469,7 +592,7 @@ class PostgresMarketDataImportStore:
                    where a.instrument_code=%s
                      and s.rights_status='permitted'
                      and 'analytics'=any(s.permitted_uses)
-                     and (s.rights_expires_at is null or s.rights_expires_at>now())
+                     and (s.rights_expires_at is null or s.rights_expires_at>now())""" + _ONE_SOURCE + """
                    order by a.ex_date desc limit %s""",
                 (instrument_code, limit),
             )
@@ -483,7 +606,7 @@ class PostgresMarketDataImportStore:
                    join public.tei_market_data_sources s on s.id=a.source_id
                    where s.rights_status='permitted'
                      and 'analytics'=any(s.permitted_uses)
-                     and (s.rights_expires_at is null or s.rights_expires_at>now())
+                     and (s.rights_expires_at is null or s.rights_expires_at>now())""" + _ONE_SOURCE + """
                    order by a.ex_date desc limit %s""",
                 (limit,),
             )

@@ -10,6 +10,7 @@ from starlette.concurrency import run_in_threadpool
 
 from app.application.issuer_reports.context import ActorContext, Role
 from app.application.market_data.dse_provider import DSEMarketDataProvider
+from app.application.market_data.engine_delivery import deliver
 from app.application.market_data.ingestion import MarketDataIngestionService
 from app.application.market_data.csv_import import (
     DuplicateMarketDataImport, MarketSeriesType, import_dse_csv,
@@ -299,6 +300,14 @@ def run_scheduled_market_ingestion(
     if not codes:
         configured = os.getenv("TEI_DSE_INSTRUMENT_CODES", "")
         codes = [code.strip().upper() for code in configured.split(",") if code.strip()]
+    # Until the licensed feed is connected, the evening run stores the market engine's day.
+    if not codes and not DSEMarketDataProvider().is_configured():
+        try:
+            return deliver(store)
+        except Exception as exc:
+            logger.error("Market engine delivery failed (error_type=%s)", type(exc).__name__)
+            raise HTTPException(status_code=503, detail="The evening data could not be stored.") from None
+
     if not codes:
         raise HTTPException(
             status_code=422,

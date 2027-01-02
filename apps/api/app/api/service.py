@@ -4,6 +4,8 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Request
 from pydantic import BaseModel, ConfigDict, Field
 
+from app.application.market_data.feed import market_feed
+
 router = APIRouter(prefix="/api/v1/service", tags=["service"])
 
 CLIENT_PATTERN = r"^[a-f0-9]{64}$"
@@ -28,3 +30,9 @@ def take_rate_limit(payload: RateLimitRequest, request: Request) -> dict[str, in
     """Count one request against each limit. ``client`` is a keyed hash, never an address."""
     limiter = request.app.state.rate_limiter
     return {"retry_after": max(limiter.take(check.limit, check.client) for check in payload.checks)}
+
+
+@router.get("/market-feed")
+def get_market_feed(request: Request) -> dict:
+    """Every share, fund, index and bond, from DSE once it is licensed and from the market engine until then."""
+    return market_feed(request.app.state.market_data_import_store)

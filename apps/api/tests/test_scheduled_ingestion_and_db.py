@@ -124,11 +124,30 @@ def test_scheduled_defaults_to_previous_day_window(client, monkeypatch):
     assert (end - start).days == 1
 
 
-def test_scheduled_rejects_reversed_dates_and_missing_codes(client):
+def test_scheduled_rejects_reversed_dates_and_missing_codes(client, monkeypatch):
+    monkeypatch.setenv("TEI_DSE_API_BASE_URL", "https://feed.example")
+    monkeypatch.setenv("TEI_DSE_API_KEY", "test")
     h = {"authorization": "Bearer test-secret"}
     assert _post(client, h, instrument_code="CRDB",
                  start_date="2026-12-05", end_date="2026-12-01").status_code == 422
     assert _post(client, h).status_code == 422
+
+
+def test_evening_run_stores_the_engine_day_until_the_dse_feed_is_connected(client, monkeypatch):
+    h = {"authorization": "Bearer test-secret"}
+    monkeypatch.setattr(market_data, "deliver", lambda store: {"days_added": 1})
+    assert _post(client).status_code == 401
+    assert _post(client, h).json() == {"days_added": 1}
+
+    def broken(store):
+        raise RuntimeError("password=secret")
+
+    monkeypatch.setattr(market_data, "deliver", broken)
+    response = _post(client, h)
+    assert response.status_code == 503 and "secret" not in response.text
+    monkeypatch.setenv("TEI_DSE_API_BASE_URL", "https://feed.example")
+    monkeypatch.setenv("TEI_DSE_API_KEY", "test")
+    assert _post(client, h).status_code == 422  # now it wants the instruments to fetch
 
 
 def test_connect_database_applies_default_timeout(monkeypatch):
