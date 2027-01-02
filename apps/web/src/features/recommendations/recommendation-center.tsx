@@ -285,12 +285,13 @@ export function RecommendationCenter() {
 
   function showSubmitProblems(problems: string[]) {
     setSubmitProblems(problems);
-    // Move the user to the explanation; the button is far from the top of the page.
-    window.requestAnimationFrame(() => {
-      feedbackRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
-      feedbackRef.current?.focus({ preventScroll: true });
-    });
   }
+  // Once the explanation is on the page, move the user to it; the button is far from the top.
+  useEffect(() => {
+    if (!submitProblems.length) return;
+    feedbackRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
+    feedbackRef.current?.focus({ preventScroll: true });
+  }, [submitProblems]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

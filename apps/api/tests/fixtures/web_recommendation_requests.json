@@ -2,7 +2,7 @@
   {
     "issuer_code": "NMB",
     "company_name": "NMB Bank",
-    "as_of": "2027-01-01T07:00:00.000Z",
+    "as_of": "2027-01-01T10:00:00.000Z",
     "valuation_fair_value_per_share": "1554.17",
     "valuation_current_share_price": "1940",
     "valuation_currency_code": "TZS",
@@ -28,7 +28,7 @@
   {
     "issuer_code": "EABL",
     "company_name": "East African Breweries",
-    "as_of": "2027-01-01T07:00:00.000Z",
+    "as_of": "2027-01-01T10:00:00.000Z",
     "valuation_fair_value_per_share": "3975.77",
     "valuation_current_share_price": "5840",
     "valuation_currency_code": "TZS",
@@ -54,7 +54,7 @@
   {
     "issuer_code": "YETU",
     "company_name": "Yetu Microfinance Bank",
-    "as_of": "2027-01-01T07:00:00.000Z",
+    "as_of": "2027-01-01T10:00:00.000Z",
     "valuation_fair_value_per_share": "273.75",
     "valuation_current_share_price": "510",
     "valuation_currency_code": "TZS",

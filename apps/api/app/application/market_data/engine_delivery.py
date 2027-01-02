@@ -5,7 +5,7 @@ import csv
 from datetime import UTC, date, datetime
 import io
 
-from app.application.market_data.csv_import import MarketSeriesType, import_dse_csv
+from app.application.market_data.csv_import import DuplicateMarketDataImport, MarketSeriesType, import_dse_csv
 from app.domains.market_engine.engine import SOURCE_CODE, Session, generate, latest_session
 from app.domains.market_engine.reference import BONDS, SHARES
 
@@ -68,8 +68,12 @@ def deliver(store, now: datetime | None = None, most: int = 400) -> dict:
     if missing:
         span = f"{missing[0].day}-to-{missing[-1].day}"
         for series, content in files_for(missing).items():
-            result = import_dse_csv(store, source_code=SOURCE_CODE, series_type=series, filename=f"engine-{series.value}-{span}.csv",
-                                    content=content, imported_by="market-engine", imported_at=now)
+            try:
+                result = import_dse_csv(store, source_code=SOURCE_CODE, series_type=series, filename=f"engine-{series.value}-{span}.csv",
+                                        content=content, imported_by="market-engine", imported_at=now)
+            except DuplicateMarketDataImport:
+                # A run that stopped halfway had already stored this file. A file is stored whole or not at all.
+                continue
             if result.quarantined:
                 raise RuntimeError(f"{len(result.quarantined)} {series.value} rows failed the importer's checks: {result.quarantined[0].errors}")
             counts[series.value] = len(result.accepted)

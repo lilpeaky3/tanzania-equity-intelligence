@@ -1694,8 +1694,12 @@
       learning: ['Learning', 'Capital markets study checklist']
     };
 
+    /** The view with this exact name, or undefined. Names come from the address bar, so nothing else is accepted. */
+    const viewNamed = name => Object.keys(TITLES).find(key => key === name);
+    const viewInAddress = () => viewNamed(location.hash.slice(1));
+
     function navigate(view, fromHash) {
-      if (!TITLES[view]) view = 'overview';
+      view = viewNamed(view) || 'overview';
       currentView = view;
       document.querySelectorAll('.view-section').forEach(s => { s.hidden = s.id !== 'view-' + view; });
       document.querySelectorAll('.nav-btn').forEach(b => {
@@ -2874,7 +2878,7 @@
       function reveal(p) { if (mode !== 'hero' || open) return; const x = toScreen(...p.top)[0]; if (x < 60 || x > W - 60) pan.x += (x - W / 2) / cam.s; }
       function label() {
         const v = data, text = { tpa: ['Market', v.index || ''], pa: ['Equities', v.eq + '%'], pb: ['Bonds', v.fi + '%'], mnf: ['Cash', v.cash + '%'], church: ['Learning', v.learn] };
-        PLACES.forEach(p => { tags[p.key].innerHTML = `<b>${text[p.key][0]}</b><span>${text[p.key][1]}</span>`; tags[p.key].setAttribute('aria-label', mode === 'studio' ? `${text[p.key].join(' ')}. ${p.name}` : `${text[p.key].join(' ').replace(/<[^>]+>/g, '')}. Go to ${p.name}`); });
+        PLACES.forEach(p => { tags[p.key].innerHTML = `<b>${text[p.key][0]}</b><span>${text[p.key][1]}</span>`; tags[p.key].setAttribute('aria-label', mode === 'studio' ? `${text[p.key].join(' ')}. ${p.name}` : `${[...tags[p.key].children].map(x => x.textContent).join(' ')}. Go to ${p.name}`); });
       }
       function spread() {
         const show = PLACES.filter(p => mode === 'hero' ? !open : p.key === 'pa' || p.key === 'pb' || p.key === 'mnf'), list = [];
@@ -3053,8 +3057,8 @@
       syncAllocation('init');
       calcDDM();
       openNote(activeNote);
-      navigate(location.hash.slice(1) || 'overview', true);
-      const follow = () => navigate(location.hash.slice(1) || 'overview', true);
+      navigate(viewInAddress() || 'overview', true);
+      const follow = () => navigate(viewInAddress() || 'overview', true);
       addEventListener('hashchange', follow);
       addEventListener('popstate', follow);
       document.querySelector('.tabs').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const l = [...document.querySelectorAll('[data-desk]')], n = l[(l.indexOf(document.activeElement) + d + l.length) % l.length]; n.focus(); n.click(); });
@@ -3645,7 +3649,7 @@
   if ($('sidebar').classList.contains('collapsed')) document.querySelectorAll('.nav-btn').forEach(b => { b.title = TITLES[b.dataset.view][0]; });
   window.TEI64 = Object.freeze({ version: VERSION, selfCheck, judge, SCALE, WEIGHT, calc: Object.freeze({ metrics, minVariance, maxSharpe, variance, dcfCore, bondCore, yieldFrom, parseCsv, cov, rets, over, dot, sha, saveFile }) });
   keep(); sourceBars(); loadFacts(); if (T.some(fromImport)) refreshDesk();
-  const asked = location.hash.slice(1); if (TITLES[asked] && asked !== currentView) navigate(asked, true); else draw(currentView);
+  const asked = viewInAddress(); if (asked && asked !== currentView) navigate(asked, true); else draw(currentView);
   if (loadNote) toast(loadNote);
 })();
 </script>

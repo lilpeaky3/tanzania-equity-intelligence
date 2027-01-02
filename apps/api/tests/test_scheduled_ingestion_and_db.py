@@ -6,7 +6,7 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api import market_data
+from app.api import market_data, service
 from app.application import db
 from app.main import app
 
@@ -148,6 +148,18 @@ def test_evening_run_stores_the_engine_day_until_the_dse_feed_is_connected(clien
     monkeypatch.setenv("TEI_DSE_API_BASE_URL", "https://feed.example")
     monkeypatch.setenv("TEI_DSE_API_KEY", "test")
     assert _post(client, h).status_code == 422  # now it wants the instruments to fetch
+
+
+def test_service_delivery_needs_the_shared_secret_and_stops_for_the_dse_feed(client, monkeypatch):
+    path, key = "/api/v1/service/market-engine/deliver", {"x-tei-api-key": "test-service-secret"}
+    calls = []
+    monkeypatch.setattr(service, "deliver", lambda store: calls.append(1) or {"days_added": 1, "latest": "2026-12-31", "rows": {}})
+    assert client.post(path).status_code in {401, 403}
+    assert client.post(path, headers=key).json() == {"days_added": 1, "latest": "2026-12-31"}
+    monkeypatch.setenv("TEI_DSE_API_BASE_URL", "https://feed.example")
+    monkeypatch.setenv("TEI_DSE_API_KEY", "test")
+    assert client.post(path, headers=key).json()["days_added"] == 0
+    assert len(calls) == 1
 
 
 def test_connect_database_applies_default_timeout(monkeypatch):

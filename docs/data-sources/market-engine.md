@@ -28,7 +28,7 @@ The same date always gives the same figures, and a new day never changes an old 
 
 ## The evening delivery
 
-Vercel Cron calls `/api/market-data/ingestion/scheduled` at 18:30 in Dar es Salaam, Monday to Friday. Without a DSE feed, the API runs `deliver()`, which turns every missing session into CSV files and passes them through the same importer DSE files use. A missed evening is caught up the next time. Running it twice adds nothing.
+Vercel Cron calls `/api/market-data/ingestion/scheduled` at 18:30 in Dar es Salaam, Monday to Friday. Until `CRON_SECRET` is set for the DSE feed, this call can only store finished engine sessions. It takes no input and a repeat adds nothing. The API runs `deliver()`, which turns every missing session into CSV files and passes them through the same importer DSE files use. A missed evening is caught up the next time. Running it twice adds nothing.
 
 ## How pages read it
 
@@ -45,4 +45,4 @@ Nothing is switched by hand. The feed changes to `DSE_OFFICIAL` once its rights 
 - `apps/api/tests/test_market_engine.py`: exchange rules, repeatability and market-wide levels.
 - `apps/api/tests/test_market_engine_delivery_postgres.py`: the delivery on a real database, and the change to DSE.
 - `apps/web/src/features/market-data/`: the feed as the website reads it, and the change to DSE.
-- `apps/api/tests/test_web_market_export_contract.py` and `test_web_recommendation_contract.py`: files written by the website, read by the API. Refresh them with `TEI_UPDATE_FIXTURES=1 npx vitest run` in `apps/web`.
+- `apps/api/tests/test_web_market_export_contract.py` and `test_web_recommendation_contract.py`: files written by the website, read by the API. Refresh them with `npx vitest run -u` in `apps/web`.

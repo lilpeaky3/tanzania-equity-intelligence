@@ -1,5 +1,3 @@
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
 import {
@@ -99,12 +97,9 @@ describe("exports", () => {
 });
 
 describe("file shared with the API tests", () => {
-  // The API test suite imports this file. After a planned change, refresh it with:
-  // TEI_UPDATE_FIXTURES=1 npx vitest run market-data
-  const path = resolve(__dirname, "../../../../api/tests/fixtures/web_market_export.csv");
-  const sample = () => `${marketCsv(TICKERS.slice(0, 5).flatMap((ticker) => seriesFor(ticker).slice(0, 25)))}\n`;
-  it("matches the export", () => {
-    if (process.env.TEI_UPDATE_FIXTURES === "1" || !existsSync(path)) writeFileSync(path, sample());
-    expect(readFileSync(path, "utf8")).toBe(sample());
+  // The API test suite imports this file. After a planned change, refresh it with: npx vitest run -u market-data
+  it("matches the export", async () => {
+    const sample = `${marketCsv(TICKERS.slice(0, 5).flatMap((ticker) => seriesFor(ticker).slice(0, 25)))}\n`;
+    await expect(sample).toMatchFileSnapshot("../../../../api/tests/fixtures/web_market_export.csv");
   });
 });

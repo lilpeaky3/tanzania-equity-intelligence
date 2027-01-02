@@ -50,7 +50,7 @@ figures. Choosing one loads its price, 90-day trend, liquidity (from the real
 
 Contracts: `apps/api/tests/fixtures/web_recommendation_requests.json` holds requests the web app
 builds, and `test_web_recommendation_contract.py` posts them to the real endpoint. Refresh it
-after a planned change with `TEI_UPDATE_FIXTURES=1 npx vitest run share-evidence` in `apps/web`.
+after a planned change with `npx vitest run -u share-evidence` in `apps/web`.
 
 ## The Calculate button always responds
 

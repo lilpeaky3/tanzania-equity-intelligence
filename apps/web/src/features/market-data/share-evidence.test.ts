@@ -1,6 +1,3 @@
-import { writeFileSync, existsSync, readFileSync } from "node:fs";
-import { resolve } from "node:path";
-
 import { describe, expect, it } from "vitest";
 
 import type { EquityLiquidityResult } from "@/lib/calculation-api";
@@ -128,24 +125,15 @@ describe("one instrument, one set of inputs, on every screen", () => {
   });
 });
 
-describe("contract fixture for the API", () => {
-  // Requests exactly as the Recommendation Center would post them for three listed shares.
-  // The API test posts them through the real request model and engine. Regenerate with
-  // TEI_UPDATE_FIXTURES=1 npx vitest run share-evidence
-  const fixturePath = resolve(__dirname, "../../../../api/tests/fixtures/web_recommendation_requests.json");
-  const requests = () =>
-    ["NMB", "EABL", "YETU"].map(ticker => {
-      const handoff = composeShareEvidence(ticker, liquidity)!;
-      const draft = { ...draftFromHandoff(emptyDraft, handoff), asOf: AS_OF };
-      return toRequest(listedShareSubject(ticker), draft);
+describe("file shared with the API tests", () => {
+  // Requests exactly as the Recommendation Center posts them for three listed shares. The API test
+  // suite scores them. After a planned change, refresh the file with: npx vitest run -u share-evidence
+  it("matches the requests", async () => {
+    const requests = ["NMB", "EABL", "YETU"].map(ticker => {
+      const draft = { ...draftFromHandoff(emptyDraft, composeShareEvidence(ticker, liquidity)!), asOf: AS_OF };
+      // The form holds local time, so the exact moment depends on the computer. The file has one fixed time.
+      return { ...toRequest(listedShareSubject(ticker), draft), as_of: "2027-01-01T10:00:00.000Z" };
     });
-  const serialise = () => JSON.stringify(requests(), null, 2) + "\n";
-
-  it("matches the checked-in file the API test posts", () => {
-    if (process.env.TEI_UPDATE_FIXTURES === "1" || !existsSync(fixturePath)) writeFileSync(fixturePath, serialise());
-    // Time-zone independent: as_of comes from a local datetime-local string.
-    const stored = JSON.parse(readFileSync(fixturePath, "utf8")) as Array<Record<string, string>>;
-    const fresh = JSON.parse(serialise()) as Array<Record<string, string>>;
-    expect(stored.map(r => ({ ...r, as_of: undefined }))).toEqual(fresh.map(r => ({ ...r, as_of: undefined })));
+    await expect(`${JSON.stringify(requests, null, 2)}\n`).toMatchFileSnapshot("../../../../api/tests/fixtures/web_recommendation_requests.json");
   });
 });

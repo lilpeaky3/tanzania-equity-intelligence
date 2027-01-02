@@ -59,6 +59,11 @@ def test_evening_delivery_then_dse_takes_over():
     assert first["days_added"] == len(generate(date(2026, 12, 22))) and first["latest"] == "2026-12-22"
     assert deliver(store, evening(2026, 12, 22))["days_added"] == 0
     assert deliver(store, evening(2026, 12, 23))["days_added"] == 1
+    # A run that stopped after storing its first file finishes the next time.
+    [lost] = [day for day in generate(date(2026, 12, 23)) if day.day == date(2026, 12, 23)]
+    run("delete from public.tei_market_daily_summaries where trade_date='2026-12-23'")
+    run("delete from public.tei_market_data_import_batches where filename like '%%market_daily_summary%%2026-12-23.csv'")
+    assert lost and deliver(store, evening(2026, 12, 23))["rows"] == {"market_daily_summary": 1, "dividend": 0}
     # 24 December is missed. The next run on the 28th brings both days, and the holidays bring none.
     assert deliver(store, evening(2026, 12, 28))["days_added"] == 2
 
