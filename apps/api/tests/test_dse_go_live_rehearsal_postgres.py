@@ -20,7 +20,10 @@ from app.domains.market_data.validation import MarketDataInputError
 
 ROOT = Path(__file__).parents[3]
 SCRIPTS = ROOT / "scripts/go-live"
-SAMPLE_CSV = Path(__file__).parent / "fixtures/synthetic_demo_market_sample.csv"
+SAMPLE_CSV = b"""instrument_code,trade_date,open_price,high_price,low_price,close_price,volume,turnover,deal_count,currency_code,source_record_reference
+NMB-SIM,2026-01-05,100,104,99,102,500,51000,4,TZS,old-sample-1
+NMB-SIM,2026-01-06,102,105,101,104,300,31200,3,TZS,old-sample-2
+"""
 SAMPLE_SOURCE = ROOT / "supabase/migrations/20261220000100_tei_synthetic_demo_market_source.sql"
 FIRST, LAST = date(2027, 1, 4), date(2027, 1, 5)
 
@@ -67,7 +70,7 @@ def test_dse_goes_live_samples_leave_and_an_ended_agreement_stops_everything():
     run(SAMPLE_SOURCE.read_text("utf-8"))
     import_dse_csv(
         store, source_code="TEI_SYNTHETIC_DEMO", series_type=MarketSeriesType.EQUITY_DAILY_BAR,
-        filename="sample.csv", content=SAMPLE_CSV.read_bytes(), imported_by="rehearsal",
+        filename="sample.csv", content=SAMPLE_CSV, imported_by="rehearsal",
         imported_at=datetime.now(UTC),
     )
     stored_samples = samples()

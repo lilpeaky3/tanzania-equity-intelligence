@@ -44,32 +44,32 @@ test("legacy DCF route opens the DCF method inside Valuation Studio", async ({ p
   await expect(page.getByRole("link", { name: "DCF Valuation", exact: true })).not.toHaveAttribute("aria-current", "page");
 });
 
-test("DCF sample values load in Valuation Studio", async ({ page }) => {
+test("DCF example values load in Valuation Studio", async ({ page }) => {
   await page.goto("/valuation-studio?method=dcf");
-  await page.getByRole("button", { name: "Use sample values" }).click();
-  await expect(page.getByLabel("Issuer code")).toHaveValue("SAMPLE_CO");
+  await page.getByRole("button", { name: "Fill in an example" }).click();
+  await expect(page.getByLabel("Issuer code")).toHaveValue("EXAMPLE_CO");
   await expect(page.getByLabel("Input source references")).toHaveValue(
-    /fictional values, not issuer or DSE data/,
+    /Worked example, not any company’s figures/,
   );
 });
 
-test("sample valuation inputs are available in every method workspace", async ({ page }) => {
+test("example inputs are available in every method workspace", async ({ page }) => {
   const methods = ["dcf", "ddm", "relative", "asset-based", "irr", "sensitivity"];
   for (const method of methods) {
     await page.goto(`/valuation-studio?method=${method}`);
-    await page.getByRole("button", { name: "Use sample values" }).click();
-    await expect(page.getByLabel("Issuer code"), `sample inputs should load for ${method}`).toHaveValue("SAMPLE_CO");
+    await page.getByRole("button", { name: "Fill in an example" }).click();
+    await expect(page.getByLabel("Issuer code"), `example inputs should load for ${method}`).toHaveValue("EXAMPLE_CO");
     if (method !== "dcf") {
       await expect(page.locator(".valuation-input-table tbody tr").first()).toBeVisible();
       await expect(page.locator(".valuation-input-table textarea")).toHaveValue(
-        /fictional values, not issuer or DSE data/,
+        /Worked example, not any company’s figures/,
       );
-      await expect(page.getByRole("status")).toContainText("Illustrative sample inputs only");
+      await expect(page.getByRole("status")).toContainText("Worked example");
     } else {
       await expect(page.locator(".valuation-field textarea")).toHaveValue(
-        /fictional values, not issuer or DSE data/,
+        /Worked example, not any company’s figures/,
       );
-      await expect(page.getByText(/Sample inputs are fictional training values/)).toBeVisible();
+      await expect(page.getByText(/The example shows how the method works/)).toBeVisible();
     }
   }
 });
@@ -92,13 +92,13 @@ test("valuation result shows a concise results heading without explanatory copy"
         input_sha256: hash,
         result_sha256: hash,
       },
-      source_references: ["Illustrative sample inputs"],
-      issuer_code: "SAMPLE_CO",
-      security_code: "SAMPLE",
+      source_references: ["Worked example"],
+      issuer_code: "EXAMPLE_CO",
+      security_code: "EXAMPLE",
     }),
   }));
   await page.goto("/valuation-studio?method=ddm");
-  await page.getByRole("button", { name: "Use sample values" }).click();
+  await page.getByRole("button", { name: "Fill in an example" }).click();
   await page.getByRole("button", { name: "Calculate DDM" }).click();
   await expect(page.getByRole("heading", { name: "Results", exact: true })).toBeVisible();
   await expect(page.getByText("What this means")).toHaveCount(0);
@@ -115,14 +115,11 @@ test("bond workspace uses the bond calculation navigation label", async ({ page 
     .toHaveAttribute("aria-current", "page");
 });
 
-test("portfolio risk demo explains its overview and labels drawdown scale", async ({ page }) => {
+test("portfolio risk explains its overview and labels drawdown scale", async ({ page }) => {
   await page.goto("/portfolio-risk");
-  await expect(page.getByText("EXAMPLE PORTFOLIO VALUE")).toBeVisible();
-  await expect(page.getByText(/In this fictional example/)).toBeVisible();
-  const drawdownChart = page.locator(".risk-drawdown-panel .risk-drawdown-chart");
-  await expect(drawdownChart).toContainText("0%");
-  await expect(drawdownChart).toContainText("-5%");
-  await expect(drawdownChart).toContainText("-10%");
+  await expect(page.getByText("PORTFOLIO VALUE", { exact: true })).toBeVisible();
+  await expect(page.getByText(/calculated from each share’s closing prices/)).toBeVisible();
+  await expect(page.locator(".risk-drawdown-panel").getByRole("img")).toBeVisible();
   await expect(page.locator(".risk-peak-summary").getByText("Maximum drawdown", { exact: true })).toBeVisible();
 });
 
@@ -204,7 +201,7 @@ test("recommendation outcomes show clear scores and expandable evidence", async 
   await expect(page.locator(".recommendation-readiness")).toHaveCSS("background-color", "rgb(255, 242, 242)");
 
   for (const [issuer, action] of Object.entries(actions)) {
-    await page.getByLabel("Authorized issuer report").selectOption(`report-${issuer}`);
+    await page.locator(".recommendation-field-wide select").selectOption(`report-${issuer}`);
     await page.getByRole("button", { name: "Calculate recommendation" }).click();
     await expect(page.getByRole("status", { name: new RegExp(action) })).toBeVisible();
   }

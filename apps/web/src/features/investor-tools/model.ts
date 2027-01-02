@@ -1,17 +1,16 @@
 /**
- * Calculations behind the Investor tools page. Every input is the labelled
- * TEI_SYNTHETIC_DEMO dataset, so results show how a method works and say
- * nothing about a real DSE share.
+ * Calculations behind the Investor tools page, from the prices and company
+ * figures in the market feed.
  */
 import {
-  SANDBOX_DATES,
-  SANDBOX_TICKERS,
+  TRADE_DATES,
+  TICKERS,
   TRADING_DAYS_PER_YEAR,
   dailyReturns,
   seriesFor,
   summarise,
-  syntheticFundamentals,
-} from "@/features/market-data-sandbox/synthetic-market-data";
+  companyFigures,
+} from "@/features/market-data/market-data";
 
 export const PERIODS = { "1 day": 1, "1 week": 5, "1 month": 21, "3 months": 63 } as const;
 export type Period = keyof typeof PERIODS;
@@ -24,7 +23,7 @@ export interface MapTile extends MapItem { x: number; y: number; width: number; 
 
 /** Average daily turnover sets the tile size, price change over the period sets its colour. */
 export function marketMap(period: Period, sizeWindow = 20): MapItem[] {
-  return SANDBOX_TICKERS.map((ticker) => {
+  return TICKERS.map((ticker) => {
     const rows = seriesFor(ticker);
     const last = rows[rows.length - 1];
     const base = rows[Math.max(0, rows.length - 1 - PERIODS[period])];
@@ -37,11 +36,11 @@ export function marketMap(period: Period, sizeWindow = 20): MapItem[] {
   }).sort((a, b) => b.size - a.size);
 }
 
-/** Squarified treemap (Bruls, Huizing and van Wijk): tiles keep their area and stay close to square. */
+/** Squarified treemap (Bruls, Huizing and van Wijk): tiles keep their area and stay close to square. Shares without turnover get no tile. */
 export function squarify(items: readonly MapItem[], width: number, height: number): MapTile[] {
   const total = items.reduce((sum, item) => sum + item.size, 0);
   if (!(total > 0) || !(width > 0) || !(height > 0)) return [];
-  const queue = [...items].sort((a, b) => b.size - a.size).map((item) => ({ item, area: (item.size / total) * width * height }));
+  const queue = items.filter((item) => item.size > 0).sort((a, b) => b.size - a.size).map((item) => ({ item, area: (item.size / total) * width * height }));
   const tiles: MapTile[] = [];
   let x = 0, y = 0, w = width, h = height;
   const worst = (row: readonly { area: number }[], side: number) => {
@@ -76,7 +75,7 @@ const percent = (value: number, places = 1) => `${(value * 100).toFixed(places)}
 
 /** Fifteen published pass-or-fail rules, three for each of five areas. Not a rating or advice. */
 export function companyCheck(ticker: string): CheckArea[] | null {
-  const facts = syntheticFundamentals(ticker);
+  const facts = companyFigures(ticker);
   const rows = seriesFor(ticker);
   const risk = summarise(rows.map((row) => row.close));
   if (!facts || !risk) return null;
@@ -86,7 +85,7 @@ export function companyCheck(ticker: string): CheckArea[] | null {
     checks: rules.map(([label, passed]) => ({ label, passed, evidence })),
     score: rules.filter(([, passed]) => passed).length,
   });
-  const gap = `${percent(Math.abs(discount))} ${discount >= 0 ? "below" : "above"} simulated fair value`;
+  const gap = `${percent(Math.abs(discount))} ${discount >= 0 ? "below" : "above"} fair value`;
   return [
     area("Value", gap, [["Price is below fair value", discount > 0], ["At least 10% below", discount >= 0.1], ["At least 25% below", discount >= 0.25]]),
     area("Profit", `ROE ${facts.roePct}%`, [["ROE of 8% or more", facts.roePct >= 8], ["ROE of 12% or more", facts.roePct >= 12], ["ROE of 18% or more", facts.roePct >= 18]]),
@@ -101,7 +100,8 @@ export function companyCheck(ticker: string): CheckArea[] | null {
 export function equalWeightIndex(tickers: readonly string[]): number[] {
   const series = tickers.map((ticker) => seriesFor(ticker)).filter((rows) => rows.length);
   if (!series.length) return [];
-  return series[0].map((_, day) => mean(series.map((rows) => rows[day].close / rows[0].close)));
+  // A share listed during the period keeps its first price until then.
+  return TRADE_DATES.map((_, day) => mean(series.map((rows) => rows[Math.max(0, day - (TRADE_DATES.length - rows.length))].close / rows[0].close)));
 }
 
 export interface Backtest {
@@ -118,12 +118,12 @@ export interface Backtest {
 export function backtest(tickers: readonly string[], lumpSum: number, monthly: number): Backtest | null {
   const index = equalWeightIndex(tickers);
   if (!index.length || lumpSum < 0 || monthly < 0 || !(lumpSum + monthly > 0)) return null;
-  const all = equalWeightIndex(SANDBOX_TICKERS);
+  const all = equalWeightIndex(TICKERS);
   const paidIn: number[] = [];
   let paid = 0, units = 0, marketUnits = 0;
   const value: number[] = [], market: number[] = [];
   index.forEach((level, day) => {
-    const newMonth = day > 0 && SANDBOX_DATES[day].slice(0, 7) !== SANDBOX_DATES[day - 1].slice(0, 7);
+    const newMonth = day > 0 && TRADE_DATES[day].slice(0, 7) !== TRADE_DATES[day - 1].slice(0, 7);
     const payment = day === 0 ? lumpSum : newMonth ? monthly : 0;
     paid += payment;
     units += payment / level;
@@ -134,7 +134,7 @@ export function backtest(tickers: readonly string[], lumpSum: number, monthly: n
   });
   const last = index.length - 1;
   return {
-    dates: SANDBOX_DATES, value, market, paidIn,
+    dates: TRADE_DATES, value, market, paidIn,
     gain: value[last] - paid, marketGain: market[last] - paid,
     worstFall: summarise(index)?.maxDrawdown ?? 0,
   };

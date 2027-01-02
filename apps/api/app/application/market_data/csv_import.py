@@ -14,7 +14,7 @@ from enum import StrEnum
 from typing import Protocol
 from uuid import UUID, uuid4
 
-from pydantic import BaseModel, ConfigDict, Field, ValidationError, field_validator
+from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, ValidationError, field_validator
 
 from app.domains.market_data.models import EquityDailyBar, MarketDataSource
 
@@ -24,6 +24,7 @@ class MarketSeriesType(StrEnum):
     INDEX_DAILY_LEVEL = "index_daily_level"
     EQUITY_MARKET_CAP = "equity_market_cap"
     MARKET_DAILY_SUMMARY = "market_daily_summary"
+    BOND_DAILY_TRADE = "bond_daily_trade"
 
 
 class IndexDailyLevel(BaseModel):
@@ -108,6 +109,23 @@ class MarketDailySummary(BaseModel):
         return value
 
 
+class BondDailyTrade(BaseModel):
+    """One bond's trading in one session. Price is clean, as a percentage of face value."""
+    model_config = ConfigDict(frozen=True, extra="forbid")
+    id: UUID = Field(default_factory=uuid4)
+    bond_code: str = Field(min_length=1, max_length=32)
+    trade_date: date
+    clean_price: Decimal = Field(gt=0, le=400, allow_inf_nan=False)
+    yield_percent: Decimal = Field(ge=-5, le=100, allow_inf_nan=False)
+    face_value: Decimal = Field(gt=0, allow_inf_nan=False)
+    turnover: Decimal = Field(ge=0, allow_inf_nan=False)
+    deal_count: int = Field(ge=1)
+    currency_code: str = Field(pattern=r"^[A-Z]{3}$")
+    source_id: UUID
+    source_record_reference: str = Field(min_length=1, max_length=300)
+    captured_at: AwareDatetime
+
+
 class QuarantinedRow(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
     row_number: int = Field(ge=2)
@@ -149,7 +167,7 @@ class MarketDataImportBatch(BaseModel):
 class MarketDataImportResult(BaseModel):
     model_config = ConfigDict(frozen=True)
     batch: MarketDataImportBatch
-    accepted: tuple[EquityDailyBar | IndexDailyLevel | EquityMarketCapSnapshot | MarketDailySummary, ...]
+    accepted: tuple[EquityDailyBar | IndexDailyLevel | EquityMarketCapSnapshot | MarketDailySummary | BondDailyTrade, ...]
     quarantined: tuple[QuarantinedRow, ...]
     duplicates: int
 
@@ -166,6 +184,8 @@ class MarketDataImportStore(Protocol):
     def contains_index_level(self, source_id: UUID, index_code: str, trade_date: date) -> bool: ...
     def contains_market_cap(self, source_id: UUID, instrument_code: str, trade_date: date) -> bool: ...
     def contains_market_summary(self, source_id: UUID, trade_date: date) -> bool: ...
+    def contains_bond_trade(self, source_id: UUID, bond_code: str, trade_date: date) -> bool: ...
+    def add_bond_trades(self, rows, batch_id: UUID) -> None: ...
     def add_market_caps(self, rows, batch_id: UUID) -> None: ...
     def add_market_summaries(self, rows, batch_id: UUID) -> None: ...
     def add_daily_bars(self, rows: tuple[EquityDailyBar, ...], batch_id: UUID) -> None: ...
@@ -187,6 +207,11 @@ MARKET_CAP_COLUMNS = {"instrument_code", "trade_date", "market_cap", "currency_c
 MARKET_SUMMARY_COLUMNS = {
     "trade_date", "total_market_cap", "domestic_market_cap", "equity_turnover",
     "equity_volume", "equity_deal_count", "currency_code", "source_record_reference",
+}
+
+BOND_COLUMNS = {
+    "bond_code", "trade_date", "clean_price", "yield_percent", "face_value", "turnover",
+    "deal_count", "currency_code", "source_record_reference",
 }
 
 
@@ -234,6 +259,7 @@ def import_dse_csv(
         MarketSeriesType.INDEX_DAILY_LEVEL: INDEX_COLUMNS,
         MarketSeriesType.EQUITY_MARKET_CAP: MARKET_CAP_COLUMNS,
         MarketSeriesType.MARKET_DAILY_SUMMARY: MARKET_SUMMARY_COLUMNS,
+        MarketSeriesType.BOND_DAILY_TRADE: BOND_COLUMNS,
     }[series_type]
     # Header validation is exact enough to prevent silently assuming missing fields.
     header = set(headers)
@@ -241,7 +267,7 @@ def import_dse_csv(
         raise ValueError(f"CSV is missing required columns: {', '.join(sorted(required-header))}")
     digest = hashlib.sha256(content).hexdigest()
     batch_id = uuid4()
-    accepted: list[EquityDailyBar | IndexDailyLevel | EquityMarketCapSnapshot | MarketDailySummary] = []
+    accepted: list[EquityDailyBar | IndexDailyLevel | EquityMarketCapSnapshot | MarketDailySummary | BondDailyTrade] = []
     quarantined: list[QuarantinedRow] = []
     duplicates = 0
     seen: set[tuple[str, date]] = set()
@@ -254,12 +280,16 @@ def import_dse_csv(
     # concurrent imports from the same source and makes row uniqueness deterministic.
     with store.transaction():
         store.begin_import(batch)
+        # One question for the whole file instead of one for each row, where the store offers it.
+        if hasattr(store, "remember_stored_rows"):
+            store.remember_stored_rows(series_type, source.id, {(raw.get("trade_date") or "").strip() for raw in records})
         for row_number, raw in enumerate(records, start=2):
             try:
                 trade_date = date.fromisoformat(raw["trade_date"].strip())
                 key_code = (
                     raw["instrument_code"].strip()
                     if series_type in {MarketSeriesType.EQUITY_DAILY_BAR, MarketSeriesType.EQUITY_MARKET_CAP}
+                    else raw["bond_code"].strip() if series_type is MarketSeriesType.BOND_DAILY_TRADE
                     else raw.get("index_code", "MARKET").strip() or "MARKET"
                 )
                 key = (key_code, trade_date)
@@ -301,6 +331,18 @@ def import_dse_csv(
                         captured_at=imported_at,
                     )
                     if store.contains_market_cap(source.id, key_code, trade_date):
+                        duplicates += 1
+                        continue
+                elif series_type is MarketSeriesType.BOND_DAILY_TRADE:
+                    row = BondDailyTrade(
+                        bond_code=key_code, trade_date=trade_date,
+                        clean_price=_decimal(raw["clean_price"]), yield_percent=Decimal(raw["yield_percent"].strip()),
+                        face_value=_decimal(raw["face_value"]), turnover=_decimal(raw["turnover"]),
+                        deal_count=int(raw["deal_count"]), currency_code=raw["currency_code"].strip().upper(),
+                        source_id=source.id, source_record_reference=raw["source_record_reference"].strip(),
+                        captured_at=imported_at,
+                    )
+                    if store.contains_bond_trade(source.id, key_code, trade_date):
                         duplicates += 1
                         continue
                 else:
@@ -346,6 +388,8 @@ def import_dse_csv(
             store.add_index_levels(tuple(accepted), batch_id)
         elif series_type is MarketSeriesType.EQUITY_MARKET_CAP:
             store.add_market_caps(tuple(accepted), batch_id)
+        elif series_type is MarketSeriesType.BOND_DAILY_TRADE:
+            store.add_bond_trades(tuple(accepted), batch_id)
         else:
             store.add_market_summaries(tuple(accepted), batch_id)
         store.add_quarantine(tuple(quarantined), batch_id)

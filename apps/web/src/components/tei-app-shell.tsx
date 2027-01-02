@@ -5,7 +5,6 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { ChevronDown, Menu, Search, X } from "lucide-react";
 import { setLanguage, useLanguage, useText } from "@/lib/i18n";
-import { SAMPLE_DATA } from "@/config/sample-data";
 import { navigation, navigationGroups } from "./navigation";
 import "./tei-app-shell.css";
 
@@ -90,8 +89,8 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
   };
   const current = navigation.find(isActive);
 
-  // The sample dashboard brings its own menu. Without samples, home is an ordinary page.
-  if (pathname === "/" && SAMPLE_DATA) return <>{children}</>;
+  // The dashboard brings its own menu.
+  if (pathname === "/") return <>{children}</>;
 
   return (
     <div className="tei-app-shell">
@@ -158,9 +157,7 @@ export function TeiAppShell({ children }: { children: ReactNode }) {
 
         <div className="tei-sidebar-footer">
           <strong>{t("Student research prototype", "Mfumo wa majaribio wa mwanafunzi")}</strong>
-          <span>{SAMPLE_DATA
-            ? t("For learning, not investment advice. Sample figures are labelled on each page.", "Kwa kujifunza, si ushauri wa uwekezaji. Takwimu za mfano zimetajwa kwenye kila ukurasa.")
-            : t("For learning, not investment advice.", "Kwa kujifunza, si ushauri wa uwekezaji.")}</span>
+          <span>{t("For learning, not investment advice.", "Kwa kujifunza, si ushauri wa uwekezaji.")}</span>
         </div>
       </aside>
 

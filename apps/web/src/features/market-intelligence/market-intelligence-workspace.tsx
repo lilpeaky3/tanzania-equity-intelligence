@@ -1,6 +1,5 @@
 "use client";
 
-import { sampleLabel, sampleProfile } from "@/features/market-data-sandbox/synthetic-market-names";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import {
@@ -22,12 +21,8 @@ import {
   marketTrendRecommendationHandoff,
   saveRecommendationHandoff,
 } from "@/features/recommendations/recommendation-handoff";
-import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
-import { seriesFor, SANDBOX_TRADING_DAYS } from "@/features/market-data-sandbox/synthetic-market-data";
-import { SAMPLE_DATA } from "@/config/sample-data";
+import { FIRST_TRADE_DATE, LAST_TRADE_DATE, MARKET_SOURCE, TICKERS, market, seriesFor, shareLabel, sourceName } from "@/features/market-data/market-data";
 
-const syntheticStart = SANDBOX_FIRST_DATE;
-const syntheticEnd = SANDBOX_LAST_DATE;
 function display(value: unknown) {
   if (value === null || value === undefined || value === "") return "—";
   return typeof value === "object" ? JSON.stringify(value) : String(value);
@@ -47,9 +42,9 @@ export function MarketIntelligenceWorkspace() {
   const [seriesType, setSeriesType] = useState<MarketSeriesType>("equity_daily_bar");
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [fileInputKey, setFileInputKey] = useState(0);
-  const [instrument, setInstrument] = useState(SAMPLE_DATA ? SANDBOX_TICKERS[0] : "");
-  const [start, setStart] = useState(SAMPLE_DATA ? syntheticStart : "");
-  const [end, setEnd] = useState(SAMPLE_DATA ? syntheticEnd : "");
+  const [instrument, setInstrument] = useState(TICKERS[0]);
+  const [start, setStart] = useState(FIRST_TRADE_DATE);
+  const [end, setEnd] = useState(LAST_TRADE_DATE);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState(false);
@@ -156,22 +151,22 @@ export function MarketIntelligenceWorkspace() {
         <div className="market-title-row">
           <div><div className="market-kicker">DSE · MARKET INTELLIGENCE</div><h1>Market Intelligence Centre</h1>
             <p>Explore registered sources, data coverage and permitted historical equity observations.</p>
-            {SAMPLE_DATA ? <p><Link className="market-signin-link" href="/market-data-sandbox">Open synthetic market simulation · no market-data role required</Link></p> : null}</div>
+            <p><Link className="market-signin-link" href="/market-data">Open market data for every share, fund and bond</Link></p></div>
           <Link className="market-back" href="/">← Workspace overview</Link>
         </div>
-        {SAMPLE_DATA ? <SyntheticMarketTicker /> : null}
+        <MarketTicker />
         <section className="market-integrity">
           <strong>Evidence and rights controls are enforced</strong>
-          <span>Analytics requests are served only from sources explicitly permitted for analytics. No prices are fabricated or substituted when coverage is absent.</span>
+          <span>Analytics requests are served only from sources explicitly permitted for analytics. When a series has no coverage it is shown as missing.</span>
         </section>
         {error ? <p className="market-error" role="alert">{error}</p> : null}
         {notice ? <p className="market-notice" role="status">{notice}</p> : null}
         {authLoading ? <p className="market-empty" role="status">Checking your TEI sign-in session…</p> : !user ? (
           <>
-            {SAMPLE_DATA ? <SyntheticMarketWorkspacePreview /> : null}
+            <MarketToday />
             <section className="market-card market-signin">
               <div className="market-kicker">VERIFIED DATA ACCESS</div><h2>Need official-source workflows?</h2>
-              <p>Sign in with an assigned market-data role to inspect registered sources, rights-cleared observations and controlled CSV intake.{SAMPLE_DATA ? " The simulation above is separate and does not substitute for verified DSE data." : ""} <Link href="/data-sources" style={{ textDecoration: "underline" }}>See how DSE prices go live</Link>.</p>
+              <p>Sign in with an assigned market-data role to inspect registered sources, rights-cleared observations and controlled CSV intake. <Link href="/data-sources" style={{ textDecoration: "underline" }}>See how DSE prices go live</Link>.</p>
               <Link className="market-signin-link" href="/login">Continue to TEI sign in</Link>
             </section>
           </>
@@ -263,6 +258,7 @@ export function MarketIntelligenceWorkspace() {
                   <option value="index_daily_level">Index daily levels</option>
                   <option value="equity_market_cap">Equity market capitalization</option>
                   <option value="market_daily_summary">Market daily summary</option>
+                  <option value="bond_daily_trade">Bond daily trades</option>
                 </select></label>
                 <label className="market-file-label">CSV file<input key={fileInputKey} type="file" accept=".csv,text/csv" onChange={event => setCsvFile(event.target.files?.[0] ?? null)} required /></label>
                 <button disabled={busy || !csvFile}>{busy ? "Importing…" : "Validate and import"}</button>
@@ -276,7 +272,7 @@ export function MarketIntelligenceWorkspace() {
               </div> : null}
             </section>
             <section className="market-card">
-              <div className="market-kicker">CONNECTED MARKET-DATA WORKFLOW</div><h2>Daily price history</h2><p>{SAMPLE_DATA ? "Start with NMB-SIM and the populated sample period to query the 10,000 observations stored in TEI. " : "Enter a share code and two dates. "}Results are read from the same permitted-analytics API used by the platform, not generated in this page.</p>
+              <div className="market-kicker">CONNECTED MARKET-DATA WORKFLOW</div><h2>Daily price history</h2><p>Enter a share code and two dates. Results are read from the stored market data.</p>
               <form className="market-query" onSubmit={loadBars}>
                 <label>Instrument code<input value={instrument} onChange={event => setInstrument(event.target.value)} required maxLength={32} /></label>
                 <label>From<input type="date" value={start} onChange={event => setStart(event.target.value)} required /></label>
@@ -311,39 +307,26 @@ export function MarketIntelligenceWorkspace() {
 const tickerFormat = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 2 });
 const tickerPercent = new Intl.NumberFormat("en-TZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** Replays the canonical synthetic dataset as a clearly labelled market-ticker demonstration. */
-function SyntheticMarketTicker() {
-  const [step, setStep] = useState(1);
-  const tape = useMemo(() => SANDBOX_TICKERS.flatMap((ticker) => {
-    const rows = seriesFor(ticker);
-    if (rows.length < 2) return [];
-    const current = rows[Math.min(step, rows.length - 1)];
-    const previous = rows[Math.max(0, Math.min(step, rows.length - 1) - 1)];
-    const change = previous.close === 0 ? 0 : ((current.close / previous.close) - 1) * 100;
-    return [{ ticker, price: current.close, change, date: current.tradeDate }];
-  }), [step]);
-
-  useEffect(() => {
-    const timer = window.setInterval(() => {
-      setStep((current) => (current + 1) % 250);
-    }, 4000);
-    return () => window.clearInterval(timer);
-  }, []);
-
+/** The latest close of every share, scrolling. */
+function MarketTicker() {
+  const tape = useMemo(() => TICKERS.flatMap((ticker) => {
+    const [previous, current] = seriesFor(ticker).slice(-2);
+    return current ? [{ ticker, price: current.close, change: (current.close / previous.close - 1) * 100 }] : [];
+  }), []);
   const items = [...tape, ...tape];
   return (
-    <section className="market-ticker" aria-label="Synthetic market ticker demonstration">
+    <section className="market-ticker" aria-label="Latest closing prices">
       <div className="market-ticker-heading">
         <strong>MARKET WATCH</strong>
-        <span><i /> SYNTHETIC TEST DATA · HISTORICAL PRICE REPLAY</span>
+        <span><i /> CLOSE OF {LAST_TRADE_DATE}</span>
       </div>
       <div className="market-ticker-window">
         <div className="market-ticker-track">
           {items.map((item, index) => {
             const direction = item.change > 0.0001 ? "up" : item.change < -0.0001 ? "down" : "flat";
             return (
-              <div className={`market-ticker-item is-${direction}`} key={`${item.ticker}-${index}`}>
-                <strong title={item.ticker}>{sampleProfile(item.ticker).short}</strong>
+              <div className={`market-ticker-item is-${direction}`} key={`${item.ticker}-${index}`} aria-hidden={index >= tape.length}>
+                <strong title={shareLabel(item.ticker)}>{item.ticker}</strong>
                 <b>{tickerFormat.format(item.price)} <small>TZS</small></b>
                 <span>{direction === "up" ? "▲" : direction === "down" ? "▼" : "—"} {direction === "flat" ? "0.00" : tickerPercent.format(Math.abs(item.change))}%</span>
               </div>
@@ -351,7 +334,7 @@ function SyntheticMarketTicker() {
           })}
         </div>
       </div>
-      <div className="market-ticker-foot">Demonstration only. Prices replay the shared TEI synthetic dataset and are not live DSE quotes. {tape[0]?.date ?? ""}</div>
+      <div className="market-ticker-foot">Source: {sourceName(MARKET_SOURCE)}</div>
     </section>
   );
 }
@@ -403,33 +386,28 @@ function DailyPriceChart({ instrument, bars }: { instrument: string; bars: Marke
   );
 }
 
-function SyntheticMarketWorkspacePreview() {
-  const allRows = SANDBOX_TICKERS.map((ticker) => {
-    const history = seriesFor(ticker);
-    const latest = history.at(-1)!;
-    const previous = history.at(-2)!;
-    const change = latest.close - previous.close;
-    return { ...latest, change, changePct: previous.close ? change / previous.close * 100 : 0 };
-  });
-  // Totals cover all 40 instruments; the table lists the first 12.
-  const rows = allRows.slice(0, 12);
-  const totalTurnover = allRows.reduce((sum, row) => sum + row.turnover, 0);
-  const totalVolume = allRows.reduce((sum, row) => sum + row.volume, 0);
+function MarketToday() {
+  const feed = market();
+  const totals = feed.market.at(-1);
+  const rows = TICKERS.map((ticker) => {
+    const [previous, latest] = seriesFor(ticker).slice(-2);
+    return { ...latest, changePct: (latest.close / previous.close - 1) * 100 };
+  }).sort((a, b) => b.turnover - a.turnover);
+  const whole = (value: number) => value.toLocaleString("en-TZ");
   return (
-    <section className="market-card" aria-label="Synthetic market intelligence preview">
-      <div className="market-kicker">SIMULATION MODE · TEI_SYNTHETIC_DEMO</div>
-      <h2>Market overview · generated sample session</h2>
-      <p>40 deterministic synthetic instruments · {SANDBOX_TRADING_DAYS.toLocaleString("en-TZ")} aligned trading observations each · {syntheticStart} to {syntheticEnd}. These are educational test values, not DSE quotes, issuer financials or live market activity.</p>
-      <div className="market-metrics">
-        <article><span>SIMULATED INSTRUMENTS</span><strong>{SANDBOX_TICKERS.length}</strong></article>
-        <article><span>OBSERVATIONS</span><strong>{(SANDBOX_TICKERS.length * SANDBOX_TRADING_DAYS).toLocaleString("en-TZ")}</strong></article>
-        <article><span>SAMPLE TURNOVER · TZS</span><strong>{totalTurnover.toLocaleString("en-TZ")}</strong></article>
-        <article><span>SAMPLE VOLUME</span><strong>{totalVolume.toLocaleString("en-TZ")}</strong></article>
-      </div>
-      <div className="market-table-wrap"><table><thead><tr><th>Simulation ID</th><th>Close (TZS)</th><th>Daily change</th><th>Volume</th><th>Turnover (TZS)</th><th>Session date</th><th>Provenance</th></tr></thead>
-        <tbody>{rows.map(row => <tr key={row.ticker}><td><strong>{sampleLabel(row.ticker)}</strong></td><td>{row.close.toLocaleString("en-TZ")}</td><td>{row.changePct >= 0 ? "+" : ""}{row.changePct.toFixed(2)}%</td><td>{row.volume.toLocaleString("en-TZ")}</td><td>{row.turnover.toLocaleString("en-TZ")}</td><td>{row.tradeDate}</td><td><strong>TEI_SYNTHETIC_DEMO</strong></td></tr>)}</tbody>
+    <section className="market-card" aria-label="Latest session">
+      <div className="market-kicker">LATEST SESSION · {LAST_TRADE_DATE}</div>
+      <h2>Market overview</h2>
+      {totals ? <div className="market-metrics">
+        <article><span>MARKET VALUE · TZS BN</span><strong>{whole(Math.round(totals[0] / 1e9))}</strong></article>
+        <article><span>TURNOVER · TZS M</span><strong>{whole(Math.round(totals[2] / 1e6))}</strong></article>
+        <article><span>SHARES TRADED</span><strong>{whole(totals[3])}</strong></article>
+        <article><span>DEALS</span><strong>{whole(totals[4])}</strong></article>
+      </div> : null}
+      <div className="market-table-wrap"><table><thead><tr><th>Share</th><th>Close (TZS)</th><th>Daily change</th><th>Volume</th><th>Turnover (TZS)</th><th>Deals</th></tr></thead>
+        <tbody>{rows.map(row => <tr key={row.ticker}><td><strong>{shareLabel(row.ticker)}</strong></td><td>{whole(row.close)}</td><td>{row.changePct > 0 ? "+" : ""}{row.changePct.toFixed(2)}%</td><td>{whole(row.volume)}</td><td>{whole(row.turnover)}</td><td>{whole(row.dealCount)}</td></tr>)}</tbody>
       </table></div>
-      <p className="market-empty">Simulation is available without sign-in. Official-source ingestion, permissions and publication remain separate controlled workflows.</p>
+      <p className="market-empty">Source: {sourceName(MARKET_SOURCE)}. Bonds, funds and indices are on <Link href="/market-data" style={{ textDecoration: "underline" }}>Market data</Link>.</p>
     </section>
   );
 }

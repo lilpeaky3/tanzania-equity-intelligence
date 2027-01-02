@@ -10,7 +10,7 @@ export interface PortfolioTransaction {
   price: number;
   fees: number;
   note: string;
-  /** Set for synthetic sandbox records so the interface can label them as test data. */
+  /** Code of the market source the price came from. Absent for prices people type themselves. */
   sourceCode?: string;
 }
 

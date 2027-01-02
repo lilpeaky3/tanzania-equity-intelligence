@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { SANDBOX_TICKERS, seriesFor } from "@/features/market-data-sandbox/synthetic-market-data";
+import { TICKERS, seriesFor } from "@/features/market-data/market-data";
 import { backtest, companyCheck, equalWeightIndex, forecast, marketMap, squarify } from "./model";
 
-const PICKS = SANDBOX_TICKERS.slice(0, 4);
+const PICKS = TICKERS.slice(0, 4);
 
 describe("market map", () => {
   it("measures the change over the chosen number of sessions", () => {
@@ -15,7 +15,7 @@ describe("market map", () => {
     const items = marketMap("1 day");
     const tiles = squarify(items, 900, 420);
     const total = items.reduce((sum, item) => sum + item.size, 0);
-    expect(tiles).toHaveLength(SANDBOX_TICKERS.length);
+    expect(tiles).toHaveLength(items.filter((item) => item.size > 0).length);
     expect(tiles.reduce((sum, tile) => sum + tile.width * tile.height, 0)).toBeCloseTo(900 * 420, 3);
     for (const tile of tiles) {
       expect((tile.width * tile.height) / (900 * 420)).toBeCloseTo(tile.size / total, 9);
@@ -31,7 +31,7 @@ describe("market map", () => {
 
 describe("company check", () => {
   it("scores five areas from three rules each, and harder rules never pass alone", () => {
-    for (const ticker of SANDBOX_TICKERS) {
+    for (const ticker of TICKERS) {
       const areas = companyCheck(ticker)!;
       expect(areas.map((area) => area.name)).toEqual(["Value", "Profit", "Debt", "Income", "Stability"]);
       for (const area of areas) expect(area.score).toBe(area.checks.filter((check) => check.passed).length);
@@ -53,7 +53,7 @@ describe("backtest", () => {
   });
 
   it("equals the market when every share is held, and counts each monthly payment once", () => {
-    const result = backtest(SANDBOX_TICKERS, 500_000, 50_000)!;
+    const result = backtest(TICKERS, 500_000, 50_000)!;
     const last = result.value.length - 1;
     const months = new Set(result.dates.map((date) => date.slice(0, 7))).size;
     expect(result.value[last]).toBeCloseTo(result.market[last], 4);

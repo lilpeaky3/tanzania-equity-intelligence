@@ -27,7 +27,7 @@ export interface StressScenarioResult {
     estimatedImpactTzs: number;
   }>;
   methodVersion: string;
-  source: "demo" | "engine";
+  source: "engine";
 }
 
 export interface PortfolioRiskDataset {

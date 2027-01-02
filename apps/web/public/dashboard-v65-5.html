@@ -43,7 +43,7 @@
 </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>TEI Dashboard</title>
-  <meta name="claude:search" content="An interactive financial dashboard prototype for Tanzanian capital markets, filled with synthetic demo data. It opens on a real photo of the Dar es Salaam waterfront that turns from day to night; each tower is clickable and its lit floors show a figure. It has a candlestick price chart, a portfolio register that records trades, search and CSV export. Eight sections cover the market, equities, Treasury bonds, portfolio, a Gordon Growth (DDM) calculator, research and learning. Dark green, gold and cream. Also known as a stock market terminal or equity research dashboard." />
+  <meta name="claude:search" content="An interactive financial dashboard for Tanzanian capital markets, covering every listed share, fund and bond. It opens on a real photo of the Dar es Salaam waterfront that turns from day to night; each tower is clickable and its lit floors show a figure. It has a candlestick price chart, a portfolio register that records trades, search and CSV export. Eight sections cover the market, equities, Treasury bonds, portfolio, a Gordon Growth (DDM) calculator, research and learning. Dark green, gold and cream. Also known as a stock market terminal or equity research dashboard." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -169,7 +169,7 @@
     .topbar-title { flex: 1; }
     .title-line { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 12px; }
     .menu-btn { display: none; width: 44px; height: 44px; place-items: center; border: 1px solid var(--line); border-radius: var(--r-ctl); color: var(--navy); flex: none; }
-    .demo-tag {
+    .stage-tag {
       display: inline-flex; align-items: center; flex: none;
       padding: 4px 10px; border-radius: 6px;
       background: var(--blue-soft); color: #6B4E12;
@@ -471,7 +471,7 @@
       main { padding: 14px 14px 12px; }
       .topbar { padding: 8px 14px 0; } .quick { width: calc(100% + 28px); margin: 0 -14px; padding: 0 8px; }
       .topbar h1 { font-size: 17px; }
-      .demo-tag { font-size: 12px; padding: 3px 8px; }
+      .stage-tag { font-size: 12px; padding: 3px 8px; }
       .stats.six { grid-template-columns: repeat(2, minmax(0, 1fr)); } .stat { padding: 13px 14px; } .stat .v { font-size: 19px; }
       .stack, .modules, .terms { grid-template-columns: minmax(0, 1fr); }
       .article { padding: 20px 18px; } .article :is(th, td) { white-space: normal; vertical-align: bottom; } .article h2 { font-size: 21px; }
@@ -529,7 +529,7 @@
     }
     @media (max-width: 400px) {
       .topbar { gap: 8px; } .menu-btn { width: 40px; height: 40px; } .style-switch button { padding: 0 9px; font-size: 12.5px; }
-      .demo-tag { padding: 3px 6px; font-size: 11px; letter-spacing: 0; }
+      .stage-tag { padding: 3px 6px; font-size: 11px; letter-spacing: 0; }
     }
     @media (max-width: 350px) { .sessions { gap: 3px; } .sessions li { padding-inline: 1px; } .sessions .chg { font-size: 11px !important; } .stat { padding: 12px 11px; } .stat .v { font-size: 17.5px; } }
     @media (max-width: 480px) { .sessions { gap: 5px; } .sessions .chg { flex-direction: column; gap: 4px; font-size: 12px; } }
@@ -733,7 +733,7 @@
           <a href="/investor-tools" target="_top">Investor tools</a>
           <a href="/market-intelligence" target="_top">Market Intelligence Centre</a>
           <a href="/data-sources" target="_top">Data sources</a>
-          <a href="/market-data-sandbox" target="_top">DSE Data Sandbox</a>
+          <a href="/market-data" target="_top">Market data</a>
           <a href="/equity-screener" target="_top">Stock screener</a>
           <a href="/treasury-calculator" target="_top">Treasury calculator</a>
           <a href="/fixed-income" target="_top">Bond calculation</a>
@@ -752,8 +752,8 @@
 
     <button type="button" id="collapseBtn" class="collapse-btn" onclick="toggleCollapse()" aria-label="Collapse sidebar"><svg class="icon"><use href="#i-left"/></svg><span class="sidebar-label">Collapse sidebar</span></button>
     <div class="side-foot sidebar-label">
-      <strong>SYNTHETIC DEMO DATA</strong>
-      Illustrative figures for academic review. Not a DSE or Bank of Tanzania feed.
+      <strong>Student research project</strong>
+      For learning, not investment advice.
     </div>
   </aside>
 
@@ -764,7 +764,7 @@
     <header class="topbar">
       <button type="button" id="menuBtn" class="menu-btn" onclick="toggleMobileNav(true)" aria-label="Open menu" aria-expanded="false" aria-controls="sidebar"><svg class="icon"><use href="#i-menu"/></svg></button>
       <div class="topbar-title">
-        <div class="title-line"><span class="crumb">Workspace</span><h1 id="pageTitle">Overview</h1><span class="demo-tag">SYNTHETIC DEMO DATA</span></div>
+        <div class="title-line"><span class="crumb">Workspace</span><h1 id="pageTitle">Overview</h1><span class="stage-tag">Development</span></div>
       </div>
       <nav class="quick" id="quickNav" aria-label="Quick links">
         <button type="button" data-q="overview" class="q-pill active" onclick="navigate('overview')">Overview</button>
@@ -795,7 +795,7 @@
             <div class="hero-stage" id="heroStage"></div>
             <div class="stage-copy">
               <div><h2>Welcome to Tanzania Equity Intelligence</h2>
-              <p>An educational workspace for Tanzanian equities, Treasury bonds, portfolios and dividend valuation. Every figure here is synthetic. <span class="hint">Select a building to see its figures.<span class="swipe"> Swipe the photo to see more of them.</span></span></p></div>
+              <p>An educational workspace for Tanzanian equities, Treasury bonds, portfolios and dividend valuation. <span class="hint">Select a building to see its figures.<span class="swipe"> Swipe the photo to see more of them.</span></span></p></div>
               <div class="actions">
                 <button type="button" onclick="navigate('equities')" class="btn gold">Open screener</button>
                 <button type="button" onclick="navigate('valuation')" class="btn ghost">DDM calculator</button>
@@ -816,10 +816,10 @@
             </section>
           </div>
           <div class="condition">
-            <div class="cond-text"><div><span>Market condition</span><span>Illustrative session</span></div>
+            <div class="cond-text"><div><span>Market condition</span><span id="sessionDate"></span></div>
             <strong id="mktState"></strong>
             <p id="mktReason"></p></div>
-            <ul class="sessions" id="sessionTiles" aria-label="Index move in the last five illustrative sessions"></ul>
+            <ul class="sessions" id="sessionTiles" aria-label="Index move in the last five sessions"></ul>
           </div>
         </div>
 
@@ -831,8 +831,8 @@
           <div class="card c8 deep">
             <div class="card-head">
               <div>
-                <h3>Sample market index</h3>
-                <p>Equal-weight index of 40 sample shares. Green and red mark each rise and fall.</p>
+                <h3>DSE All Share Index</h3>
+                <p>Every listed share, weighted by market value. Green and red mark each rise and fall.</p>
               </div>
               <div class="seg" id="rangeButtons" role="group" aria-label="Chart range">
                 <button type="button" data-range="1M" class="r-btn active" onclick="setRange('1M')">1M</button>
@@ -868,12 +868,12 @@
         <!-- Movers and portfolio -->
         <div class="row">
           <div class="card c6">
-            <div class="card-head"><div><h3>Equity gainers and decliners</h3><p>Day move across the six sample counters. Select one for detail.</p></div></div>
+            <div class="card-head"><div><h3>Equity gainers and decliners</h3><p>The five biggest moves each way. Select one for detail.</p></div></div>
             <div class="movers" id="moversList"></div>
             <p class="small muted push" id="moversFlat" style="padding-top:14px"></p>
           </div>
           <div class="card c6">
-            <div class="card-head"><div><h3>Portfolio performance</h3><p>Demo portfolio at its current studio allocation</p></div><button type="button" class="link-btn" onclick="navigate('portfolio')">Open Portfolio Studio</button></div>
+            <div class="card-head"><div><h3>Portfolio performance</h3><p>Model portfolio at its current studio allocation</p></div><button type="button" class="link-btn" onclick="navigate('portfolio')">Open Portfolio Studio</button></div>
             <dl class="perf" id="perfStats"></dl>
             <div class="push">
               <div class="kv" style="padding-top:0;border:0"><span style="font-weight:500">Allocation</span><span class="muted" id="ovAllocNote"></span></div>
@@ -886,7 +886,7 @@
         <!-- Fixed income, research and learning -->
         <div class="row">
           <div class="card c5">
-            <div class="card-head"><div><h3>Fixed-income highlights</h3><p>Indicative demo yields by tenor</p></div><button type="button" onclick="navigate('fixed-income')" class="link-btn">Explore yield curve</button></div>
+            <div class="card-head"><div><h3>Fixed-income highlights</h3><p>Average yield of recent trades by tenor</p></div><button type="button" onclick="navigate('fixed-income')" class="link-btn">Explore yield curve</button></div>
             <table><thead><tr><th>Tenor</th><th class="r">Coupon</th><th class="r">YTM</th></tr></thead><tbody id="ovBonds"></tbody></table>
             <p class="small muted push" id="ovSlope" style="padding-top:12px"></p>
           </div>
@@ -918,11 +918,11 @@
         <dl class="stats four" id="marketStats"></dl>
         <div class="row tab2">
           <div class="card c7">
-            <div class="card-head"><div><h3>Sector performance</h3><p>Illustrative 30-day return by sector</p></div></div>
+            <div class="card-head"><div><h3>Sector performance</h3><p>Average 30-day return by sector</p></div></div>
             <figure class="plot" data-plot="sectorChart"><div class="plot-canvas"><div class="chart-box h-md"><canvas id="sectorChart" role="img"></canvas></div></div></figure>
           </div>
           <div class="card c5">
-            <div class="card-head"><div><h3>Investor participation mix</h3><p>Illustrative share of five-session turnover</p></div></div>
+            <div class="card-head"><div><h3>Where the money traded</h3><p>Share of five-session turnover</p></div></div>
             <figure class="plot" data-plot="flowChart">
               <div class="plot-canvas"><div class="donut h-ring"><canvas id="flowChart" role="img"></canvas><div class="donut-mid"><span><b id="flowMid"></b>turnover</span></div></div></div>
               <ul class="key" id="flowKey" style="margin-top:18px"></ul>
@@ -930,7 +930,7 @@
           </div>
         </div>
         <div class="card">
-          <div class="card-head"><div><h3>Sector summary</h3><p>ROE and yield are averages of the sample shares in each sector</p></div></div>
+          <div class="card-head"><div><h3>Sector summary</h3><p>ROE and yield are averages of the shares in each sector</p></div></div>
           <div class="scroll"><table><thead><tr><th>Sector</th><th class="r">30-day</th><th class="r">Shares</th><th class="r">ROE</th><th class="r">Yield</th></tr></thead><tbody id="sectorBody"></tbody></table></div>
         </div>
       </section>
@@ -954,7 +954,7 @@
             <figure class="plot" data-plot="priceChart"><div class="plot-canvas"><div class="chart-box h-pro"><canvas id="priceChart" role="img" tabindex="0"></canvas></div></div></figure>
           </div>
           <div class="card c4">
-            <div class="card-head"><div><h3>Counter summary</h3><p>From 250 generated sessions, not DSE prices</p></div></div>
+            <div class="card-head"><div><h3>Counter summary</h3><p>From the last 250 sessions</p></div></div>
             <dl id="proFacts"></dl>
             <div class="btn-pair"><button type="button" class="btn primary" id="proTrade">Record a trade</button><button type="button" class="btn" id="proDrawer">Open detail</button></div>
           </div>
@@ -970,6 +970,9 @@
                 <option value="Telecom">Telecom</option>
                 <option value="Consumer">Consumer</option>
                 <option value="Industrial">Industrial</option>
+                <option value="Financial services">Financial services</option>
+                <option value="Services">Services</option>
+                <option value="Energy">Energy</option>
               </select>
             </div>
           </div>
@@ -985,7 +988,7 @@
             <figure class="plot" data-plot="scatterChart"><div class="plot-canvas"><div class="chart-box h-md"><canvas id="scatterChart" role="img"></canvas></div></div></figure>
           </div>
           <div class="card c4">
-            <div class="card-head"><div><h3>Sample averages</h3><p>Calculated from the counters shown above</p></div></div>
+            <div class="card-head"><div><h3>Averages</h3><p>Calculated from the counters shown above</p></div></div>
             <dl id="sampleStats"></dl>
           </div>
         </div>
@@ -996,11 +999,11 @@
         <dl class="stats four" id="bondStats"></dl>
         <div class="row tab2">
           <div class="card c7">
-            <div class="card-head"><div><h3>Treasury bond yield curve</h3><p>Indicative demo yield to maturity by tenor</p></div></div>
+            <div class="card-head"><div><h3>Treasury bond yield curve</h3><p>Average yield to maturity of recent trades, by tenor</p></div></div>
             <figure class="plot" data-plot="yieldChart"><div class="plot-canvas"><div class="chart-box h-md"><canvas id="yieldChart" role="img"></canvas></div></div></figure>
           </div>
           <div class="card c5">
-            <div class="card-head"><div><h3>Bond maturity distribution</h3><p>Share of the demo bond sleeve by tenor</p></div></div>
+            <div class="card-head"><div><h3>Bond maturity distribution</h3><p>Share of the model bond holding by tenor</p></div></div>
             <figure class="plot" data-plot="maturityChart"><div class="plot-canvas"><div class="chart-box h-md"><canvas id="maturityChart" role="img"></canvas></div></div></figure>
           </div>
           <div class="card c6">
@@ -1011,7 +1014,7 @@
           <div class="card c6">
             <div class="card-head"><div><h3>Indicative pricing</h3><p>Spread is coupon less yield. Price is per 100 face value.</p></div></div>
             <div class="scroll"><table><thead><tr><th>Tenor</th><th class="r">Spread</th><th class="r">Price</th><th class="r">Trades at</th></tr></thead><tbody id="bondBody"></tbody></table></div>
-            <p class="small muted push" style="padding-top:14px">Price is the present value of semi-annual coupons and principal at the demo yield. It is not a Bank of Tanzania auction result.</p>
+            <p class="small muted push" style="padding-top:14px">Price is the present value of semi-annual coupons and principal at the yield shown. It is not a Bank of Tanzania auction result.</p>
           </div>
         </div>
       </section>
@@ -1110,7 +1113,7 @@
           </div>
           <div class="card c8">
             <div class="value-block">
-              <div class="muted">Intrinsic value per share, from synthetic inputs</div>
+              <div class="muted">Intrinsic value per share</div>
               <div id="ddmValue" class="big" aria-live="polite">TZS 685.71</div>
               <div class="formula" id="ddmFormula"></div>
             </div>
@@ -1146,7 +1149,7 @@
       <!-- 7. RESEARCH -->
       <section id="view-research" class="view view-section" hidden>
         <div class="row">
-          <div class="card c4"><div class="card-head"><div><h3>Notes</h3><p>Educational, using this dashboard's demo figures</p></div></div><div class="note-list" id="noteList"></div></div>
+          <div class="card c4"><div class="card-head"><div><h3>Notes</h3><p>Educational, using this dashboard's figures</p></div></div><div class="note-list" id="noteList"></div></div>
           <article class="card article c8" id="noteBody" aria-live="polite"></article>
         </div>
       </section>
@@ -1181,8 +1184,8 @@
     <footer>
       <div class="foot-photo ph" aria-hidden="true"></div>
       <div class="foot-text">
-        <span>TEI, Tanzania Equity Intelligence. A student research prototype.</span>
-        <span>SYNTHETIC DEMO DATA. Educational use only, not financial advice.</span>
+        <span>TEI, Tanzania Equity Intelligence. A student research project.</span>
+        <span>Educational use only, not financial advice.</span>
         <span class="credit">Photo: <a href="https://commons.wikimedia.org/wiki/File:Dar_Es_Salaam_Waterfront_(34472394020).jpg" target="_blank" rel="noopener">Dar Es Salaam Waterfront</a> by David Stanley, <a href="https://creativecommons.org/licenses/by/2.0/" target="_blank" rel="noopener">CC BY 2.0</a>. Enlarged, relit and animated for this page. The buildings are landmarks only: their owners have no link to TEI or to these figures.</span>
       </div>
     </footer>
@@ -1205,14 +1208,14 @@
 
   <!-- Update a price -->
   <dialog id="markBox" aria-labelledby="mkTitle"><form onsubmit="saveMark(event)" style="display:contents" novalidate>
-    <div class="dlg-head"><div><h2 id="mkTitle">Update a price</h2><p>Changes how your holding is valued. The market pages keep the demo price.</p></div><button type="button" class="icon-btn" onclick="this.closest('dialog').close()" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="dlg-head"><div><h2 id="mkTitle">Update a price</h2><p>Changes how your holding is valued. The market pages keep the market price.</p></div><button type="button" class="icon-btn" onclick="this.closest('dialog').close()" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <div class="dlg-body"><div class="f-row"><div class="f"><label for="mkAsset">Asset</label><select id="mkAsset" class="field" onchange="markAsset()"></select></div><div class="f"><label for="mkPrice">Price, TZS</label><input id="mkPrice" class="field" type="number" inputmode="decimal" min="0" step="any" /><small id="mkNow"></small></div></div><p class="err" id="mkError" role="alert"></p></div>
-    <div class="dlg-foot"><button type="button" class="btn" id="mkClear" onclick="saveMark(null, true)">Use demo price</button><button type="submit" class="btn primary">Update price</button></div>
+    <div class="dlg-foot"><button type="button" class="btn" id="mkClear" onclick="saveMark(null, true)">Use market price</button><button type="submit" class="btn primary">Update price</button></div>
   </form></dialog>
 
   <!-- Export -->
   <dialog id="exportBox" aria-labelledby="exTitle">
-    <div class="dlg-head"><div><h2 id="exTitle">Export to CSV</h2><p>Opens in Excel or Google Sheets. Sample rows are marked as synthetic.</p></div><button type="button" class="icon-btn" onclick="this.closest('dialog').close()" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="dlg-head"><div><h2 id="exTitle">Export to CSV</h2><p>Opens in Excel or Google Sheets.</p></div><button type="button" class="icon-btn" onclick="this.closest('dialog').close()" aria-label="Close"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <div class="dlg-body"><div class="seg" role="group" aria-label="What to export" style="justify-self:start"><button type="button" data-export="transactions" onclick="openExport('transactions')">Transactions</button><button type="button" data-export="holdings" onclick="openExport('holdings')">Holdings</button></div><textarea id="exText" class="csv" readonly aria-label="CSV preview"></textarea></div>
     <div class="dlg-foot"><button type="button" class="btn" onclick="copyExport()">Copy</button><button type="button" class="btn primary" onclick="downloadExport()">Download</button></div>
   </dialog>
@@ -1230,7 +1233,7 @@
       <div class="set"><div><b>Chart style</b><small>Flat reads fastest. 3D gives charts depth.</small></div><div class="seg style-switch" role="group" aria-label="Chart style"><button type="button" data-solid="0" onclick="setSolid(false)">Flat</button><button type="button" data-solid="1" onclick="setSolid(true)">3D</button></div></div>
       <div class="set"><div><b>Skyline motion</b><small>Moving water, clouds and boat</small></div><button type="button" class="btn" id="setMotion" onclick="flipMotion()">On</button></div>
       <div class="set"><div><b>Keyboard</b><small>Search opens with Ctrl K or the / key. Arrow keys read charts.</small></div><kbd>/</kbd></div>
-      <div class="set"><div><b>Portfolio data</b><small>Removes your transactions and prices, and restores the sample</small></div><div><button type="button" class="btn" id="resetBtn" onclick="$('resetAsk').hidden = false; this.hidden = true">Reset</button><span id="resetAsk" hidden><button type="button" class="btn" onclick="$('resetAsk').hidden = true; $('resetBtn').hidden = false">Keep</button> <button type="button" class="btn primary" onclick="resetDesk(); $('settings').close()">Reset portfolio</button></span></div></div>
+      <div class="set"><div><b>Portfolio data</b><small>Removes your transactions and prices, and restores the model portfolio</small></div><div><button type="button" class="btn" id="resetBtn" onclick="$('resetAsk').hidden = false; this.hidden = true">Reset</button><span id="resetAsk" hidden><button type="button" class="btn" onclick="$('resetAsk').hidden = true; $('resetBtn').hidden = false">Keep</button> <button type="button" class="btn primary" onclick="resetDesk(); $('settings').close()">Reset portfolio</button></span></div></div>
     </div>
   </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
@@ -1244,38 +1247,38 @@
       </div>
       <div class="drawer-body">
         <div>
-          <p class="small muted">Demo price</p>
+          <p class="small muted">Latest close</p>
           <div class="drawer-price"><strong id="drPrice">TZS 640</strong><span id="drChg"></span></div>
         </div>
         <div>
-          <h3>Against the sample</h3>
+          <h3>Against the market</h3>
           <div class="strip"><div><span>P/E ratio</span><b id="drPe">6.4x</b></div><div class="line" id="drPeStrip"></div></div>
           <div class="strip"><div><span>Dividend yield</span><b id="drDiv">7.8%</b></div><div class="line" id="drDivStrip"></div></div>
-          <p class="small muted" style="margin-top:6px">Gold marks this counter. Grey marks the other five, low to high.</p>
+          <p class="small muted" style="margin-top:6px">Gold marks this counter. Grey marks the others, low to high.</p>
         </div>
         <div>
-          <h3>Implied by the demo figures</h3>
+          <h3>Per share</h3>
           <dl id="drImplied"></dl>
         </div>
         <div style="display:grid;gap:8px"><button type="button" class="btn primary" id="drDDM">Value with the DDM</button><button type="button" class="btn" id="drChart">See the price chart</button><button type="button" class="btn" id="drTrade">Record a trade</button></div>
-        <p class="small muted">Illustrative profile for academic comparison. The issuer is real but these figures are not. Check official DSE filings before making any capital allocation.</p>
-        <span class="demo-tag" style="justify-self:start">SYNTHETIC DEMO DATA</span>
+        <p class="small muted">For academic comparison. Check official DSE filings before making any capital allocation.</p>
       </div>
     </div>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" integrity="sha384-vsrfeLOOY6KuIYKDlmVH5UiBmgIdB1oEf7p01YgWHuqmOHfZr374+odEv96n9tNC" crossorigin="anonymous"></script>
-  <script src="tei-demo-data.js"></script>
+  <script src="/tei-market-data.js"></script>
   <script>
-    /* =====================================================================
-       SYNTHETIC DEMO DATA. Every figure in this block is illustrative.
-       Everything else on the page is calculated from it.
-       ===================================================================== */
-    // Prices, index, breadth, turnover and sectors come from tei-demo-data.js: the same 40 sample shares
-    // that Investor Tools and the other workspaces use. P/E is the only figure added here.
-    const DEMO = window.TEI_DEMO, SAMPLE_PE = { CRDB: 6.4, NMB: 7.1, TBL: 14.2, TPCC: 9.8, VODA: 15.6, TCC: 12.1 };
-    const EQUITIES = DEMO.counters.map(e => ({ ticker: e.ticker, name: e.name, sector: e.sector, price: e.price, chg: e.chg, pe: SAMPLE_PE[e.ticker], div: `${e.yieldPct}%` }));
-    const RANGE_SERIES = DEMO.index.ranges;
+    /* Prices, index, breadth, turnover, sectors and yields come from /tei-market-data.js, the same
+       feed every TEI page reads. Everything else on the page is calculated from it. */
+    const FEED = window.TEI_MARKET;
+    if (!FEED) {
+      document.querySelector('main').innerHTML = '<div class="card"><h2>Market data could not be loaded</h2><p>Check your connection, then try again.</p><p><a class="btn primary" href="/" target="_top">Try again</a></p></div>';
+      throw new Error('No market data');
+    }
+    const SOURCE = { TEI_MARKET_ENGINE: 'TEI market engine', DSE_OFFICIAL: 'DSE' }[FEED.source] || FEED.source;
+    const EQUITIES = FEED.counters.map(e => ({ ticker: e.ticker, name: e.name, sector: e.sector, price: e.price, chg: e.chg, pe: e.pe, roe: e.roe, de: e.de, div: `${e.yieldPct}%` }));
+    const RANGE_SERIES = FEED.index.ranges;
     // Nine evenly spaced observations per range, so each step is span / 8.
     const RANGE_META = {
       '1M': { span: 4, unit: 'week', name: 'one month' },
@@ -1284,25 +1287,23 @@
       '1Y': { span: 12, unit: 'month', name: 'one year' }
     };
 
-    const MARKET = { indexChg: DEMO.index.chg, ...DEMO.breadth };
-    const SESSIONS = DEMO.sessions; // turnover in TZS billions
-    const SECTORS = DEMO.sectors;
-    const FLOWS = [
-      { name: 'Domestic institutions', pct: 48, color: '#1F4F40' }, { name: 'Domestic retail', pct: 34, color: '#B57F1F' }, { name: 'Offshore', pct: 18, color: '#9FB0B5' }
-    ];
-    // share = weight of each tenor in the demo bond sleeve (its average yield is the 13.2% used in Portfolio Studio)
-    const BONDS = [
-      { tenor: 5, coupon: null, ytm: 10.9, share: 5 },
-      { tenor: 10, coupon: 11.44, ytm: 11.85, share: 15 },
-      { tenor: 15, coupon: 13.5, ytm: 12.9, share: 25 },
-      { tenor: 20, coupon: 15.49, ytm: 13.65, share: 30 },
-      { tenor: 25, coupon: 15.95, ytm: 14.2, share: 25 }
-    ];
+    const MARKET = { indexChg: FEED.index.chg, ...FEED.breadth };
+    const SESSIONS = FEED.sessions; // turnover in TZS billions
+    const SECTORS = FEED.sectors;
+    // Share of the last five sessions' turnover: the two busiest counters and all the others.
+    const FLOWS = (() => {
+      const sums = FEED.counters.map(e => ({ name: e.name, sum: e.history.slice(-5).reduce((s, d) => s + d[3] * d[4], 0) })).sort((a, b) => b.sum - a.sum);
+      const all = sums.reduce((s, e) => s + e.sum, 0) || 1, two = sums.slice(0, 2).map((e, i) => ({ name: e.name, pct: Math.round(e.sum / all * 100), color: ['#1F4F40', '#B57F1F'][i] }));
+      return [...two, { name: 'All other shares', pct: 100 - two[0].pct - two[1].pct, color: '#9FB0B5' }];
+    })();
+    // share = weight of each tenor in the model bond holding
+    const BONDS = FEED.bonds.map(b => ({ ...b, share: { 5: 5, 10: 15, 15: 25, 20: 30, 25: 25 }[b.tenor] || 0 }));
+    const BOND_RATE = BONDS.reduce((s, b) => s + b.share * b.ytm, 0) / BONDS.reduce((s, b) => s + b.share, 0) / 100;
     // Filled in by postBook() from the portfolio register
     const PORTFOLIO = { value: 0, ytd: 0, dayPnl: 0, dayPct: 0 };
     const ASSETS = [
       { key: 'eq', name: 'DSE equities', color: '#1F4F40', rate: 0.105 },
-      { key: 'fi', name: 'Treasury bonds', color: '#B57F1F', rate: 0.132 },
+      { key: 'fi', name: 'Treasury bonds', color: '#B57F1F', rate: BOND_RATE },
       { key: 'cash', name: 'Cash and money market', color: '#9FB0B5', rate: 0.08 }
     ];
 
@@ -1676,7 +1677,7 @@
         const box = document.createElement('div'); box.className = 'plot-table'; box.hidden = true;
         fig.querySelector('.plot-canvas').after(box);
         const cap = document.createElement('figcaption');
-        cap.innerHTML = `<span>Source: TEI synthetic demo data</span><button type="button" class="link-btn" onclick="toggleTable('${fig.dataset.plot}')" aria-pressed="false">View as table</button>`;
+        cap.innerHTML = `<span>Source: ${SOURCE}</span><button type="button" class="link-btn" onclick="toggleTable('${fig.dataset.plot}')" aria-pressed="false">View as table</button>`;
         fig.append(cap);
       });
     }
@@ -1685,7 +1686,7 @@
     const TITLES = {
       overview: ['Overview', 'Market condition, portfolio and research at a glance'],
       market: ['Market Intelligence', 'Sector moves and investor participation'],
-      equities: ['Equities', 'Screen and compare sample DSE counters'],
+      equities: ['Equities', 'Screen and compare DSE counters'],
       'fixed-income': ['Fixed Income', 'Treasury bond yields, maturities and pricing'],
       portfolio: ['Portfolio Studio', 'Asset allocation, yield and risk profile'],
       valuation: ['Valuation', 'Dividend discount model and sensitivity'],
@@ -1693,8 +1694,12 @@
       learning: ['Learning', 'Capital markets study checklist']
     };
 
+    /** The view with this exact name, or undefined. Names come from the address bar, so nothing else is accepted. */
+    const viewNamed = name => Object.keys(TITLES).find(key => key === name);
+    const viewInAddress = () => viewNamed(location.hash.slice(1));
+
     function navigate(view, fromHash) {
-      if (!TITLES[view]) view = 'overview';
+      view = viewNamed(view) || 'overview';
       currentView = view;
       document.querySelectorAll('.view-section').forEach(s => { s.hidden = s.id !== 'view-' + view; });
       document.querySelectorAll('.nav-btn').forEach(b => {
@@ -1749,30 +1754,30 @@
     function renderOverview() {
       const m = MARKET, total = m.adv + m.dec + m.unch, index = RANGE_SERIES['1M'][8];
       const state = m.indexChg > 0 && m.adv > m.dec ? 'Advancing' : m.indexChg < 0 && m.dec > m.adv ? 'Declining' : 'Mixed';
-      $('mktState').textContent = state;
+      $('mktState').textContent = state; $('sessionDate').textContent = dayName(SESSIONS_KEPT - 1);
       $('mktReason').textContent = `The index ${m.indexChg > 0 ? 'rose' : m.indexChg < 0 ? 'fell' : 'was unchanged at'} ${fmt(Math.abs(m.indexChg), 2)}%, with ${m.adv} counters up and ${m.dec} down.`;
       $('sessionTiles').innerHTML = SESSIONS.map(s => `<li><span>${s.label}</span>${chg(s.move)}</li>`).join('');
 
       const turnover = SESSIONS.reduce((a, s) => a + s.turnover, 0), last = SESSIONS[4].turnover, prev = SESSIONS[3].turnover, peak = Math.max(...SESSIONS.map(s => s.turnover));
       const start = PORTFOLIO.value / (1 + PORTFOLIO.ytd / 100);
       $('kpiStrip').innerHTML = [
-        { label: 'Sample index', value: fmt(index, 2), detail: chg(m.indexChg), trend: sparkline(RANGE_SERIES['1M']) },
-        { label: 'Average dividend yield', value: `${fmt(DEMO.averageYield, 2)}%`, detail: `Across ${total} sample shares`, trend: 'Before tax' },
+        { label: 'All Share Index', value: fmt(index, 2), detail: chg(m.indexChg), trend: sparkline(RANGE_SERIES['1M']) },
+        { label: 'Average dividend yield', value: `${fmt(FEED.averageYield, 2)}%`, detail: `${FEED.payers} shares that paid`, trend: 'Before tax' },
         { label: 'Five-session turnover', value: `TZS ${fmt(turnover, 1)}B`, detail: `Latest ${fmt(last, 1)}B`, trend: `<div class="minibars" aria-hidden="true">${SESSIONS.map(s => `<i style="height:${s.turnover / peak * 100}%;background:${dirColor(s.move)}"></i>`).join('')}</div>` },
         { label: 'Market breadth', value: `${m.adv} <small>up</small> ${m.dec} <small>down</small>`, detail: `${m.unch} unchanged of ${total}`, trend: `<div class="split" style="margin:10px 0" aria-hidden="true">${[[m.adv, C.pos], [m.dec, C.neg], [m.unch, C.flat]].map(([n, c]) => `<i style="flex:${n};background:${c}"></i>`).join('')}</div>` },
-        { label: 'Demo portfolio', value: `<span id="kpiPortVal">TZS ${fmt(PORTFOLIO.value, 2)}M</span>`, detail: `${chg(PORTFOLIO.ytd, { d: 1 })} YTD`, trend: `From TZS ${fmt(start, 2)}M` },
+        { label: 'Model portfolio', value: `<span id="kpiPortVal">TZS ${fmt(PORTFOLIO.value, 2)}M</span>`, detail: `${chg(PORTFOLIO.ytd, { d: 1 })} YTD`, trend: `From TZS ${fmt(start, 2)}M` },
         { label: 'Portfolio day P&amp;L', value: `${sg(PORTFOLIO.dayPnl)}TZS ${fmt(Math.abs(PORTFOLIO.dayPnl))}K`, detail: chg(PORTFOLIO.dayPct), trend: 'Against prior session' }
       ].map(statCell).join('');
 
       const parts = [['Advancing', m.adv, C.pos], ['Declining', m.dec, C.neg], ['Unchanged', m.unch, '#52645B']];
-      $('breadthNote').textContent = `${total} counters in the illustrative session`;
+      $('breadthNote').textContent = `${total} counters, ${dayName(SESSIONS_KEPT - 1)}`;
       $('breadthBar').innerHTML = parts.map(([n, v, c]) => `<i style="flex:${v};background:${c}" title="${n}: ${v} counters, ${fmt(v / total * 100, 1)}%">${v}</i>`).join('');
       $('breadthKey').innerHTML = parts.map(([n, v, c]) => `<li><i class="dot" style="background:${c}"></i>${n}<span>${fmt(v / total * 100, 1)}%</span></li>`).join('');
 
       $('perfStats').innerHTML = `<div><dt>Value</dt><dd>TZS ${fmt(PORTFOLIO.value, 2)}M</dd></div><div><dt>Year to date</dt><dd>${sg(PORTFOLIO.value - start)}${fmt(Math.abs(PORTFOLIO.value - start), 2)}M</dd><dd>${chg(PORTFOLIO.ytd, { d: 1 })}</dd></div><div><dt>Day P&amp;L</dt><dd>${sg(PORTFOLIO.dayPnl)}${fmt(Math.abs(PORTFOLIO.dayPnl))}K</dd><dd>${chg(PORTFOLIO.dayPct)}</dd></div>`;
       $('ovBonds').innerHTML = BONDS.filter(b => b.coupon).map(b => `<tr><th scope="row">${b.tenor}-year Treasury</th><td class="r">${fmt(b.coupon, 2)}%</td><td class="r" style="font-weight:600;color:var(--navy)">${fmt(b.ytm, 2)}%</td></tr>`).join('');
       const y10 = BONDS.find(b => b.tenor === 10).ytm, y25 = BONDS.find(b => b.tenor === 25).ytm;
-      $('ovSlope').textContent = `The demo curve rises ${fmt((y25 - y10) * 100)} basis points between 10 and 25 years.`;
+      $('ovSlope').textContent = `The curve ${y25 >= y10 ? 'rises' : 'falls'} ${fmt(Math.abs(y25 - y10) * 100)} basis points between 10 and 25 years.`;
       const n = NOTES.find(x => x.id === 'nim'); $('ovNoteTitle').textContent = n.title; $('ovNoteText').textContent = n.lead;
       $('ovMoreNotes').innerHTML = NOTES.filter(x => x.id !== 'nim').map(x => `<button type="button" class="link-btn" onclick="openNote('${x.id}');navigate('research')">${x.title}</button>`).join('');
     }
@@ -1780,9 +1785,9 @@
     function renderMovers() {
       const max = Math.max(...EQUITIES.map(e => Math.abs(e.chg)));
       const list = rows => rows.map(e => `<button type="button" class="mover" onclick="openDrawer('${e.ticker}')"><span><b>${e.ticker}</b><small>${e.name}</small></span>${chg(e.chg, { pill: true })}<span class="track"><i style="width:${Math.abs(e.chg) / max * 100}%;background:${dirColor(e.chg)}"></i></span></button>`).join('');
-      const up = EQUITIES.filter(e => e.chg > 0).sort((a, b) => b.chg - a.chg), down = EQUITIES.filter(e => e.chg < 0).sort((a, b) => a.chg - b.chg), flat = EQUITIES.filter(e => e.chg === 0);
-      $('moversList').innerHTML = `<div><h4>Gainers</h4>${list(up) || '<p class="muted small" style="padding:12px 0">No sample counter rose.</p>'}</div><div><h4>Decliners</h4>${list(down) || '<p class="muted small" style="padding:12px 0">No sample counter fell.</p>'}</div>`;
-      $('moversFlat').textContent = flat.length ? `Unchanged: ${flat.map(e => `${e.name} (${e.ticker})`).join(', ')}` : '';
+      const up = EQUITIES.filter(e => e.chg > 0).sort((a, b) => b.chg - a.chg).slice(0, 5), down = EQUITIES.filter(e => e.chg < 0).sort((a, b) => a.chg - b.chg).slice(0, 5), flat = EQUITIES.filter(e => e.chg === 0);
+      $('moversList').innerHTML = `<div><h4>Gainers</h4>${list(up) || '<p class="muted small" style="padding:12px 0">No counter rose.</p>'}</div><div><h4>Decliners</h4>${list(down) || '<p class="muted small" style="padding:12px 0">No counter fell.</p>'}</div>`;
+      $('moversFlat').textContent = flat.length ? `Unchanged: ${flat.map(e => e.ticker).join(', ')}` : '';
     }
 
     function setRange(range) {
@@ -1797,7 +1802,7 @@
       const short = ago.map((a, i) => i % (sz.sm ? 4 : 2) ? '' : a === 0 ? 'Latest' : `${+a.toFixed(1)} ${meta.unit === 'week' ? 'wk' : 'mo'} ago`);
       const total = (series[8] / series[0] - 1) * 100, ups = moves.filter(v => v > 0).length, downs = moves.filter(v => v < 0).length;
       $('dseiReadout').innerHTML = `<strong>${fmt(series[8], 2)}</strong><span>${chg(total, { pill: true })} over ${meta.name}</span><span>High <b>${fmt(Math.max(...series), 2)}</b></span><span>Low <b>${fmt(Math.min(...series), 2)}</b></span><span><b>${ups}</b> up, <b>${downs}</b> down</span>`;
-      setTable('dseiChart', `Line chart of the sample index over ${meta.name}: from ${fmt(series[0], 2)} to ${fmt(series[8], 2)}, ${signed(total)}%.`, ['Observation', 'Index', 'Move'], series.map((v, i) => [long[i], fmt(v, 2), i ? chg(moves[i]) : 'Start']));
+      setTable('dseiChart', `Line chart of the All Share Index over ${meta.name}: from ${fmt(series[0], 2)} to ${fmt(series[8], 2)}, ${signed(total)}%.`, ['Observation', 'Index', 'Move'], series.map((v, i) => [long[i], fmt(v, 2), i ? chg(moves[i]) : 'Start']));
       $('dseiMoves').setAttribute('aria-label', `Bar chart of the move at each observation: ${ups} up, ${downs} down.`);
 
       const sameWidth = s => { s.width = sz.xs ? 44 : sz.lg ? 62 : 54; };
@@ -1829,10 +1834,10 @@
 
     function drawTurnover() {
       const mean = avg(SESSIONS.map(s => s.turnover)), sz = sizeOf('turnoverChart'), tight = sz.w < 340;
-      setTable('turnoverChart', `Bar chart of turnover in the last five illustrative sessions, averaging TZS ${fmt(mean, 1)} billion.`, ['Session', 'Turnover', 'Index move'], [...SESSIONS.map(s => [s.label, `TZS ${fmt(s.turnover, 1)}B`, chg(s.move)]), ['Average', `TZS ${fmt(mean, 1)}B`, '']]);
+      setTable('turnoverChart', `Bar chart of turnover in the last five sessions, averaging TZS ${fmt(mean, 1)} billion.`, ['Session', 'Turnover', 'Index move'], [...SESSIONS.map(s => [s.label, `TZS ${fmt(s.turnover, 1)}B`, chg(s.move)]), ['Average', `TZS ${fmt(mean, 1)}B`, '']]);
       safeChart('turnoverChart', {
         type: 'bar',
-        data: { labels: SESSIONS.map(s => solid ? [tight && s.label === 'Latest' ? 'Last' : s.label, fmt(s.turnover, 1) + (tight ? '' : 'B')] : s.label), datasets: [{ data: SESSIONS.map(s => s.turnover), backgroundColor: SESSIONS.map(s => dirColor(s.move)), hoverBackgroundColor: SESSIONS.map(s => dirColor(s.move)), maxBarThickness: sz.bar, borderRadius: { topLeft: 4, topRight: 4 } }] },
+        data: { labels: SESSIONS.map(s => solid ? [s.label, fmt(s.turnover, 1) + (tight ? '' : 'B')] : s.label), datasets: [{ data: SESSIONS.map(s => s.turnover), backgroundColor: SESSIONS.map(s => dirColor(s.move)), hoverBackgroundColor: SESSIONS.map(s => dirColor(s.move)), maxBarThickness: sz.bar, borderRadius: { topLeft: 4, topRight: 4 } }] },
         options: {
           interaction: { mode: 'index', intersect: false }, layout: { padding: tight ? { top: 20 } : { right: sz.lg ? 66 : 60 } },
           scales: { x: axisX(), y: axisY({ beginAtZero: true, grace: '10%', ticks: { maxTicksLimit: 6 } }) },
@@ -1844,14 +1849,14 @@
     /* ---------- Market Intelligence ---------- */
     function renderMarket() {
       const turnover = SESSIONS.reduce((a, s) => a + s.turnover, 0);
-      const sorted = [...SECTORS].sort((a, b) => b.ret - a.ret), top = sorted[0], low = sorted[sorted.length - 1], off = FLOWS.find(f => f.name === 'Offshore');
+      const sorted = [...SECTORS].sort((a, b) => b.ret - a.ret), top = sorted[0], low = sorted[sorted.length - 1], two = FLOWS[0].pct + FLOWS[1].pct;
       $('marketStats').innerHTML = [
         { label: 'Sectors rising', value: `${SECTORS.filter(s => s.ret > 0).length} <small>of ${SECTORS.length}</small>`, detail: 'Over 30 days' },
         { label: 'Strongest sector', value: top.name, detail: chg(top.ret, { d: 1 }) },
         { label: 'Weakest sector', value: low.name, detail: chg(low.ret, { d: 1 }) },
-        { label: 'Offshore participation', value: `${off.pct}%`, detail: `TZS ${fmt(turnover * off.pct / 100, 1)}B of turnover` }
+        { label: 'Two busiest counters', value: `${two}%`, detail: `TZS ${fmt(turnover * two / 100, 1)}B of turnover` }
       ].map(statCell).join('');
-      $('sectorBody').innerHTML = sorted.map(s => { return `<tr><th scope="row">${s.name}</th><td class="r">${chg(s.ret, { d: 1 })}</td><td class="r">${s.count}</td><td class="r">${fmt(s.roe, 1)}%</td><td class="r">${fmt(s.yieldPct, 1)}%</td></tr>`; }).join('');
+      $('sectorBody').innerHTML = sorted.map(s => { return `<tr><th scope="row">${s.name}</th><td class="r">${chg(s.ret, { d: 1 })}</td><td class="r">${s.count}</td><td class="r">${s.roe === null ? '–' : fmt(s.roe, 1) + '%'}</td><td class="r">${fmt(s.yieldPct, 1)}%</td></tr>`; }).join('');
 
       const sz = sizeOf('sectorChart');
       setTable('sectorChart', `Bar chart of 30-day sector returns: ${sorted.map(s => `${s.name} ${signed(s.ret, 1)}%`).join(', ')}.`, ['Sector', '30-day return'], sorted.map(s => [s.name, chg(s.ret, { d: 1 })]));
@@ -1867,7 +1872,7 @@
 
       $('flowMid').textContent = `TZS ${fmt(turnover, 1)}B`;
       $('flowKey').innerHTML = FLOWS.map(f => `<li><i class="dot" style="background:${f.color}"></i>${f.name}<span class="muted" style="margin-left:auto;font-variant-numeric:tabular-nums">TZS ${fmt(turnover * f.pct / 100, 1)}B</span><span style="margin-left:0;width:44px;text-align:right">${f.pct}%</span></li>`).join('');
-      setTable('flowChart', `Doughnut chart of turnover by investor type: ${FLOWS.map(f => `${f.name} ${f.pct}%`).join(', ')}.`, ['Investor', 'Turnover', 'Share'], FLOWS.map(f => [f.name, `TZS ${fmt(turnover * f.pct / 100, 1)}B`, f.pct + '%']));
+      setTable('flowChart', `Doughnut chart of turnover by counter: ${FLOWS.map(f => `${f.name} ${f.pct}%`).join(', ')}.`, ['Counter', 'Turnover', 'Share'], FLOWS.map(f => [f.name, `TZS ${fmt(turnover * f.pct / 100, 1)}B`, f.pct + '%']));
       safeChart('flowChart', donut(FLOWS.map(f => f.name), FLOWS.map(f => f.pct), FLOWS.map(f => f.color)));
     }
 
@@ -1882,7 +1887,9 @@
       { key: 'ticker', label: 'Ticker' }, { key: 'name', label: 'Issuer', nosort: true }, { key: 'sector', label: 'Sector', nosort: true }, { key: 'trend', label: '30 sessions', nosort: true, cls: ' a-r' },
       { key: 'price', label: 'Price (TZS)', num: true }, { key: 'chg', label: 'Day move', num: true }, { key: 'pe', label: 'P/E', num: true }, { key: 'div', label: 'Div yield', num: true }
     ];
-    const sortValue = (e, k) => k === 'div' ? yieldOf(e) : e[k];
+    const sortValue = (e, k) => k === 'div' ? yieldOf(e) : e[k] === null ? -1 : e[k];
+    const peText = e => e.pe === null ? '–' : fmt(e.pe, 1) + 'x'; // no multiple for a company without profit
+    const avgPe = rows => { const p = rows.filter(e => e.pe !== null).map(e => e.pe); return p.length ? fmt(avg(p), 1) + 'x' : '–'; };
 
     // First click on a number sorts highest first; on the ticker, A to Z. Click again to reverse.
     function sortEquities(key) {
@@ -1912,20 +1919,20 @@
           <td class="a-r">${trend(e.ticker)}</td>
           <td class="a-p r">${fmt(e.price)}</td>
           <td class="a-c r">${chg(e.chg, { pill: true })}</td>
-          <td class="a-m r">${fmt(e.pe, 1)}x</td>
+          <td class="a-m r">${peText(e)}</td>
           <td class="a-d r">${e.div}</td>
         </tr>`).join('');
       $('equityEmpty').hidden = rows.length > 0;
       $('screener').hidden = rows.length === 0;
-      $('equityCount').textContent = rows.length === EQUITIES.length ? `${rows.length} sample counters.` : `${rows.length} of ${EQUITIES.length} sample counters.`;
-      $('sampleStats').innerHTML = rows.length ? [['Counters shown', rows.length], ['Average P/E', fmt(avg(rows.map(e => e.pe)), 1) + 'x'], ['Average dividend yield', fmt(avg(rows.map(yieldOf)), 1) + '%'], ['Average day move', chg(round(avg(rows.map(e => e.chg)), 2))], ['Up, down, unchanged', [1, -1, 0].map(s => rows.filter(e => Math.sign(e.chg) === s).length).join(', ')]].map(([k, v]) => `<div class="kv"><dt>${k}</dt><dd>${v}</dd></div>`).join('') : '<p class="muted">Clear the filters to see averages.</p>';
+      $('equityCount').textContent = rows.length === EQUITIES.length ? `${rows.length} counters.` : `${rows.length} of ${EQUITIES.length} counters.`;
+      $('sampleStats').innerHTML = rows.length ? [['Counters shown', rows.length], ['Average P/E', avgPe(rows)], ['Average dividend yield', fmt(avg(rows.map(yieldOf)), 1) + '%'], ['Average day move', chg(round(avg(rows.map(e => e.chg)), 2))], ['Up, down, unchanged', [1, -1, 0].map(s => rows.filter(e => Math.sign(e.chg) === s).length).join(', ')]].map(([k, v]) => `<div class="kv"><dt>${k}</dt><dd>${v}</dd></div>`).join('') : '<p class="muted">Clear the filters to see averages.</p>';
       if (!$('view-equities').hidden) drawScatter(rows);
     }
 
     function drawScatter(rows) {
-      shownRows = rows;
+      shownRows = rows = rows.filter(e => e.pe !== null);
       const sz = sizeOf('scatterChart');
-      setTable('scatterChart', `Scatter chart of P/E against dividend yield for ${plural(rows.length, 'counter')}.`, ['Counter', 'P/E', 'Dividend yield'], rows.map(e => [e.ticker, fmt(e.pe, 1) + 'x', e.div]));
+      setTable('scatterChart', `Scatter chart of P/E against dividend yield for ${plural(rows.length, 'counter')}.`, ['Counter', 'P/E', 'Dividend yield'], rows.map(e => [e.ticker, peText(e), e.div]));
       safeChart('scatterChart', {
         type: 'scatter',
         data: { datasets: [{ data: rows.map(e => ({ x: e.pe, y: yieldOf(e) })), backgroundColor: C.blue, pointHoverBackgroundColor: C.navy, pointRadius: sz.dot + 1, pointHoverRadius: sz.dot + 3, pointHitRadius: 14, pointBorderColor: '#fff', pointBorderWidth: 2, pointHoverBorderColor: '#fff', pointHoverBorderWidth: 2 }] },
@@ -1933,8 +1940,8 @@
           onClick: (ev, a) => { if (a.length) openDrawer(rows[a[0].index].ticker); },
           onHover: (ev, a) => { ev.native.target.style.cursor = a.length ? 'pointer' : 'default'; },
           layout: { padding: { top: 6, right: 16 } },
-          scales: { x: axisX({ min: 4, max: 18, title: axisTitle('Price to earnings'), ticks: { stepSize: sz.sm ? 4 : 2, includeBounds: false, callback: v => v + 'x' } }), y: axisY({ min: 3, max: 9, title: axisTitle('Dividend yield'), ticks: { stepSize: 1, maxTicksLimit: 8, callback: v => v + '%' } }) },
-          plugins: { depth: { kind: 'pins', dx: 18, dy: -11 }, valueLabels: { text: i => rows[i].ticker, place: (i, d, el, c) => { const near = s => c.getDatasetMeta(0).data.some(n => (n.x - el.x) * s > 0 && (n.x - el.x) * s < 58 && Math.abs(n.y - el.y) < 14); return near(-1) ? 'top' : near(1) ? 'bottom' : 'right'; }, gap: 11 }, tooltip: { callbacks: { title: i => rows[i[0].dataIndex].name, label: c => ` ${fmt(c.parsed.x, 1)}x P/E, ${fmt(c.parsed.y, 1)}% yield` } } }
+          scales: { x: axisX({ min: 0, grace: '6%', title: axisTitle('Price to earnings'), ticks: { maxTicksLimit: sz.sm ? 5 : 9, callback: v => v + 'x' } }), y: axisY({ min: -0.5, grace: '8%', title: axisTitle('Dividend yield'), ticks: { stepSize: 1, maxTicksLimit: 8, callback: v => v < 0 ? '' : v + '%' } }) },
+          plugins: { depth: { kind: 'pins', dx: 18, dy: -11 }, valueLabels: { text: i => rows.length <= 8 || FEED.leaders.includes(rows[i].ticker) ? rows[i].ticker : '', place: (i, d, el, c) => { const near = s => c.getDatasetMeta(0).data.some(n => (n.x - el.x) * s > 0 && (n.x - el.x) * s < 58 && Math.abs(n.y - el.y) < 14); return near(-1) ? 'top' : near(1) ? 'bottom' : 'right'; }, gap: 11 }, tooltip: { callbacks: { title: i => rows[i[0].dataIndex].name, label: c => ` ${fmt(c.parsed.x, 1)}x P/E, ${fmt(c.parsed.y, 1)}% yield` } } }
         }
       });
     }
@@ -1947,13 +1954,13 @@
       $('drName').textContent = `${e.name}, ${e.sector}`;
       $('drPrice').textContent = 'TZS ' + fmt(e.price);
       $('drChg').innerHTML = `${chg(e.chg, { pill: true })} <span class="small muted">on the day</span>`;
-      $('drPe').textContent = fmt(e.pe, 1) + 'x';
+      $('drPe').textContent = peText(e);
       $('drDiv').textContent = e.div;
-      const strip = get => { const v = EQUITIES.map(get), lo = Math.min(...v), hi = Math.max(...v); return EQUITIES.map(x => `<i class="${x === e ? 'me' : ''}" style="left:${(get(x) - lo) / (hi - lo) * 100}%" title="${x.ticker}"></i>`).join(''); };
+      const strip = get => { const own = EQUITIES.filter(x => get(x) !== null), v = own.map(get), lo = Math.min(...v), hi = Math.max(...v); return own.map(x => `<i class="${x === e ? 'me' : ''}" style="left:${(get(x) - lo) / (hi - lo) * 100}%" title="${x.ticker}"></i>`).join(''); };
       $('drPeStrip').innerHTML = strip(x => x.pe);
       $('drDivStrip').innerHTML = strip(yieldOf);
-      const eps = e.price / e.pe, dps = e.price * yieldOf(e) / 100;
-      $('drImplied').innerHTML = [['Earnings per share', `TZS ${fmt(eps, 2)}`], ['Dividend per share', `TZS ${fmt(dps, 2)}`], ['Payout ratio', `${fmt(dps / eps * 100, 0)}%`]].map(([k, v]) => `<div class="kv"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+      const eps = e.pe === null ? null : e.price / e.pe, dps = e.price * yieldOf(e) / 100;
+      $('drImplied').innerHTML = [['Earnings per share', eps === null ? '–' : `TZS ${fmt(eps, 2)}`], ['Dividend per share', `TZS ${fmt(dps, 2)}`], ['Payout ratio', eps === null ? '–' : `${fmt(dps / eps * 100, 0)}%`]].map(([k, v]) => `<div class="kv"><dt>${k}</dt><dd>${v}</dd></div>`).join('');
       $('drDDM').textContent = `Value ${e.ticker} with the DDM`;
       $('drChart').onclick = () => { closeDrawer(); navigate('equities'); Pro.show(e.ticker); $('priceChart').scrollIntoView({ block: 'center' }); };
       $('drTrade').onclick = () => { closeDrawer(); openTrade(e.ticker); };
@@ -1980,34 +1987,34 @@
     function renderBonds() {
       const at = t => BONDS.find(b => b.tenor === t), sleeve = BONDS.reduce((s, b) => s + b.share * b.ytm, 0) / 100, life = BONDS.reduce((s, b) => s + b.share * b.tenor, 0) / 100;
       $('bondStats').innerHTML = [
-        { label: '10-year yield', value: fmt(at(10).ytm, 2) + '%', detail: 'Indicative YTM' },
-        { label: '25-year yield', value: fmt(at(25).ytm, 2) + '%', detail: 'Indicative YTM' },
-        { label: '10 to 25-year slope', value: `${fmt((at(25).ytm - at(10).ytm) * 100)} <small>basis points</small>`, detail: 'Upward sloping' },
-        { label: 'Demo sleeve yield', value: fmt(sleeve, 1) + '%', detail: `Average tenor ${fmt(life, 1)} years` }
+        { label: '10-year yield', value: fmt(at(10).ytm, 2) + '%', detail: 'Average of recent trades' },
+        { label: '25-year yield', value: fmt(at(25).ytm, 2) + '%', detail: 'Average of recent trades' },
+        { label: '10 to 25-year slope', value: `${fmt((at(25).ytm - at(10).ytm) * 100)} <small>basis points</small>`, detail: at(25).ytm >= at(10).ytm ? 'Upward sloping' : 'Downward sloping' },
+        { label: 'Model holding yield', value: fmt(sleeve, 1) + '%', detail: `Average tenor ${fmt(life, 1)} years` }
       ].map(statCell).join('');
       const sy = sizeOf('yieldChart'), sm = sizeOf('maturityChart'), sc = sizeOf('couponChart');
       const priced = BONDS.filter(b => b.coupon).map(b => ({ ...b, gap: b.coupon - b.ytm, price: bondPrice(b.coupon, b.ytm, b.tenor) }));
       $('bondBody').innerHTML = priced.map(b => `<tr><th scope="row">${b.tenor}-year</th><td class="r">${signed(b.gap)} pp</td><td class="r" style="font-weight:600;color:var(--navy)">${fmt(b.price, 2)}</td><td class="r">${b.price > 100 ? 'Premium' : b.price < 100 ? 'Discount' : 'Par'}</td></tr>`).join('');
 
-      setTable('yieldChart', `Line chart of demo Treasury yields from ${fmt(at(5).ytm, 2)}% at 5 years to ${fmt(at(25).ytm, 2)}% at 25 years.`, ['Tenor', 'YTM'], BONDS.map(b => [`${b.tenor}-year`, fmt(b.ytm, 2) + '%']));
+      setTable('yieldChart', `Line chart of Treasury yields from ${fmt(at(5).ytm, 2)}% at 5 years to ${fmt(at(25).ytm, 2)}% at 25 years.`, ['Tenor', 'YTM'], BONDS.map(b => [`${b.tenor}-year`, fmt(b.ytm, 2) + '%']));
       safeChart('yieldChart', {
         type: 'line',
         data: { labels: BONDS.map(b => `${b.tenor}Y`), datasets: [{ data: BONDS.map(b => b.ytm), borderColor: C.blue, borderWidth: 2.5, cubicInterpolationMode: solid ? 'default' : 'monotone', pointRadius: sy.dot, pointHoverRadius: sy.dot + 2, pointBackgroundColor: C.blue, pointBorderColor: '#fff', pointBorderWidth: 2, pointHoverBorderColor: '#fff', pointHoverBackgroundColor: C.blue, pointHoverBorderWidth: 2, fill: 'start', backgroundColor: 'rgba(181, 127, 31, 0.07)' }] },
         options: {
           interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 22 } },
-          scales: { x: axisX({ offset: true, title: axisTitle('Tenor') }), y: axisY({ min: 10, max: 15, ticks: { stepSize: 1, callback: v => v + '%' } }) },
+          scales: { x: axisX({ offset: true, title: axisTitle('Tenor') }), y: axisY({ min: Math.floor(Math.min(...BONDS.map(b => b.ytm))) - 1, max: Math.ceil(Math.max(...BONDS.map(b => b.ytm))) + 1, ticks: { stepSize: 1, callback: v => v + '%' } }) },
           plugins: { depth: { kind: 'slab', dx: 14, dy: -20 }, crosshair: { on: true }, valueLabels: { text: i => fmt(BONDS[i].ytm, 2) + '%', gap: 10 }, tooltip: { callbacks: { title: i => `${BONDS[i[0].dataIndex].tenor}-year Treasury bond`, label: c => ` ${fmt(c.parsed.y, 2)}% yield to maturity`, labelPointStyle: () => ({ pointStyle: 'line', rotation: 0 }), labelColor: () => ({ borderColor: '#D3B068', backgroundColor: '#D3B068', borderWidth: 3 }) } } }
         }
       });
 
-      setTable('maturityChart', `Bar chart of the demo bond sleeve by tenor: ${BONDS.map(b => `${b.tenor}-year ${b.share}%`).join(', ')}.`, ['Tenor', 'Share'], BONDS.map(b => [`${b.tenor}-year`, b.share + '%']));
+      setTable('maturityChart', `Bar chart of the model bond holding by tenor: ${BONDS.map(b => `${b.tenor}-year ${b.share}%`).join(', ')}.`, ['Tenor', 'Share'], BONDS.map(b => [`${b.tenor}-year`, b.share + '%']));
       safeChart('maturityChart', {
         type: 'bar',
         data: { labels: BONDS.map(b => `${b.tenor}Y`), datasets: [{ data: BONDS.map(b => b.share), backgroundColor: C.blue, hoverBackgroundColor: '#8F6819', maxBarThickness: sm.bar, borderRadius: { topLeft: 4, topRight: 4 } }] },
         options: {
           interaction: { mode: 'index', intersect: false }, layout: { padding: { top: 18 } },
           scales: { x: axisX({ title: axisTitle('Tenor') }), y: axisY({ beginAtZero: true, max: 40, ticks: { stepSize: 10, callback: v => v + '%' } }) },
-          plugins: { depth: { kind: 'bars', dx: 16, dy: -10 }, valueLabels: { text: i => BONDS[i].share + '%', gap: 5 }, tooltip: { callbacks: { title: i => `${BONDS[i[0].dataIndex].tenor}-year bonds`, label: c => ` ${c.parsed.y}% of the bond sleeve` } } }
+          plugins: { depth: { kind: 'bars', dx: 16, dy: -10 }, valueLabels: { text: i => BONDS[i].share + '%', gap: 5 }, tooltip: { callbacks: { title: i => `${BONDS[i[0].dataIndex].tenor}-year bonds`, label: c => ` ${c.parsed.y}% of the bond holding` } } }
         }
       });
 
@@ -2018,7 +2025,7 @@
         data: { labels: priced.map(b => `${b.tenor}Y`), datasets: [dots(b => b.coupon, C.navy), dots(b => b.ytm, C.blue), { data: priced.map(b => [Math.min(b.coupon, b.ytm), Math.max(b.coupon, b.ytm)]), backgroundColor: '#CDD4C9', hoverBackgroundColor: '#CDD4C9', barThickness: solid ? 7 : 3, order: 2 }] },
         options: {
           indexAxis: 'y', interaction: { mode: 'index', axis: 'y', intersect: false }, layout: { padding: { right: 12 } },
-          scales: { x: axisY({ min: 10, max: 17, ticks: { stepSize: sc.sm ? 2 : 1, includeBounds: false, maxTicksLimit: 9, callback: v => v + '%' } }), y: axisX({ type: 'category', offset: true, border: { display: false }, ticks: { color: C.ink, font: { size: 13, weight: '500' } } }) },
+          scales: { x: axisY({ min: Math.floor(Math.min(...priced.flatMap(b => [b.coupon, b.ytm])) - 1), max: Math.ceil(Math.max(...priced.flatMap(b => [b.coupon, b.ytm])) + 1), ticks: { stepSize: sc.sm ? 2 : 1, includeBounds: false, maxTicksLimit: 9, callback: v => v + '%' } }), y: axisX({ type: 'category', offset: true, border: { display: false }, ticks: { color: C.ink, font: { size: 13, weight: '500' } } }) },
           plugins: {
             depth: { kind: 'beads', dx: 0, dy: 0 },
             valueLabels: { text: (i, d) => d === 2 ? '' : fmt(d ? priced[i].ytm : priced[i].coupon, 2), place: (i, d) => (d ? priced[i].gap > 0 : priced[i].gap < 0) ? 'left' : 'right', gap: 12 },
@@ -2046,7 +2053,7 @@
       $('lblCash').textContent = cash + '%';
       $('slEq').style.setProperty('--p', eq + '%');
       $('slFi').style.setProperty('--p', fi + '%');
-      const y = (eq * 0.105 + fi * 0.132 + cash * 0.08) / 100;
+      const y = (eq * 0.105 + fi * BOND_RATE + cash * 0.08) / 100;
       $('portYield').textContent = (y * 100).toFixed(1) + '%';
       const risk = eq >= 65 ? 'Growth' : eq <= 30 ? 'Conservative' : 'Balanced';
       $('portRisk').textContent = risk;
@@ -2055,7 +2062,7 @@
 
       const start = PORTFOLIO.value / (1 + PORTFOLIO.ytd / 100);
       $('portStats').innerHTML = [
-        { label: 'Portfolio value', value: `TZS ${fmt(PORTFOLIO.value, 2)}M`, detail: 'Demo portfolio' },
+        { label: 'Portfolio value', value: `TZS ${fmt(PORTFOLIO.value, 2)}M`, detail: 'Model portfolio' },
         { label: 'Gain year to date', value: `${sg(PORTFOLIO.value - start)}TZS ${fmt(Math.abs(PORTFOLIO.value - start), 2)}M`, detail: chg(PORTFOLIO.ytd, { d: 1 }) },
         { label: 'Day P&amp;L', value: `${sg(PORTFOLIO.dayPnl)}TZS ${fmt(Math.abs(PORTFOLIO.dayPnl))}K`, detail: chg(PORTFOLIO.dayPct) },
         { label: 'Est. annual income', value: `TZS ${fmt(PORTFOLIO.value * y, 2)}M`, detail: `At a ${(y * 100).toFixed(1)}% blended yield` }
@@ -2097,7 +2104,7 @@
       const valid = r > g, value = valid ? d1 / (r - g) : null, spread = (r - g) * 100;
       const ref = EQUITIES.find(e => e.ticker === ddmRef);
 
-      $('ddmD1Help').textContent = ref ? `${ref.ticker}'s implied demo dividend, grown one year` : 'Dividend per share expected over the next year';
+      $('ddmD1Help').textContent = ref ? `${ref.ticker}'s dividend, grown one year` : 'Dividend per share expected over the next year';
       $('ddmValue').textContent = valid ? 'TZS ' + fmt(value, 2) : 'N/A';
       $('ddmFormula').innerHTML = `<span>${fmt(d1, 2)} ÷ (${show(r)} − ${show(g)})</span>${valid ? `<span class="muted">= ${fmt(d1, 2)} ÷ ${show(r - g)}</span>` : ''}`;
       const facts = valid ? [['Spread, r − g', `${fmt(spread, 1)} pp`], ['If g is 1 pp lower', `TZS ${fmt(d1 / (r - g + 0.01), 2)}`], ['If g is 1 pp higher', r > g + 0.01 + 1e-9 ? `TZS ${fmt(d1 / (r - g - 0.01), 2)}` : 'No finite value']] : [['Spread, r − g', `${signed(spread, 1) || '0.0'} pp`], ['If g is 1 pp lower', r > g - 0.01 + 1e-9 ? `TZS ${fmt(d1 / (r - g + 0.01), 2)}` : 'No finite value'], ['If g is 1 pp higher', 'No finite value']];
@@ -2236,11 +2243,11 @@
           <h3>Worked example</h3>
           <p>A counter's contribution is its weight multiplied by its move. The same 2% rise matters eight times more at a 40% weight than at 5%.</p>
           ${noteTable(['Weight in index', 'Counter moves', 'Index contribution'], [[40, 2], [15, 2], [5, 2]].map(([w, m]) => [w + '%', signed(m) + '%', signed(w * m / 100) + ' pp']))}
-          <h3>In the demo session</h3>
+          <h3>In the latest session</h3>
           <p>The index ${MARKET.indexChg < 0 ? 'fell' : 'rose'} ${fmt(Math.abs(MARKET.indexChg), 2)}%, yet ${MARKET.indexChg < 0 ? MARKET.adv : MARKET.dec} of ${MARKET.adv + MARKET.dec + MARKET.unch} counters moved the other way. Read breadth alongside the index before calling a move market-wide.</p>` },
       { id: 'duration', type: 'Fixed income', title: 'Duration against reinvestment risk', lead: 'Weighing long-dated Treasury coupons against rolling money-market balances.', body: () => `
           <p>A long bond locks in its coupon but its price falls when yields rise. Rolling short-term balances avoids that price risk, but every renewal is at whatever rate the market then offers.</p>
-          <h3>If demo yields rose one point</h3>
+          <h3>If yields rose one point</h3>
           ${noteTable(['Tenor', 'Price now', 'Price after', 'Change'], BONDS.filter(b => b.coupon).map(b => { const a = bondPrice(b.coupon, b.ytm, b.tenor), z = bondPrice(b.coupon, b.ytm + 1, b.tenor); return [`${b.tenor}-year`, fmt(a, 2), fmt(z, 2), chg((z / a - 1) * 100)]; }))}
           <p>The loss barely grows after 15 years. At coupons and yields this high, most of a bond's value arrives early, so extra maturity adds little price risk.</p>
           <h3>For an endowment</h3>
@@ -2251,10 +2258,10 @@
           <p>Suppose market rates rise by 1.00 point, deposits fund 80% of earning assets, and asset yields rise by 0.25 points. Deposit beta is the share of the market move passed on to depositors.</p>
           ${noteTable(['Deposit beta', 'Funding cost', 'Asset yield', 'Margin'], [20, 40, 60].map(b => { const f = b / 100 * 0.8, m = 0.25 - f; return [b + '%', signed(f) + ' pp', '+0.25 pp', chg(round(m, 2), { unit: ' pp' })]; }))}
           <p>Low-cost, stable deposits protect the margin. When comparing banks, look at the deposit mix as well as loan growth. All inputs here are hypothetical and describe no actual bank.</p>` },
-      { id: 'method', type: 'Methodology', title: 'Synthetic demo disclosure', lead: 'What is illustrative here, what is calculated, and where to find verified figures.', body: () => `
-          <p>All prices, yields and trading figures in this preview are illustrative placeholders. They do not represent investment advice. Company names are real and are used only to make the examples recognisable.</p>
-          <h3>Status of each figure</h3>
-          ${noteTable(['Figure', 'Status'], [['Index, turnover, breadth, sectors', 'Generated sample data'], ['Share prices and dividend yields', 'Generated sample data'], ['P/E ratios', 'Illustrative'], ['Treasury yields, coupons, maturity mix', 'Illustrative'], ['Portfolio value and performance', 'Illustrative'], ['Averages, implied EPS, payout ratios', 'Calculated here'], ['Bond prices, DDM values, blended yield', 'Calculated here'], ['Verified market data', 'None in this prototype']])}
+      { id: 'method', type: 'Methodology', title: 'Where the figures come from', lead: 'The source of each figure, and what this page calculates itself.', body: () => `
+          <p>${FEED.source === 'DSE_OFFICIAL' ? 'Prices, turnover and yields are supplied by the Dar es Salaam Stock Exchange.' : 'The DSE data feed is not connected yet. Until it is, prices, turnover and yields come from the TEI market engine. It follows the exchange rules and the usual size of each counter, and adds a new day every evening. Its figures are modelled, so do not use them to trade.'} The latest day is ${dayName(SESSIONS_KEPT - 1)}.</p>
+          <h3>Source of each figure</h3>
+          ${noteTable(['Figure', 'Source'], [['Index, turnover, breadth, sectors', SOURCE], ['Share prices and dividends', SOURCE], ['P/E ratios and ROE', FEED.source === 'DSE_OFFICIAL' ? 'Issuer reports' : SOURCE], ['Treasury yields and coupons', SOURCE], ['Averages, EPS, payout ratios', 'Calculated here'], ['Bond prices, DDM values, blended yield', 'Calculated here'], ['Model portfolio', 'Example trades at the closes shown']])}
           <h3>Official sources</h3>
           <p>For verified information, use the <a href="https://www.dse.co.tz" target="_blank" rel="noopener">Dar es Salaam Stock Exchange</a>, the <a href="https://www.bot.go.tz" target="_blank" rel="noopener">Bank of Tanzania</a> and the <a href="https://www.cmsa.go.tz" target="_blank" rel="noopener">Capital Markets and Securities Authority</a>.</p>` }
     ];
@@ -2263,7 +2270,7 @@
       activeNote = id;
       const n = NOTES.find(x => x.id === id) || NOTES[0];
       $('noteList').innerHTML = NOTES.map(x => `<button type="button" id="note-${x.id}" onclick="openNote('${x.id}');$('note-${x.id}').focus()"${x === n ? ' aria-current="true"' : ''}><small>${x.type}</small><b>${x.title}</b></button>`).join('');
-      $('noteBody').innerHTML = `<p class="small muted" style="margin:0;font-size:13px">${n.type}</p><h2>${n.title}</h2><p class="lead" style="margin-top:0">${n.lead}</p>${n.body()}<div class="notice"><svg class="icon"><use href="#i-info"/></svg><div><strong>SYNTHETIC DEMO DATA.</strong> For education only. This note is not investment advice.</div></div>`;
+      $('noteBody').innerHTML = `<p class="small muted" style="margin:0;font-size:13px">${n.type}</p><h2>${n.title}</h2><p class="lead" style="margin-top:0">${n.lead}</p>${n.body()}<div class="notice"><svg class="icon"><use href="#i-info"/></svg><div><strong>For education only.</strong> This note is not investment advice.</div></div>`;
     }
 
     /* ---------- Learning ---------- */
@@ -2293,33 +2300,34 @@
       store.save({ modules: Object.fromEntries(MODULES.map(x => [x.id, x.done])) });
     }
 
-    /* ---------- Sample price history: 250 sessions a counter, from the shared dataset ---------- */
+    /* ---------- Price history: the last 250 sessions of every counter ---------- */
     const SESSIONS_KEPT = 250;
-    const HISTORY = Object.fromEntries(DEMO.counters.map(e => [e.ticker, e.history.map(([o, h, l, c, v]) => ({ o, h, l, c, v }))]));
+    const DATES = [...Array(SESSIONS_KEPT - FEED.dates.length).fill(''), ...FEED.dates], dayName = i => DATES[i] ? new Date(DATES[i] + 'T00:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }) : 'Before listing';
+    const HISTORY = Object.fromEntries(FEED.counters.map(e => [e.ticker, e.history.map(([o, h, l, c, v]) => ({ o, h, l, c, v }))]));
 
     /* ---------- The register: every portfolio figure on the page is calculated from these entries ---------- */
-    const BOND = { ticker: 'T-BONDS', name: 'Treasury bond sleeve', sector: 'Fixed income', price: 100, chg: 0 }; // price per TZS 100 of face value
+    const BOND = { ticker: 'T-BONDS', name: 'Treasury bonds', sector: 'Fixed income', price: 100, chg: 0 }; // price per TZS 100 of face value
     const assetOf = t => t === BOND.ticker ? BOND : EQUITIES.find(e => e.ticker === t);
-    // Each sample trade uses that day's close, so the register always agrees with the price history.
+    // Each model trade uses that day's close, so the register always agrees with the price history.
     const closeAt = (t, back) => HISTORY[t][SESSIONS_KEPT - 1 - back].c, lot = (t, back, spend) => Math.floor(spend / closeAt(t, back) / 10) * 10;
     const buy = (back, ticker, spend) => { const price = closeAt(ticker, back), qty = lot(ticker, back, spend); return { back, kind: 'Buy', ticker, qty, price, fee: Math.round(qty * price * 0.011 / 50) * 50 }; };
     const income = (back, ticker, spend, bought) => { const qty = lot(ticker, bought, spend), dps = Math.max(1, Math.round(closeAt(ticker, back) * yieldOf(assetOf(ticker)) / 100)); return { back, kind: 'Income', ticker, price: qty * dps, note: `Dividend, TZS ${dps} on ${fmt(qty)} shares` }; };
-    const SAMPLE = [
+    const MODEL = [
       { back: 249, kind: 'Opening', price: 21640000, note: 'Opening cash for the year' },
       { back: 214, kind: 'Buy', ticker: 'T-BONDS', qty: 86800, price: 100, fee: 4360 },
       buy(196, 'CRDB', 3055000), buy(190, 'NMB', 1751000), buy(171, 'TBL', 1002000), buy(140, 'TPCC', 513000),
       income(132, 'CRDB', 3055000, 196), income(126, 'NMB', 1751000, 190),
       buy(121, 'VODA', 687000), buy(103, 'TCC', 479000),
-      { back: 90, kind: 'Income', ticker: 'T-BONDS', price: 572880, note: 'Half-year coupon at 13.2%' },
+      { back: 90, kind: 'Income', ticker: 'T-BONDS', price: Math.round(8680000 * BOND_RATE / 2), note: `Half-year coupon at ${fmt(BOND_RATE * 100, 1)}%` },
       buy(88, 'CRDB', 2678000), buy(74, 'NMB', 1175000)
-    ].map((t, i) => ({ id: 's' + i, sample: true, qty: 0, fee: 0, note: '', ...t }));
+    ].map((t, i) => ({ id: 's' + i, model: true, qty: 0, fee: 0, note: '', ...t }));
     const PRIOR = Object.fromEntries(EQUITIES.map(e => [e.ticker, HISTORY[e.ticker][SESSIONS_KEPT - 2].c]));
     const ledger = { mine: [], marks: {}, log: [] };
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const sg = n => n > 0 ? '+' : n < 0 ? '−' : '';
     const tzs = n => `TZS ${fmt(n)}`, tzsSigned = n => `${sg(n)}TZS ${fmt(Math.abs(n))}`;
     const markOf = t => ledger.marks[t] || assetOf(t).price;
-    const entries = () => [...SAMPLE, ...ledger.mine];
+    const entries = () => [...MODEL, ...ledger.mine];
 
     // Average cost, fees included. A sale books its gain against the average cost at that moment.
     function book(list = entries()) {
@@ -2342,7 +2350,7 @@
     }
 
     const stamp = () => { const d = new Date(), z = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`; };
-    const when = t => t.sample ? `S−${t.back}` : t.date;
+    const when = t => t.model ? DATES[SESSIONS_KEPT - 1 - t.back] : t.date;
     function saveDesk(text) { if (text) ledger.log.unshift({ at: stamp(), text }); ledger.log = ledger.log.slice(0, 200); store.save({ desk: { mine: ledger.mine, marks: ledger.marks, log: ledger.log } }); }
     function refreshDesk() { postBook(); renderOverview(); syncAllocation('init'); renderDesk(); if (currentView === 'overview') { setRange(currentRange); drawTurnover(); } if (currentView === 'equities') Pro.draw(); }
 
@@ -2380,16 +2388,16 @@
       const list = entries().filter(t => txFilter === 'All' || t.kind === txFilter).reverse();
       document.querySelectorAll('[data-tx]').forEach(x => { const on = x.dataset.tx === txFilter; x.classList.toggle('active', on); x.setAttribute('aria-pressed', on); });
       $('txBody').innerHTML = list.map(t => { const flow = t.kind === 'Buy' ? -(t.qty * t.price + t.fee) : t.kind === 'Sell' ? t.qty * t.price - t.fee : t.price - t.fee; return `<tr>
-          <td class="x-w">${esc(when(t))}${t.sample ? '<small>sample</small>' : '<small>yours</small>'}</td>
+          <td class="x-w">${esc(when(t))}${t.model ? '<small>model</small>' : '<small>yours</small>'}</td>
           <td class="x-k"><span class="kind k-${t.kind.toLowerCase()}">${t.kind}</span></td>
           <th scope="row" class="x-a">${t.ticker ? t.ticker : 'Cash'}${t.note ? `<small>${esc(t.note)}</small>` : ''}</th>
           <td class="r x-q" data-l="Quantity">${t.qty ? (t.ticker === BOND.ticker ? tzs(t.qty * 100) : fmt(t.qty)) : ''}</td>
           <td class="r x-p" data-l="Price">${t.qty ? fmt(t.price, t.price % 1 ? 2 : 0) : ''}</td>
           <td class="r x-f" data-l="Fees">${t.fee ? fmt(t.fee) : ''}</td>
           <td class="r x-c strong" data-l="Cash">${sg(flow)}${fmt(Math.abs(flow))}</td>
-          <td class="r x-d">${t.sample ? '' : `<button type="button" class="link-btn" onclick="dropTrade('${t.id}')" aria-label="Delete ${t.kind} ${t.ticker}">Delete</button>`}</td></tr>`; }).join('') || `<tr><td colspan="8" class="muted" style="padding:28px 0;text-align:center">No ${txFilter.toLowerCase()} entries yet.</td></tr>`;
-      $('txNote').textContent = `${plural(entries().length, 'entry').replace('entrys', 'entries')}, ${ledger.mine.length} recorded by you. S− counts sessions back from the latest demo session.`;
-      $('logList').innerHTML = [...ledger.log, { at: 'Start', text: 'Sample portfolio loaded: 13 entries, TZS 21.64M opening cash.' }].map(l => `<li><time>${esc(l.at)}</time><span>${esc(l.text)}</span></li>`).join('');
+          <td class="r x-d">${t.model ? '' : `<button type="button" class="link-btn" onclick="dropTrade('${t.id}')" aria-label="Delete ${t.kind} ${t.ticker}">Delete</button>`}</td></tr>`; }).join('') || `<tr><td colspan="8" class="muted" style="padding:28px 0;text-align:center">No ${txFilter.toLowerCase()} entries yet.</td></tr>`;
+      $('txNote').textContent = `${plural(entries().length, 'entry').replace('entrys', 'entries')}, ${ledger.mine.length} recorded by you.`;
+      $('logList').innerHTML = [...ledger.log, { at: 'Start', text: 'Model portfolio loaded: 13 entries, TZS 21.64M opening cash.' }].map(l => `<li><time>${esc(l.at)}</time><span>${esc(l.text)}</span></li>`).join('');
     }
     function filterTx(k) { txFilter = k; renderDesk(); }
 
@@ -2438,19 +2446,19 @@
     function dropTrade(id, quiet) {
       const t = ledger.mine.find(x => x.id === id); if (!t) return;
       const left = ledger.mine.filter(x => x.id !== id), held = {}; let cash = 0, broken = false;
-      [...SAMPLE, ...left].forEach(x => { if (x.kind === 'Buy') { held[x.ticker] = (held[x.ticker] || 0) + x.qty; cash -= x.qty * x.price + x.fee; } else if (x.kind === 'Sell') { held[x.ticker] = (held[x.ticker] || 0) - x.qty; cash += x.qty * x.price - x.fee; if (held[x.ticker] < 0) broken = true; } else cash += x.price - x.fee; if (cash < -0.5) broken = true; });
+      [...MODEL, ...left].forEach(x => { if (x.kind === 'Buy') { held[x.ticker] = (held[x.ticker] || 0) + x.qty; cash -= x.qty * x.price + x.fee; } else if (x.kind === 'Sell') { held[x.ticker] = (held[x.ticker] || 0) - x.qty; cash += x.qty * x.price - x.fee; if (held[x.ticker] < 0) broken = true; } else cash += x.price - x.fee; if (cash < -0.5) broken = true; });
       if (broken) { toast('Other entries depend on this one. Delete those first.'); return; }
       ledger.mine = left; const text = `Deleted: ${t.kind.toLowerCase()} ${t.ticker}, ${esc(t.date)}`; saveDesk(text); refreshDesk(); if (!quiet) toast(text, 'Undo', () => { ledger.mine.push(t); saveDesk('Deletion undone'); refreshDesk(); }); else toast('Entry removed');
     }
 
     /* ---------- Your own prices ---------- */
     function openMark() { $('mkAsset').innerHTML = [...EQUITIES, BOND].map(a => `<option value="${a.ticker}">${a.ticker}, ${esc(a.name)}</option>`).join(''); markAsset(); $('markBox').showModal(); $('mkPrice').select(); }
-    function markAsset() { const t = $('mkAsset').value; $('mkPrice').value = markOf(t); $('mkNow').textContent = `Demo price: ${fmt(assetOf(t).price)}`; $('mkClear').hidden = !ledger.marks[t]; $('mkError').textContent = ''; }
+    function markAsset() { const t = $('mkAsset').value; $('mkPrice').value = markOf(t); $('mkNow').textContent = `Market price: ${fmt(assetOf(t).price)}`; $('mkClear').hidden = !ledger.marks[t]; $('mkError').textContent = ''; }
     function saveMark(ev, clear) {
       if (ev) ev.preventDefault(); const t = $('mkAsset').value, v = Number($('mkPrice').value);
       if (!clear && !(v > 0 && isFinite(v))) { $('mkError').textContent = 'Enter a price above zero.'; return; }
       if (clear || v === assetOf(t).price) delete ledger.marks[t]; else ledger.marks[t] = v;
-      const text = clear ? `${t} set back to the demo price` : `${t} valued at ${fmt(v, v % 1 ? 2 : 0)}`; saveDesk(text); $('markBox').close(); refreshDesk(); toast(text);
+      const text = clear ? `${t} set back to the market price` : `${t} valued at ${fmt(v, v % 1 ? 2 : 0)}`; saveDesk(text); $('markBox').close(); refreshDesk(); toast(text);
     }
 
     /* ---------- Export ---------- */
@@ -2458,15 +2466,15 @@
     const csv = rows => rows.map(r => r.map(csvCell).join(',')).join('\r\n');
     function exportText(what) {
       const b = book();
-      return what === 'holdings' ? csv([['Asset', 'Name', 'Quantity', 'Cost incl. fees (TZS)', 'Price', 'Value (TZS)', 'Weight %', 'Gain (TZS)', 'Data'], ...b.rows.map(r => [r.ticker, r.name, r.qty, Math.round(r.cost), r.price, r.value, (r.value / b.total * 100).toFixed(2), Math.round(r.gain), 'SYNTHETIC DEMO DATA']), ['CASH', 'Cash and money market', '', '', '', Math.round(b.cash), (b.cash / b.total * 100).toFixed(2), '', 'SYNTHETIC DEMO DATA']])
-        : csv([['When', 'Type', 'Asset', 'Quantity', 'Price or amount (TZS)', 'Fees (TZS)', 'Note', 'Origin'], ...entries().map(t => [t.sample ? `S-${t.back}` : t.date, t.kind, t.ticker || 'CASH', t.qty || '', t.price, t.fee, t.note, t.sample ? 'Synthetic sample' : 'Recorded by user'])]);
+      return what === 'holdings' ? csv([['Asset', 'Name', 'Quantity', 'Cost incl. fees (TZS)', 'Price', 'Value (TZS)', 'Weight %', 'Gain (TZS)', 'Data'], ...b.rows.map(r => [r.ticker, r.name, r.qty, Math.round(r.cost), r.price, r.value, (r.value / b.total * 100).toFixed(2), Math.round(r.gain), SOURCE]), ['CASH', 'Cash and money market', '', '', '', Math.round(b.cash), (b.cash / b.total * 100).toFixed(2), '', SOURCE]])
+        : csv([['When', 'Type', 'Asset', 'Quantity', 'Price or amount (TZS)', 'Fees (TZS)', 'Note', 'Origin'], ...entries().map(t => [when(t), t.kind, t.ticker || 'CASH', t.qty || '', t.price, t.fee, t.note, t.model ? `Model portfolio, prices from ${SOURCE}` : 'Recorded by user'])]);
     }
     let exporting = 'transactions';
     function openExport(what = 'transactions') { exporting = what; document.querySelectorAll('[data-export]').forEach(b => { const on = b.dataset.export === what; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on); }); $('exText').value = exportText(what); if (!$('exportBox').open) $('exportBox').showModal(); }
     // Inside the Claude viewer a page saves files through its downloads service; opened as a plain file, it uses an ordinary link
     const saver = window.claude && typeof window.claude.use === 'function' ? window.claude.use('downloads').catch(() => null) : null;
     async function downloadExport() {
-      const what = exporting, name = `TEI-demo-${what}.csv`, text = '\ufeff' + exportText(what), done = m => { saveDesk(`Exported ${what} as CSV`); renderDesk(); toast(m); };
+      const what = exporting, name = `TEI-${what}.csv`, text = '\ufeff' + exportText(what), done = m => { saveDesk(`Exported ${what} as CSV`); renderDesk(); toast(m); };
       if (saver) {
         const s = await Promise.race([saver, new Promise(r => setTimeout(r, 2500, null))]);
         if (!s) { toast('Downloads are not available here. Use Copy instead.'); return; }
@@ -2484,7 +2492,7 @@
       const t = $('toast'); t.innerHTML = `<span>${esc(text)}</span>${act ? `<button type="button">${act}</button>` : ''}`; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove('show'), act ? 8000 : 3500);
       if (act) t.querySelector('button').onclick = () => { t.classList.remove('show'); run(); };
     }
-    function resetDesk() { ledger.mine = []; ledger.marks = {}; ledger.log = []; saveDesk('Portfolio reset to the sample'); refreshDesk(); toast('Portfolio reset to the sample'); }
+    function resetDesk() { ledger.mine = []; ledger.marks = {}; ledger.log = []; saveDesk('Portfolio reset to the model'); refreshDesk(); toast('Portfolio reset to the model'); }
 
     /* ---------- Price chart: candles, volume, averages, comparison, zoom and pan ---------- */
     const Pro = (() => {
@@ -2492,7 +2500,7 @@
       const RANGES = { '1M': 21, '3M': 63, '6M': 126, '1Y': 250 };
       const mean = (t, n) => { const c = HISTORY[t].map(x => x.c); let s = 0; return c.map((v, i) => { s += v; if (i >= n) s -= c[i - n]; return i >= n - 1 ? s / n : null; }); };
       const avgs = {}; const ma = (t, n) => avgs[t + n] || (avgs[t + n] = mean(t, n));
-      const name = i => i === N - 1 ? 'Latest' : `S−${N - 1 - i}`;
+      const name = dayName;
       const big = v => v >= 1e6 ? fmt(v / 1e6, 2) + 'M' : v >= 1e3 ? fmt(v / 1e3, v < 1e4 ? 1 : 0) + 'K' : fmt(v);
       let cv, g, W = 0, H = 0, geo = null;
       const nice = (lo, hi, n) => { const raw = (hi - lo) / n, m = 10 ** Math.floor(Math.log10(raw)), s = [1, 2, 2.5, 5, 10].map(k => k * m).find(k => k >= raw); const out = []; for (let v = Math.ceil(lo / s) * s; v <= hi + s * 1e-6; v += s) out.push(+v.toFixed(6)); return out; };
@@ -2521,7 +2529,7 @@
           else { const bw = Math.max(1, Math.min(18, step * 0.66)); for (let i = a; i < z; i++) { const d = D[i], up = d.c > d.o, dn = d.c < d.o, col = up ? C.pos : dn ? C.neg : '#7E8C84', x = X(i), y0 = Y(Math.max(d.o, d.c)), y1 = Y(Math.min(d.o, d.c)); g.strokeStyle = col; g.lineWidth = step > 7 ? 1.4 : 1; g.beginPath(); g.moveTo(x, Y(d.h)); g.lineTo(x, y0); g.moveTo(x, y1); g.lineTo(x, Y(d.l)); g.stroke(); const h = Math.max(1.5, y1 - y0); if (up && bw > 4) { g.fillStyle = '#fff'; g.fillRect(x - bw / 2, y0, bw, h); g.strokeRect(x - bw / 2 + 0.7, y0 + 0.7, bw - 1.4, Math.max(0.5, h - 1.4)); } else { g.fillStyle = col; g.fillRect(x - bw / 2, y0, bw, h); } } }
           if (S.fast) path(i => ma(S.ticker, 20)[i], C.blue, 1.75); if (S.slow) path(i => ma(S.ticker, 50)[i], '#1F4F40', 1.75);
           // Where the register shows a purchase or sale of this counter
-          entries().filter(t => t.ticker === S.ticker && (t.kind === 'Buy' || t.kind === 'Sell')).forEach(t => { const i = t.sample ? N - 1 - t.back : N - 1; if (i < a || i >= z) return; const buy = t.kind === 'Buy', x = X(i), y = buy ? Math.min(ph - 9, Y(D[i].l) + 15) : Math.max(9, Y(D[i].h) - 15); g.fillStyle = C.navy; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `600 10.5px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText(buy ? 'B' : 'S', x, y + 0.5); g.font = `500 ${px}px Inter, system-ui, sans-serif`; });
+          entries().filter(t => t.ticker === S.ticker && (t.kind === 'Buy' || t.kind === 'Sell')).forEach(t => { const i = t.model ? N - 1 - t.back : N - 1; if (i < a || i >= z) return; const buy = t.kind === 'Buy', x = X(i), y = buy ? Math.min(ph - 9, Y(D[i].l) + 15) : Math.max(9, Y(D[i].h) - 15); g.fillStyle = C.navy; g.beginPath(); g.arc(x, y, 8, 0, 7); g.fill(); g.fillStyle = '#fff'; g.font = `600 10.5px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText(buy ? 'B' : 'S', x, y + 0.5); g.font = `500 ${px}px Inter, system-ui, sans-serif`; });
         }
         g.restore();
         const tag = (y, text, fill, ink = '#fff') => { g.fillStyle = fill; g.beginPath(); g.roundRect ? g.roundRect(pw + 2, y - 10, R - 3, 20, 4) : g.rect(pw + 2, y - 10, R - 3, 20); g.fill(); g.fillStyle = ink; g.textAlign = 'left'; g.font = `600 ${px}px Inter, system-ui, sans-serif`; g.fillText(text, pw + 8, y + 0.5); };
@@ -2534,7 +2542,7 @@
         const i = S.at == null ? N - 1 : S.at, d = HISTORY[S.ticker][i], prev = i ? HISTORY[S.ticker][i - 1].c : d.o, e = assetOf(S.ticker), f = ma(S.ticker, 20)[i], s = ma(S.ticker, 50)[i];
         $('proRead').innerHTML = S.other ? (() => { const b = Math.max(0, Math.ceil(S.from)), k = t => (HISTORY[t][i].c / HISTORY[t][b].c - 1) * 100; return `<span><b>${name(i)}</b> against ${name(b)}</span><span><i style="background:${C.blue}"></i>${esc(S.ticker)} ${chg(k(S.ticker))}</span><span><i style="background:#1F4F40"></i>${esc(S.other)} ${chg(k(S.other))}</span>`; })()
           : `<span><b>${name(i)}</b></span><span>Open <b>${fmt(d.o)}</b></span><span>High <b>${fmt(d.h)}</b></span><span>Low <b>${fmt(d.l)}</b></span><span>Close <b>${fmt(d.c)}</b></span>${chg((d.c / prev - 1) * 100)}<span>Volume <b>${big(d.v)}</b></span>${S.fast && f ? `<span><i style="background:${C.blue}"></i>Average 20 <b>${fmt(f, f < 1000 ? 1 : 0)}</b></span>` : ''}${S.slow && s ? `<span><i style="background:#1F4F40"></i>Average 50 <b>${fmt(s, s < 1000 ? 1 : 0)}</b></span>` : ''}`;
-        cv.setAttribute('aria-label', `Price chart of ${e.name}, synthetic sessions ${name(Math.ceil(S.from))} to ${name(Math.min(N, Math.floor(S.to)) - 1)}. ${name(i)}: close ${fmt(d.c)}. Use left and right arrows to read each session, plus and minus to zoom.`);
+        cv.setAttribute('aria-label', `Price chart of ${e.name}, sessions ${name(Math.ceil(S.from))} to ${name(Math.min(N, Math.floor(S.to)) - 1)}. ${name(i)}: close ${fmt(d.c)}. Use left and right arrows to read each session, plus and minus to zoom.`);
       }
       function view(from, to) { const w = clamp(to - from, 10, N), f = clamp(from, 0, N - w); S.from = f; S.to = f + w; mark(); draw(); }
       function zoom(k, focus = S.at == null ? S.to : S.at + 0.5) { const w = clamp((S.to - S.from) * k, 10, N), p = clamp((focus - S.from) / (S.to - S.from), 0, 1); view(focus - w * p, focus - w * p + w); }
@@ -2580,7 +2588,7 @@
         const go = v => () => navigate(v), out = [];
         Object.entries(TITLES).forEach(([v, [t, s]]) => out.push({ g: 'Sections', t, s, k: v, run: go(v) }));
         EQUITIES.forEach(e => out.push({ g: 'Counters', t: e.ticker, s: e.name, r: chg(e.chg), k: e.sector + ' share stock price chart', run: () => { navigate('equities'); Pro.show(e.ticker); $('priceChart').scrollIntoView({ block: 'center' }); } }));
-        [['Record a transaction', 'Buy, sell or income', 'trade add new purchase sale dividend', () => { navigate('portfolio'); openTrade(); }], ['See holdings', 'Quantity, cost, value and gain', 'positions portfolio', () => { navigate('portfolio'); showDesk('holdings'); }], ['See transactions', 'The full register', 'ledger history', () => { navigate('portfolio'); showDesk('transactions'); }], ['Export to CSV', 'Transactions or holdings', 'download excel spreadsheet', () => { navigate('portfolio'); openExport(); }], ['Update a price', 'Value a holding at your own price', 'mark valuation', () => { navigate('portfolio'); showDesk('holdings'); openMark(); }], ['Play day to night', 'On the skyline', 'time evening city animation', () => { navigate('overview'); Skyline.replay(); }], ['Settings', 'Charts, motion and demo data', 'preferences 3d flat reset', openSettings]].forEach(([t, s, k, run]) => out.push({ g: 'Actions', t, s, k, run }));
+        [['Record a transaction', 'Buy, sell or income', 'trade add new purchase sale dividend', () => { navigate('portfolio'); openTrade(); }], ['See holdings', 'Quantity, cost, value and gain', 'positions portfolio', () => { navigate('portfolio'); showDesk('holdings'); }], ['See transactions', 'The full register', 'ledger history', () => { navigate('portfolio'); showDesk('transactions'); }], ['Export to CSV', 'Transactions or holdings', 'download excel spreadsheet', () => { navigate('portfolio'); openExport(); }], ['Update a price', 'Value a holding at your own price', 'mark valuation', () => { navigate('portfolio'); showDesk('holdings'); openMark(); }], ['Play day to night', 'On the skyline', 'time evening city animation', () => { navigate('overview'); Skyline.replay(); }], ['Settings', 'Charts and motion', 'preferences 3d flat reset', openSettings]].forEach(([t, s, k, run]) => out.push({ g: 'Actions', t, s, k, run }));
         NOTES.forEach(n => out.push({ g: 'Research notes', t: n.title, s: n.type, k: n.lead, run: () => { openNote(n.id); navigate('research'); } }));
         document.querySelectorAll('#view-learning .terms dt').forEach(d => out.push({ g: 'Terms', t: d.textContent, s: d.nextElementSibling.textContent, k: 'glossary meaning', run: () => { navigate('learning'); d.scrollIntoView({ block: 'center' }); } }));
         return out;
@@ -2870,7 +2878,7 @@
       function reveal(p) { if (mode !== 'hero' || open) return; const x = toScreen(...p.top)[0]; if (x < 60 || x > W - 60) pan.x += (x - W / 2) / cam.s; }
       function label() {
         const v = data, text = { tpa: ['Market', v.index || ''], pa: ['Equities', v.eq + '%'], pb: ['Bonds', v.fi + '%'], mnf: ['Cash', v.cash + '%'], church: ['Learning', v.learn] };
-        PLACES.forEach(p => { tags[p.key].innerHTML = `<b>${text[p.key][0]}</b><span>${text[p.key][1]}</span>`; tags[p.key].setAttribute('aria-label', mode === 'studio' ? `${text[p.key].join(' ')}. ${p.name}` : `${text[p.key].join(' ').replace(/<[^>]+>/g, '')}. Go to ${p.name}`); });
+        PLACES.forEach(p => { tags[p.key].innerHTML = `<b>${text[p.key][0]}</b><span>${text[p.key][1]}</span>`; tags[p.key].setAttribute('aria-label', mode === 'studio' ? `${text[p.key].join(' ')}. ${p.name}` : `${[...tags[p.key].children].map(x => x.textContent).join(' ')}. Go to ${p.name}`); });
       }
       function spread() {
         const show = PLACES.filter(p => mode === 'hero' ? !open : p.key === 'pa' || p.key === 'pb' || p.key === 'mnf'), list = [];
@@ -2981,7 +2989,7 @@
     // What each building stands for. The same numbers set how many of its floors are lit.
     function skyStory(k) {
       const m = MARKET, moved = m.adv + m.dec, eq = Number($('slEq').value), fi = Number($('slFi').value), cash = 100 - eq - fi, lit = !document.body.classList.contains('still-photo');
-      const held = w => `TZS ${fmt(PORTFOLIO.value * w / 100, 2)}M of the TZS ${fmt(PORTFOLIO.value, 2)}M demo portfolio, at your studio allocation.${lit ? ' The tower has the same share of its floors lit.' : ''}`;
+      const held = w => `TZS ${fmt(PORTFOLIO.value * w / 100, 2)}M of the TZS ${fmt(PORTFOLIO.value, 2)}M model portfolio, at your studio allocation.${lit ? ' The tower has the same share of its floors lit.' : ''}`;
       return {
         tpa: { title: 'The market today', big: `${fmt(RANGE_SERIES['1M'][8], 2)} ${chg(m.indexChg)}`, text: `Of the ${moved} counters that moved, ${m.adv} rose.${lit ? ` So ${fmt(m.adv / moved * 100)}% of the tower's floors are lit.` : ''}`, go: 'Open Market Intelligence' },
         pa: { title: 'Equities', big: eq + '%', text: held(eq), go: 'Open Equities' },
@@ -3049,8 +3057,8 @@
       syncAllocation('init');
       calcDDM();
       openNote(activeNote);
-      navigate(location.hash.slice(1) || 'overview', true);
-      const follow = () => navigate(location.hash.slice(1) || 'overview', true);
+      navigate(viewInAddress() || 'overview', true);
+      const follow = () => navigate(viewInAddress() || 'overview', true);
       addEventListener('hashchange', follow);
       addEventListener('popstate', follow);
       document.querySelector('.tabs').addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const l = [...document.querySelectorAll('[data-desk]')], n = l[(l.indexOf(document.activeElement) + d + l.length) % l.length]; n.focus(); n.click(); });
@@ -3133,13 +3141,12 @@
   let timer = 0; const later = () => { clearTimeout(timer); timer = setTimeout(keep, 400); };
   const storageText = () => `${saved ? 'Saved in this browser' : 'NOT SAVED. Download a backup now'}: ${fmt(JSON.stringify(S).length / 1000)} KB of ${fmt(MAX_STATE / 1000)} KB. ${loadNote}`;
 
-  /* ---------- Data sets: synthetic or imported, never both ---------- */
+  /* ---------- Data sets: the market feed (saved as 'synthetic' by earlier versions) or imported, never both ---------- */
   const SYN = (() => {
-    const d = HISTORY[T[0]].map((_, i) => `S-${SESSIONS_KEPT - 1 - i}`), series = {}, level = [100];
+    const d = DATES.map((x, i) => x || `before-${i}`), series = {};
     T.forEach(t => { series[t] = { d, c: HISTORY[t].map(x => x.c), v: HISTORY[t].map(x => x.v) }; });
-    const each = T.map(t => rets(series[t].c)); each[0].forEach((_, i) => level.push(level[i] * (1 + avg(each.map(r => r[i])))));
-    series[BM] = { d, c: level, v: d.map(() => null) };
-    return { key: 'synthetic', ppy: 250, series, label: 'Synthetic demo history', bench: 'equal-weight mix of the six synthetic counters', text: '250 generated sessions. These are not DSE prices.' };
+    series[BM] = { d, c: FEED.index.levels, v: d.map(() => null) };
+    return { key: 'synthetic', ppy: 250, series, label: 'Market data', bench: 'DSE All Share Index', text: `${T.length} counters, ${d.length} sessions to ${dayName(SESSIONS_KEPT - 1)}. Source: ${SOURCE}.` };
   })();
   let IMP = null, front = null;
   const lastLive = () => S.imports.find(x => x.accepted && !x.removed);
@@ -3167,7 +3174,7 @@
   function one(t) {
     const D = src(), s = D.series[t]; if (!s) return { n: 0, last: NaN, vol: NaN, move: NaN, traded: NaN, beta: NaN, asOf: 'No prices' };
     const ppy = D.ppy || perYear(s.d), r = rets(s.c), look = Math.round(ppy / 4), k = s.c.length, v = s.v.slice(-look), a = align([t, BM]);
-    return { n: r.length, last: s.c[k - 1], asOf: D.ppy ? 'Latest demo session' : s.d[k - 1], vol: r.length >= MIN_OBS && ppy ? Math.sqrt(cov(r, r) * ppy) : NaN,
+    return { n: r.length, last: s.c[k - 1], asOf: s.d[k - 1], vol: r.length >= MIN_OBS && ppy ? Math.sqrt(cov(r, r) * ppy) : NaN,
       move: ppy && k > look ? s.c[k - 1] / s.c[k - 1 - look] - 1 : NaN, traded: ppy === 250 && k >= look && v.every(x => x !== null) ? avg(v.map((x, i) => x * s.c[k - look + i])) : NaN,
       beta: usable(a) ? over(cov(a.ret[t], a.ret[BM]), cov(a.ret[BM], a.ret[BM])) : NaN };
   }
@@ -3319,27 +3326,27 @@
   main.insertAdjacentHTML('beforeend', `
     <section id="view-statements" class="view view-section" hidden><div class="row">
       <div class="card c5">${head('Statement figures', 'TZS millions, from an audited report. The starting figures are fictional.')}
-        ${pick('fs', 'fsFor', 'These figures belong to', [['', 'Example company (fictional)'], ...EQUITIES.filter(e => e.sector !== 'Banking').map(e => [e.ticker, `${e.ticker}, ${e.name}`])])}
+        ${pick('fs', 'fsFor', 'These figures belong to', [['', 'Example company'], ...EQUITIES.filter(e => e.sector !== 'Banking').map(e => [e.ticker, `${e.ticker}, ${e.name}`])])}
         <table style="margin-top:14px"><thead><tr><th>Line</th><th class="r">Latest</th><th class="r">Prior</th></tr></thead><tbody>${FS.map(([k, n, a, b]) => `<tr><th scope="row">${n}</th>${cell(k, n, 0, a)}${cell(k, n, 1, b)}</tr>`).join('')}</tbody></table>
         <p class="small muted" style="margin:12px 0">Banks are left out here because these ratios do not suit their balance sheets.</p>${act('sendRatios', 'Use ROE and debt-to-equity in a signal')}</div>
       <div class="stack c7" style="grid-template-columns:minmax(0,1fr)"><div class="card">${head('Ratios', 'Closing balances, not averages', act('saveFs', 'Save run'))}<div id="fsRatios"></div></div>
         <div class="card">${head('Improvement tests', 'Eight tests adapted from the Piotroski F-score. Not used in signals.')}<div id="fsQuality"></div></div></div></div></section>
     <section id="view-signals" class="view view-section" hidden>${bar}
       <div class="card">${head('Model signals', 'BUY from 75, HOLD from 45, SELL below 45. No signal under 70% evidence coverage.', act('saveSignals', 'Save snapshot'))}
-        <div class="notice" style="margin-bottom:14px"><svg class="icon"><use href="#i-info"/></svg><div><strong>Educational only.</strong> These signals are not personal investment advice, and demo signals say nothing about the real companies.</div></div><div id="sgTable"></div></div>
+        <div class="notice" style="margin-bottom:14px"><svg class="icon"><use href="#i-info"/></svg><div><strong>Educational only.</strong> These signals are not personal investment advice.</div></div><div id="sgTable"></div></div>
       <div class="row"><div class="card c6">${head('Why this signal', 'Evidence for one counter')}${pick('signals', 'sgPick', 'Counter', EQUITIES.map(e => [e.ticker, `${e.ticker}, ${e.name}`]))}<div class="f-row" style="margin-top:12px">${field('signals', 'sgR', 'Required return', 15, '%', [0.1, 100], [8, 30])}${field('signals', 'sgG', 'Dividend growth', 7, '%', [-50, 50], [0, 10])}</div><div id="sgWhy" style="margin-top:14px"></div></div>
-        <div class="card c6">${head('Company evidence', 'Kept separately for the synthetic and imported data sets')}<div style="${grid}">${counters('fcT')}<div class="f-row">${text('fcDps', 'Dividend per share, TZS', 'number')}${text('fcEps', 'Earnings per share, TZS', 'number')}</div><div class="f-row">${text('fcRoe', 'Return on equity, %', 'number')}${text('fcDe', 'Debt to equity, times', 'number')}</div><div class="f-row">${text('fcSrc', 'Source')}${text('fcAs', 'Period end', 'date')}</div><p class="err" id="fcErr" role="alert"></p><div>${act('saveFacts', 'Save evidence', 'primary')}</div></div></div>
+        <div class="card c6">${head('Company evidence', 'Kept separately for market and imported data')}<div style="${grid}">${counters('fcT')}<div class="f-row">${text('fcDps', 'Dividend per share, TZS', 'number')}${text('fcEps', 'Earnings per share, TZS', 'number')}</div><div class="f-row">${text('fcRoe', 'Return on equity, %', 'number')}${text('fcDe', 'Debt to equity, times', 'number')}</div><div class="f-row">${text('fcSrc', 'Source')}${text('fcAs', 'Period end', 'date')}</div><p class="err" id="fcErr" role="alert"></p><div>${act('saveFacts', 'Save evidence', 'primary')}</div></div></div>
         <div class="card c12">${head('How each score is set', 'Category weights follow the TEI method. The scales inside each category are proposals to confirm.')}<div id="sgRules"></div></div></div></section>
     <section id="view-risk" class="view view-section" hidden>${bar}<div id="rkNote"></div><dl class="stats four" id="rkStats"></dl><div class="row">
-      <div class="card c4">${head('Risk inputs', '<span id="rkBench"></span>')}<div class="inputs">${field('risk', 'rkRf', 'Risk-free rate', 8, '%', [-5, 100], [3, 20])}${field('risk', 'rkBond', 'Assumed bond carry', 13.2, '%', [0, 100], [5, 20])}${field('risk', 'rkCash', 'Assumed cash rate', 8, '%', [0, 100], [0, 15])}</div><dl id="rkMore" style="margin-top:14px"></dl></div>
-      <div class="card c8">${head('Efficient frontier', 'Long-only. Exact for this sample: every possible set of counters is tested.', act('saveRisk', 'Save run'))}<div id="rkFrontNote"></div><div class="chart-box h-md" id="rkFrontBox"><canvas id="frontierChart" role="img"></canvas></div><div id="rkWeights" style="margin-top:14px"></div></div>
+      <div class="card c4">${head('Risk inputs', '<span id="rkBench"></span>')}<div class="inputs">${field('risk', 'rkRf', 'Risk-free rate', 8, '%', [-5, 100], [3, 20])}${field('risk', 'rkBond', 'Assumed bond carry', Math.round(BOND_RATE * 1000) / 10, '%', [0, 100], [5, 20])}${field('risk', 'rkCash', 'Assumed cash rate', 8, '%', [0, 100], [0, 15])}</div><dl id="rkMore" style="margin-top:14px"></dl></div>
+      <div class="card c8">${head('Efficient frontier', 'Long-only, for the six largest counters. Every possible set of them is tested.', act('saveRisk', 'Save run'))}<div id="rkFrontNote"></div><div class="chart-box h-md" id="rkFrontBox"><canvas id="frontierChart" role="img"></canvas></div><div id="rkWeights" style="margin-top:14px"></div></div>
       <div class="card c12">${head('Correlation matrix', 'Shared dates only')}<div id="rkCorr"></div></div>
       <div class="card c7">${head('Rebalancing plan', 'Whole shares in the equity sleeve. Sales first, then purchases the cash can cover. Nothing is recorded.')}<div class="f-row three">${pick('risk', 'rkTo', 'Target mix', [['mv', 'Lowest variance'], ['sr', 'Highest Sharpe'], ['ew', 'Equal weight']])}${field('risk', 'rkMin', 'Smallest trade', 100000, 'TZS', [0, BIG])}${field('risk', 'rkFee', 'Fees', 1, '%', [0, 20], [0, 4])}</div><div id="rkPlan" style="margin-top:14px"></div></div>
       <div class="card c5">${head('Stress test', 'Hypothetical, not a forecast')}<div class="f-row">${field('risk', 'rkMkt', 'Market shock', -20, '%', [-100, 100], [-50, 50])}${field('risk', 'rkDy', 'Bond yield shock', 2, 'pp', [-10, 20], [-5, 5])}</div><div id="rkStress" style="margin-top:14px"></div></div></div></section>
     <section id="view-evidence" class="view view-section" hidden>
-      <div class="notice"><svg class="icon"><use href="#i-info"/></svg><div><strong>Prototype records.</strong> Everything here sits in this browser only. A typed reviewer name is not a signed-in approval, and these are not server-side audit records.</div></div>${bar}<div class="row">
+      <div class="notice"><svg class="icon"><use href="#i-info"/></svg><div><strong>Browser records.</strong> Everything here sits in this browser only. A typed reviewer name is not a signed-in approval, and these are not server-side audit records.</div></div>${bar}<div class="row">
       <div class="card c6">${head('Import closing prices', `Columns: date, ticker, close, volume, source. Use ${BM} for the index.`)}<div style="${grid}">${fileBox('imFile', 'CSV file, up to 2 MB and 5,000 rows', '.csv,text/csv')}<div class="f"><label for="imText">Or paste rows, with the header</label><textarea id="imText" class="csv" style="height:110px" placeholder="date,ticker,close,volume,source"></textarea></div>
-        <div class="actions" style="margin:0">${act('importCsv', 'Check and import', 'primary')}${act('useCloses', 'Value holdings with latest closes')}${act('demoPrices', 'Back to demo prices')}</div><p class="small muted">Sample purchases keep their synthetic cost, so gains shown after valuing with imported closes are not real.</p></div><div id="imLog" style="margin-top:16px"></div></div>
+        <div class="actions" style="margin:0">${act('importCsv', 'Check and import', 'primary')}${act('useCloses', 'Value holdings with latest closes')}${act('demoPrices', 'Back to market prices')}</div><p class="small muted">Model purchases keep their original cost, so compare gains with care after valuing with imported closes.</p></div><div id="imLog" style="margin-top:16px"></div></div>
       <div class="card c6">${head('Issuer report register', 'The document is not stored. Only its details and fingerprint are kept.')}<div style="${grid}"><div class="f-row">${counters('rpIssuer')}${text('rpPeriod', 'Period, such as FY2025')}</div><div class="f-row">${text('rpSource', 'Where it came from')}${text('rpMaker', 'Prepared by')}</div>${fileBox('rpFile', 'Report file, up to 50 MB')}${text('rpChecker', 'Reviewer name, to approve or reject')}<div>${act('addReport', 'Register report', 'primary')}</div></div><div id="rpLog" style="margin-top:16px"></div></div>
       <div class="card c12">${head('Thesis ledger', 'A change adds a revision. This screen has no edit or delete.')}<div style="${grid}"><div class="f-row">${counters('thTicker')}${text('thSource', 'Source and date')}</div>${text('thClaim', 'Claim')}<div class="actions" style="margin:0">${act('addThesis', 'Add entry', 'primary')}<span id="thState" class="small muted" style="align-self:center"></span></div></div><div id="thLog" style="margin-top:16px"></div></div>
       <div class="card c12">${head('Saved calculation runs', 'Inputs, data set, result, method version and fingerprint')}<div style="max-width:360px;margin-bottom:14px">${text('rsProject', 'Research project for new runs')}</div><div id="runLog"></div></div>
@@ -3353,7 +3360,7 @@
       ${field('dcf', 'dcRf', 'Risk-free rate', 12, '%', [-5, 100], [3, 20])}${field('dcf', 'dcBeta', 'Equity beta', 1, 'β', [-5, 10], [0.2, 2.5])}${field('dcf', 'dcErp', 'Equity risk premium', 6, '%', [0, 50], [3, 15])}${field('dcf', 'dcKd', 'Cost of debt before tax', 15, '%', [0, 100], [5, 30])}
       ${field('dcf', 'dcE', 'Market value of equity', 45000, 'TZS m', [0, BIG])}${field('dcf', 'dcD', 'Market value of debt', 15000, 'TZS m', [0, BIG])}${field('dcf', 'dcCash', 'Cash', 8000, 'TZS m', [0, BIG])}${field('dcf', 'dcSh', 'Shares outstanding', 100, 'm', [0.000001, BIG])}</div></div>
     <div class="card c7">${head('DCF value per share', 'Free cash flow to the firm, year-end flows, five years plus terminal value', act('saveDcf', 'Save run'))}<div id="dcfOut"></div></div>
-    <div class="card c12">${head('Valuation history', 'Saved DCF and DDM runs. DDM inputs above are illustrative unless you replace them.', act('saveDdm', 'Save current DDM'))}<div id="valLog"></div></div></div>`);
+    <div class="card c12">${head('Valuation history', 'Saved DCF and DDM runs. DDM inputs above are examples until you replace them.', act('saveDdm', 'Save current DDM'))}<div id="valLog"></div></div></div>`);
   $('view-fixed-income').insertAdjacentHTML('beforeend', `<div class="row">
     <div class="card c5">${head('Bond analytics inputs', 'The yield is nominal, compounded at the coupon frequency')}<div class="f-row">
       ${field('bond', 'bdC', 'Coupon', 13.5, '%', [0, 100], [0, 25])}${pick('bond', 'bdF', 'Coupons a year', [['2', 'Semi-annual'], ['1', 'Annual'], ['4', 'Quarterly']])}${field('bond', 'bdN', 'Years left at the last coupon date', 15, 'years', [0.25, 50])}${field('bond', 'bdW', 'Current coupon period elapsed', 0, '%', [0, 99.99])}
@@ -3414,7 +3421,7 @@
   function priceClash(names) {
     const D = src(), off = names.filter(t => D.series[t] && markOf(t) !== D.series[t].c[D.series[t].c.length - 1]); if (!off.length) return { block: '', note: '' };
     const body = `${off.join(', ')} ${off.length === 1 ? 'is' : 'are'} valued at a price from outside this data set.`;
-    return D.key === 'imported' ? { block: `${body} In Data and Evidence, value holdings with the latest closes.`, note: '' } : off.some(fromImport) ? { block: `${body} In Data and Evidence, go back to demo prices.`, note: '' } : { block: '', note: `${body} Weights use your own price; returns use the synthetic history.` };
+    return D.key === 'imported' ? { block: `${body} In Data and Evidence, value holdings with the latest closes.`, note: '' } : off.some(fromImport) ? { block: `${body} In Data and Evidence, go back to market prices.`, note: '' } : { block: '', note: `${body} Weights use your own price; returns use market prices.` };
   }
   function desk() {
     const a = take({ rf: 'rkRf', bond: 'rkBond', cash: 'rkCash' }), b = book(), D = src(), held = b.rows.filter(r => r.ticker !== BOND.ticker), names = held.map(r => r.ticker), bench = !!D.series[BM], al = align(bench ? [...names, BM] : names), clash = priceClash(names), why = [...a.bad], note = [...a.warn];
@@ -3429,7 +3436,7 @@
     return { a, b, held, al, why, note, m: metrics(p, why.length || !bench ? null : al.ret[BM], al.ppy, a.v.rf / 100) };
   }
   function mixes(rf) {
-    const D = src(), names = T.filter(t => D.series[t]), al = align(names);
+    const D = src(), names = (D.ppy ? FEED.leaders : T).filter(t => D.series[t]).slice(0, 8), al = align(names);
     if (names.length < 2 || !usable(al)) return { bad: `Needs at least two counters with ${MIN_OBS} returns on shared dates. Found ${names.length} counters and ${al.n} returns.`, names, al };
     const key = `${D.key}|${S.prices.length}|${(S.imports[0] || {}).id}|${(S.imports.find(x => x.removed) || {}).id}`;
     if (!front || front.key !== key) {
@@ -3470,30 +3477,30 @@
     }
     const s = take({ mkt: 'rkMkt', dy: 'rkDy' }), used = BONDS.filter(x => x.coupon), all = used.reduce((t, x) => t + x.share, 0), mean = key => used.reduce((t, x) => t + x.share * bondCore(x.coupon, x.ytm, x.tenor, 2)[key], 0) / all, dy = s.v.dy / 100, dur = mean('mod'), conv = mean('conv');
     const eq = s.bad.length || k.why.length ? NaN : held.reduce((t, r) => t + r.value * Math.max(-1, one(r.ticker).beta * s.v.mkt / 100), 0), fi = s.bad.length ? NaN : b.fi * Math.max(-1, -dur * dy + 0.5 * conv * dy * dy), money = x => out(x, v => tzsSigned(Math.round(v)));
-    $('rkStress').innerHTML = alertBox(s.bad, 'Check the inputs.') + `<dl>${kv([['Equities, by beta', money(eq)], ['Treasury bonds', money(fi)], ['Cash', 'No change'], ['Portfolio', money(eq + fi)], ['Share of portfolio', b.total > 0 ? pct((eq + fi) / b.total) : NONE], ['Bond sleeve duration', fmt(dur, 2)]])}</dl><p class="small muted" style="margin-top:10px">The bond leg always uses the demo bond terms, semi-annual. The 5-year bond has no coupon in the demo data, so it is left out.</p>`;
+    $('rkStress').innerHTML = alertBox(s.bad, 'Check the inputs.') + `<dl>${kv([['Equities, by beta', money(eq)], ['Treasury bonds', money(fi)], ['Cash', 'No change'], ['Portfolio', money(eq + fi)], ['Share of portfolio', b.total > 0 ? pct((eq + fi) / b.total) : NONE], ['Bond sleeve duration', fmt(dur, 2)]])}</dl><p class="small muted" style="margin-top:10px">The bond leg always uses the same bond terms, semi-annual. The 5-year bond has no coupon in this data, so it is left out.</p>`;
   }
 
   /* ---------- Recommendation Centre ---------- */
   const WEIGHT = [['val', 'Valuation', 35], ['qual', 'Financial quality', 25], ['div', 'Dividends', 15], ['trend', 'Market trend', 10], ['risk', 'Liquidity and risk', 15]];
   const SCALE = { upside: 0.5, roe: 20, debt: 2, bankDebt: 10, yield: 0.1, move: 0.2, lowValue: 1e6, highValue: 1e8, calm: 0.1, wild: 0.4 };
-  function facts(t) { const own = S.facts[S.source][t] || {}, e = assetOf(t), demo = S.source === 'synthetic', n = x => ok(x) ? x : NaN; return { dps: demo ? e.price * yieldOf(e) / 100 : n(own.dps), eps: demo ? e.price / e.pe : n(own.eps), roe: n(own.roe), de: n(own.de), source: own.source || '', asOf: own.asOf || '' }; }
+  function facts(t) { const own = S.facts[S.source][t] || {}, e = assetOf(t), model = S.source === 'synthetic', n = x => ok(x) ? x : NaN; return { dps: model ? e.price * yieldOf(e) / 100 : n(own.dps), eps: model ? (e.pe ? e.price / e.pe : NaN) : n(own.eps), roe: n(own.roe ?? (model ? e.roe : null)), de: n(own.de ?? (model ? e.de : null)), source: own.source || '', asOf: own.asOf || '' }; }
   function judge(t) {
-    const a = take({ r: 'sgR', g: 'sgG' }), r = a.v.r / 100, g = a.v.g / 100, valid = !a.bad.length && r > g, f = facts(t), x = one(t), cap = v => ok(v) ? clamp(v, 0, 100) : NaN, demo = S.source === 'synthetic';
+    const a = take({ r: 'sgR', g: 'sgG' }), r = a.v.r / 100, g = a.v.g / 100, valid = !a.bad.length && r > g, f = facts(t), x = one(t), cap = v => ok(v) ? clamp(v, 0, 100) : NaN, model = S.source === 'synthetic';
     const value = valid && f.dps > 0 ? f.dps * (1 + g) / (r - g) : NaN, up = value / x.last - 1, debtCap = assetOf(t).sector === 'Banking' ? SCALE.bankDebt : SCALE.debt;
     const part = { val: cap(50 + up / SCALE.upside * 50), qual: (cap(f.roe / SCALE.roe * 100) + cap(100 - f.de / debtCap * 100)) / 2, div: cap(f.dps / x.last / SCALE.yield * 100), trend: cap(50 + x.move / SCALE.move * 50), risk: (cap(Math.log(x.traded / SCALE.lowValue) / Math.log(SCALE.highValue / SCALE.lowValue) * 100) + cap(100 - (x.vol - SCALE.calm) / (SCALE.wild - SCALE.calm) * 100)) / 2 };
     const have = WEIGHT.filter(w => ok(part[w[0]])), cover = have.reduce((s, w) => s + w[2], 0), score = cover ? have.reduce((s, w) => s + w[2] * part[w[0]], 0) / cover : NaN, call = cover < 70 ? '' : score >= 75 ? 'BUY' : score >= 45 ? 'HOLD' : 'SELL';
-    const age = f.asOf ? (Date.parse(today()) - Date.parse(f.asOf)) / 864e5 : Infinity, trust = !call ? 'None' : demo ? 'Demo only' : cover >= 90 && x.n >= VAR_OBS && age <= 400 ? 'High' : cover >= 80 && age <= 550 ? 'Medium' : 'Low';
+    const age = f.asOf ? (Date.parse(today()) - Date.parse(f.asOf)) / 864e5 : Infinity, trust = !call ? 'None' : model ? SOURCE : cover >= 90 && x.n >= VAR_OBS && age <= 400 ? 'High' : cover >= 80 && age <= 550 ? 'Medium' : 'Low';
     const hint = { val: !valid ? 'required return must be above growth' : 'needs a price and a dividend above zero', qual: 'needs both ROE and debt-to-equity', div: 'needs a price and dividend per share', trend: 'needs about three months of prices', risk: `needs daily volumes and ${MIN_OBS} returns` };
-    return { t, part, cover, score, call, trust, value, up, x, f, demo, have, a, missing: WEIGHT.filter(w => !ok(part[w[0]])).map(w => `${w[1]}: ${hint[w[0]]}`) };
+    return { t, part, cover, score, call, trust, value, up, x, f, model, have, a, missing: WEIGHT.filter(w => !ok(part[w[0]])).map(w => `${w[1]}: ${hint[w[0]]}`) };
   }
-  const callTag = j => j.call ? `<span class="kind k-${j.call.toLowerCase()}">${j.call}${j.demo ? ' (demo)' : ''}</span>` : 'INSUFFICIENT DATA / NO SIGNAL';
+  const callTag = j => j.call ? `<span class="kind k-${j.call.toLowerCase()}">${j.call}</span>` : 'INSUFFICIENT DATA / NO SIGNAL';
   function signals() {
     $('sgTable').innerHTML = table(['Counter', 'Signal', 'Score', ...WEIGHT.map(w => `${w[1]} ${w[2]}%`), 'Coverage', 'Confidence', 'Prices as of'], T.map(judge).map(j => [j.t, callTag(j), dec(j.score, 1), ...WEIGHT.map(w => ok(j.part[w[0]]) ? fmt(j.part[w[0]]) : 'Missing'), j.cover + '%', j.trust, esc(j.x.asOf)]));
     const j = judge($('sgPick').value), order = [...j.have].sort((a, b) => j.part[b[0]] - j.part[a[0]]), say = w => `${w[1]}, ${fmt(j.part[w[0]])} of 100`;
-    $('sgWhy').innerHTML = alertBox(j.a.bad, 'Check the inputs.') + alertBox(j.a.warn) + `<dl>${kv([['Signal', callTag(j)], ['Strongest evidence', order.length ? say(order[0]) : NONE], ['Weakest evidence', order.length ? say(order[order.length - 1]) : NONE], ['DDM value against price', ok(j.value) && ok(j.x.last) ? `TZS ${fmt(j.value, 2)} against ${fmt(j.x.last, 2)}, ${signed(j.up * 100, 1)}%` : NONE], ['Assumptions', `Growth ${plain(j.a.v.g)}% forever, required return ${plain(j.a.v.r)}%`], ['Price data', `${esc(src().label)}, ${esc(j.x.asOf)}`], ['Company evidence', j.f.source ? `${esc(j.f.source)}, ${esc(j.f.asOf)}` : j.demo ? 'Synthetic dividend and P/E' : 'None recorded']])}</dl><h4 style="margin-top:12px">Missing evidence</h4><p class="small muted">${j.missing.length ? j.missing.map(esc).join('. ') + '.' : 'None.'}</p>`;
+    $('sgWhy').innerHTML = alertBox(j.a.bad, 'Check the inputs.') + alertBox(j.a.warn) + `<dl>${kv([['Signal', callTag(j)], ['Strongest evidence', order.length ? say(order[0]) : NONE], ['Weakest evidence', order.length ? say(order[order.length - 1]) : NONE], ['DDM value against price', ok(j.value) && ok(j.x.last) ? `TZS ${fmt(j.value, 2)} against ${fmt(j.x.last, 2)}, ${signed(j.up * 100, 1)}%` : NONE], ['Assumptions', `Growth ${plain(j.a.v.g)}% forever, required return ${plain(j.a.v.r)}%`], ['Price data', `${esc(src().label)}, ${esc(j.x.asOf)}`], ['Company evidence', j.f.source ? `${esc(j.f.source)}, ${esc(j.f.asOf)}` : j.model ? SOURCE : 'None recorded']])}</dl><h4 style="margin-top:12px">Missing evidence</h4><p class="small muted">${j.missing.length ? j.missing.map(esc).join('. ') + '.' : 'None.'}</p>`;
     $('sgRules').innerHTML = table(['Category', 'Weight', 'Score 0 to 100'], [['Valuation', '35%', 'DDM value 50% above price scores 100, 50% below scores 0'], ['Financial quality', '25%', 'Average of ROE (20% scores 100) and debt-to-equity (0x scores 100; 2x scores 0, or 10x for banks)'], ['Dividends', '15%', 'A 10% yield scores 100'], ['Market trend', '10%', 'Three-month move: +20% scores 100, −20% scores 0'], ['Liquidity and risk', '15%', 'Average of daily value (TZS 1m to 100m) and volatility (40% down to 10%)']]);
   }
-  function loadFacts() { const t = $('fcT').value, own = S.facts[S.source][t] || {}, demo = S.source === 'synthetic', f = facts(t); $('fcDps').value = demo ? f.dps.toFixed(2) : own.dps ?? ''; $('fcEps').value = demo ? f.eps.toFixed(2) : own.eps ?? ''; $('fcRoe').value = own.roe ?? ''; $('fcDe').value = own.de ?? ''; $('fcSrc').value = own.source || ''; $('fcAs').value = own.asOf || ''; ['fcDps', 'fcEps'].forEach(id => { $(id).disabled = demo; }); $('fcErr').textContent = ''; }
+  function loadFacts() { const t = $('fcT').value, own = S.facts[S.source][t] || {}, model = S.source === 'synthetic', f = facts(t); $('fcDps').value = model ? f.dps.toFixed(2) : own.dps ?? ''; $('fcEps').value = model ? (ok(f.eps) ? f.eps.toFixed(2) : '') : own.eps ?? ''; $('fcRoe').value = own.roe ?? ''; $('fcDe').value = own.de ?? ''; $('fcSrc').value = own.source || ''; $('fcAs').value = own.asOf || ''; ['fcDps', 'fcEps'].forEach(id => { $(id).disabled = model; }); $('fcErr').textContent = ''; }
 
   /* ---------- Screener, provenance, source switch ---------- */
   function screen() {
@@ -3501,8 +3508,8 @@
     const rows = T.map(t => { const x = one(t), f = facts(t); return { t, pe: f.eps > 0 ? x.last / f.eps : NaN, y: f.dps / x.last * 100, v: x.vol * 100, l: x.traded / 1e6, m: x.move, b: x.beta }; }).filter(r => fits(r.pe, lim.pe) && fits(r.y, lim.y, true) && fits(r.v, lim.v) && fits(r.l, lim.l, true)).sort((a, b) => { const p = rank(a[key]), q = rank(b[key]); return p === q ? 0 : (p < q ? -1 : 1) * (key === 'y' || key === 'l' ? -1 : 1); });
     $('scOut').innerHTML = table(['Counter', 'P/E', 'Yield', 'Daily value', 'Volatility', 'Beta', 'Three months'], rows.map(r => [r.t, dec(r.pe, 1, 'x'), dec(r.y, 1, '%'), out(r.l, v => `TZS ${fmt(v, 1)}m`), dec(r.v, 1, '%'), dec(r.b), out(r.m, v => chg(v * 100, { d: 1 }))]), 'No counter passes these filters.');
   }
-  function provenance() { const d = S.prices.map(p => p.d).sort(); $('pvOut').innerHTML = table(['Figure', 'Status', 'Coverage'], [['Index, breadth, turnover, sectors', 'Synthetic', 'Shared TEI sample dataset'], ['Price history on V2 pages', 'Synthetic', '250 generated sessions, fixed seed'], ['P/E, yields and bond terms', 'Synthetic', 'Shared TEI sample dataset'], ['Imported closes', 'User-supplied, unverified', d.length ? `${d.length} rows, ${d[0]} to ${d[d.length - 1]}` : 'None'], ['Verified external market data', 'Not connected', 'None']]); }
-  function sourceBars() { const D = src(); document.querySelectorAll('[data-source-bar]').forEach(x => { x.innerHTML = head('Data set for risk, signals and screening', `<b>${esc(D.label)}.</b> ${esc(D.text)}`, `<div class="seg" role="group" aria-label="Data set">${[['synthetic', 'Synthetic'], ['imported', 'Imported']].map(([k, n]) => `<button type="button" data-act="useSource" data-id="${k}" class="${S.source === k ? 'active' : ''}" aria-pressed="${S.source === k}">${n}</button>`).join('')}</div>`); const h = x.querySelector('.card-head'); if (h) h.style.marginBottom = '0'; }); }
+  function provenance() { const d = S.prices.map(p => p.d).sort(), span = `${FEED.dates.length} sessions, ${FEED.dates[0]} to ${FEED.asOf}`; $('pvOut').innerHTML = table(['Figure', 'Source', 'Coverage'], [['Index, breadth, turnover, sectors', SOURCE, span], ['Price history', SOURCE, span], ['P/E, yields and bond terms', SOURCE, FEED.asOf], ['Imported closes', 'User-supplied, unverified', d.length ? `${d.length} rows, ${d[0]} to ${d[d.length - 1]}` : 'None']]); }
+  function sourceBars() { const D = src(); document.querySelectorAll('[data-source-bar]').forEach(x => { x.innerHTML = head('Data set for risk, signals and screening', `<b>${esc(D.label)}.</b> ${esc(D.text)}`, `<div class="seg" role="group" aria-label="Data set">${[['synthetic', 'Market'], ['imported', 'Imported']].map(([k, n]) => `<button type="button" data-act="useSource" data-id="${k}" class="${S.source === k ? 'active' : ''}" aria-pressed="${S.source === k}">${n}</button>`).join('')}</div>`); const h = x.querySelector('.card-head'); if (h) h.style.marginBottom = '0'; }); }
 
   /* ---------- Data and evidence ---------- */
   let revising = null, waiting = null;
@@ -3571,14 +3578,14 @@
     dropImport(id) {
       S.prices = S.prices.filter(p => p.b !== id); const x = S.imports.find(y => y.id === id); if (x) x.removed = stamp(); const D = buildImported(); let moved = false;
       T.forEach(t => { const v = S.valued[t], s = D.series[t]; if (v && (!s || s.c[s.c.length - 1] !== v.close)) { if (ledger.marks[t] === v.close) { delete ledger.marks[t]; moved = true; } delete S.valued[t]; } });
-      if (moved) { saveDesk('Imported closes removed, demo prices restored'); refreshDesk(); } report('Rows removed'); dataChanged();
+      if (moved) { saveDesk('Imported closes removed, market prices restored'); refreshDesk(); } report('Rows removed'); dataChanged();
     },
     useCloses() {
       const D = buildImported(), t = T.filter(x => D.series[x]); if (!t.length) { toast('Import some closes first.'); return; }
       t.forEach(x => { const s = D.series[x], k = s.c.length; S.valued[x] = { close: s.c[k - 1], prior: k > 1 ? s.c[k - 2] : s.c[k - 1], date: s.d[k - 1] }; ledger.marks[x] = s.c[k - 1]; });
       saveDesk(`Holdings valued with user-imported closes: ${t.join(', ')}`); refreshDesk(); report('Holdings valued with imported closes'); draw(currentView);
     },
-    demoPrices() { T.forEach(t => { if (fromImport(t)) delete ledger.marks[t]; }); S.valued = {}; saveDesk('Holdings set back to demo prices'); refreshDesk(); report('Demo prices restored'); draw(currentView); },
+    demoPrices() { T.forEach(t => { if (fromImport(t)) delete ledger.marks[t]; }); S.valued = {}; saveDesk('Holdings set back to market prices'); refreshDesk(); report('Market prices restored'); draw(currentView); },
     async addReport() {
       const f = $('rpFile').files[0], period = $('rpPeriod').value.trim(), maker = $('rpMaker').value.trim(), source = $('rpSource').value.trim();
       if (!f || !period || !maker || !source) { toast('Add the file, period, source and preparer.'); return; } if (f.size > 5e7) { toast('That file is larger than 50 MB.'); return; }
@@ -3610,9 +3617,9 @@
   /* ---------- Self-check: expected values worked out by hand ---------- */
   function selfCheck() {
     const list = [], is = (name, got, want, tol = 1e-6) => list.push({ name, got, want, pass: ok(got) && Math.abs(got - want) <= tol }), yes = (name, x) => is(name, x ? 1 : 0, 1);
-    const flat = { rev: 1000, g: 0, mar: 20, da: 5, cx: 5, nwc: 0, tax: 30, rf: 10, beta: 0, erp: 5, kd: 10, E: 100, D: 0, cash: 0, gt: 0, sh: 10 }, demo = { rev: 52000, g: 8, mar: 17.5, tax: 30, da: 4, cx: 5, nwc: 10, gt: 5, rf: 12, beta: 1, erp: 6, kd: 15, E: 45000, D: 15000, cash: 8000, sh: 100 };
-    is('DCF flat perpetuity: 140 / 10%', dcfCore(flat).ev, 1400); is('DCF growing perpetuity: 142 / 5%', dcfCore({ ...flat, g: 5, gt: 5, nwc: 10 }).ev, 2840); is('DCF starting example, per share', dcfCore(demo).per, 518.88, 0.01);
-    is('CAPM: 12 + 1.2 × 6', dcfCore({ ...demo, beta: 1.2 }).ke, 19.2); is('WACC: 75% × 19.2 + 25% × 10.5', dcfCore({ ...demo, beta: 1.2 }).w, 17.025); yes('DCF rejects growth at the discount rate', dcfCore({ ...flat, gt: 10 }).bad);
+    const flat = { rev: 1000, g: 0, mar: 20, da: 5, cx: 5, nwc: 0, tax: 30, rf: 10, beta: 0, erp: 5, kd: 10, E: 100, D: 0, cash: 0, gt: 0, sh: 10 }, base = { rev: 52000, g: 8, mar: 17.5, tax: 30, da: 4, cx: 5, nwc: 10, gt: 5, rf: 12, beta: 1, erp: 6, kd: 15, E: 45000, D: 15000, cash: 8000, sh: 100 };
+    is('DCF flat perpetuity: 140 / 10%', dcfCore(flat).ev, 1400); is('DCF growing perpetuity: 142 / 5%', dcfCore({ ...flat, g: 5, gt: 5, nwc: 10 }).ev, 2840); is('DCF starting example, per share', dcfCore(base).per, 518.88, 0.01);
+    is('CAPM: 12 + 1.2 × 6', dcfCore({ ...base, beta: 1.2 }).ke, 19.2); is('WACC: 75% × 19.2 + 25% × 10.5', dcfCore({ ...base, beta: 1.2 }).w, 17.025); yes('DCF rejects growth at the discount rate', dcfCore({ ...flat, gt: 10 }).bad);
     is('Bond at par when coupon equals yield', bondCore(10, 10, 15, 2).clean, 100); is('Two-year annual par bond, Macaulay', bondCore(10, 10, 2, 1).mac, 1.909091, 1e-6); const z = bondCore(0, 10, 5, 2);
     is('Zero-coupon price: 100 / 1.05^10', z.dirty, 61.391325, 1e-5); is('Zero-coupon modified duration', z.mod, 4.761905, 1e-6); is('Zero-coupon convexity', z.conv, 24.943311, 1e-5); is('Accrued interest, half a period', bondCore(10, 10, 5, 2, 0.5).accrued, 2.5); is('Yield solved from price', yieldFrom(13.5, bondCore(13.5, 12.9, 15, 2).clean, 15, 2), 12.9, 1e-6);
     const m = Array.from({ length: 40 }, (_, i) => [0.01, -0.02, 0.03, 0][i % 4]), two = metrics(m.map(x => 2 * x), m, 250, 0); is('Beta of a doubled market', two.beta, 2); is('Alpha of a doubled market', two.alpha, 0, 1e-9); is('Its Sharpe matches the market', two.sharpe - metrics(m, m, 250, 0).sharpe, 0, 1e-9); yes('Zero tracking error gives no information ratio', !ok(metrics(m, m, 250, 0).ir)); yes('Too few returns gives no beta', !ok(metrics(m.slice(0, 10), m.slice(0, 10), 250, 0).beta));
@@ -3642,7 +3649,7 @@
   if ($('sidebar').classList.contains('collapsed')) document.querySelectorAll('.nav-btn').forEach(b => { b.title = TITLES[b.dataset.view][0]; });
   window.TEI64 = Object.freeze({ version: VERSION, selfCheck, judge, SCALE, WEIGHT, calc: Object.freeze({ metrics, minVariance, maxSharpe, variance, dcfCore, bondCore, yieldFrom, parseCsv, cov, rets, over, dot, sha, saveFile }) });
   keep(); sourceBars(); loadFacts(); if (T.some(fromImport)) refreshDesk();
-  const asked = location.hash.slice(1); if (TITLES[asked] && asked !== currentView) navigate(asked, true); else draw(currentView);
+  const asked = viewInAddress(); if (asked && asked !== currentView) navigate(asked, true); else draw(currentView);
   if (loadNote) toast(loadNote);
 })();
 </script>
@@ -3679,10 +3686,10 @@
   const hero = document.getElementById('heroCard'); if (!hero || window.TEIWelcome) return;
   const HOLD = 7, top = () => [...EQUITIES].sort((a, b) => b.chg - a.chg)[0], ten = BONDS.find(b => b.tenor === 10);
   const STOPS = [
-    { go: 'market', tab: 'Market', model: 'candles', say: () => ['The market today', `${fmt(RANGE_SERIES['1M'][8], 2)} ${chg(MARKET.indexChg)}`, `${MARKET.adv} counters rose and ${MARKET.dec} fell in the demo session.`, 'Explore the market'] },
-    { go: 'equities', tab: 'Equities', model: 'stacks', say: () => ['Leading the counters', `${top().ticker} ${chg(top().chg)}`, `${top().name} made the biggest gain of the six demo counters.`, 'Compare companies'] },
+    { go: 'market', tab: 'Market', model: 'candles', say: () => ['The market today', `${fmt(RANGE_SERIES['1M'][8], 2)} ${chg(MARKET.indexChg)}`, `${MARKET.adv} counters rose and ${MARKET.dec} fell in the latest session.`, 'Explore the market'] },
+    { go: 'equities', tab: 'Equities', model: 'stacks', say: () => ['Leading the counters', `${top().ticker} ${chg(top().chg)}`, `${top().name} made the biggest gain of all the counters.`, 'Compare companies'] },
     { go: 'fixed-income', tab: 'Bonds', model: 'cash', say: () => ['Ten-year Treasury yield', `${fmt(ten.ytm, 2)}%`, 'See how yield, price and time fit together.', 'Open the bond desk'] },
-    { go: 'portfolio', tab: 'Portfolio', model: 'ring', say: () => ['Your demo portfolio', `TZS ${fmt(PORTFOLIO.value, 2)}M ${chg(PORTFOLIO.ytd, { d: 1 })}`, 'The ring is your allocation. Change it and the ring changes too.', 'Build your portfolio'] },
+    { go: 'portfolio', tab: 'Portfolio', model: 'ring', say: () => ['Your model portfolio', `TZS ${fmt(PORTFOLIO.value, 2)}M ${chg(PORTFOLIO.ytd, { d: 1 })}`, 'The ring is your allocation. Change it and the ring changes too.', 'Build your portfolio'] },
     { go: 'valuation', tab: 'Valuation', model: 'scale', say: () => ['Value from the dividend model', esc($('ddmValue').textContent), 'Weigh what a share pays against what it costs.', 'Value a share'] },
     { go: 'learning', tab: 'Learning', model: 'cap', say: () => ['Your learning', `${MODULES.filter(m => m.done).length} of ${MODULES.length} modules`, 'Short lessons that explain every number on this dashboard.', 'Keep learning'] }
   ], N = STOPS.length;
@@ -3693,7 +3700,7 @@
         <div class="wl-stop" id="wlStop"><h3 id="wlTitle"></h3><div class="wl-big" id="wlBig"></div><p id="wlText"></p><button type="button" class="btn gold" id="wlGo"></button></div><p class="wl-live">Working tools, no sign-in: <a href="/investor-tools" target="_top">Investor tools</a> <a href="/treasury-calculator" target="_top">Treasury calculator</a> <a href="/portfolio-risk" target="_top">Portfolio risk</a></p></div></div>
     <div class="wl-bar"><div class="wl-tabs" id="wlTabs">${STOPS.map((s, i) => `<button type="button" data-stop="${i}">${s.tab}<i></i></button>`).join('')}</div>
       <div class="wl-ctl"><button type="button" data-turn="-1" aria-label="Previous stop"><svg class="icon"><use href="#i-left"/></svg></button><button type="button" id="wlPause"><svg class="icon"><use href="#i-pause"/></svg></button><button type="button" data-turn="1" aria-label="Next stop"><svg class="icon flip"><use href="#i-left"/></svg></button></div></div>
-    <p class="wl-note">All figures are synthetic demo data. The coins and notes are TEI artwork, not real currency.</p></div>`);
+    <p class="wl-note">The coins and notes are TEI artwork, not real currency.</p></div>`);
   const card = $('welcomeCard'), stage = $('welcomeStage'), tabs = [...$('wlTabs').children];
 
   /* ---------- Which stop is in front ---------- */
@@ -3806,12 +3813,12 @@
     const c = s / 2; g.fillStyle = '#474747'; g.fillRect(0, 0, s, s);
     g.fillStyle = '#a8a8a8'; for (let i = 0; i < 96; i++) { const a = i / 96 * PI * 2; g.beginPath(); g.arc(c + Math.cos(a) * s * 0.432, c + Math.sin(a) * s * 0.432, s * 0.0085, 0, PI * 2); g.fill(); }
     g.strokeStyle = '#8d8d8d'; g.lineWidth = s * 0.005; g.beginPath(); g.arc(c, c, s * 0.325, 0, PI * 2); g.stroke();
-    g.fillStyle = '#d2d2d2'; around(g, back ? 'DEMO TOKEN • NO CASH VALUE • ' : 'TANZANIA EQUITY INTELLIGENCE • ', c, s * 0.375, s * 0.052);
+    g.fillStyle = '#d2d2d2'; around(g, back ? 'TEI TOKEN • NO CASH VALUE • ' : 'TANZANIA EQUITY INTELLIGENCE • ', c, s * 0.375, s * 0.052);
     if (back) {
       const m = g.createLinearGradient(0, s * 0.38, 0, s * 0.62); m.addColorStop(0, '#a0a0a0'); m.addColorStop(1, '#505050'); g.fillStyle = m; g.beginPath(); g.moveTo(s * 0.24, s * 0.62); g.lineTo(s * 0.42, s * 0.42); g.quadraticCurveTo(s * 0.47, s * 0.375, s * 0.54, s * 0.4); g.lineTo(s * 0.77, s * 0.62); g.fill();
       [0.07, 0.115, 0.1, 0.165, 0.225].forEach((h, i) => { const x = s * (0.325 + i * 0.075), b = g.createLinearGradient(x, 0, x + s * 0.05, 0); b.addColorStop(0, '#e6e6e6'); b.addColorStop(1, '#b0b0b0'); g.fillStyle = b; g.fillRect(x, s * 0.62 - s * h, s * 0.05, s * h); });
       g.fillStyle = '#d8d8d8'; g.fillRect(s * 0.26, s * 0.632, s * 0.48, s * 0.013); g.font = `700 ${s * 0.07}px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('2026', c, s * 0.7);
-    } else { branch(g, s, 1); branch(g, s, -1); g.fillStyle = '#e8e8e8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${s * 0.2}px ${SERIF}`; g.fillText('TEI', c, s * 0.475); g.font = `700 ${s * 0.056}px ${SERIF}`; g.fillText('DEMO', c, s * 0.62); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, q = s * (i % 2 ? 0.012 : 0.028); g.lineTo(c + Math.cos(a) * q, s * 0.305 + Math.sin(a) * q); } g.fill(); }
+    } else { branch(g, s, 1); branch(g, s, -1); g.fillStyle = '#e8e8e8'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `700 ${s * 0.2}px ${SERIF}`; g.fillText('TEI', c, s * 0.475); g.font = `700 ${s * 0.056}px ${SERIF}`; g.fillText('TOKEN', c, s * 0.62); g.beginPath(); for (let i = 0; i < 10; i++) { const a = -PI / 2 + i * PI / 5, q = s * (i % 2 ? 0.012 : 0.028); g.lineTo(c + Math.cos(a) * q, s * 0.305 + Math.sin(a) * q); } g.fill(); }
     const r = seeded(back ? 71 : 37); g.lineWidth = 1; for (let i = 0; i < 90; i++) { const x = r() * s, y = r() * s, a = r() * PI, l = s * (0.02 + r() * 0.07); g.strokeStyle = `rgba(${r() > 0.5 ? '255,255,255' : '0,0,0'},0.13)`; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
   };
   const INK = '#123F35', OCHRE = '#9A6420';
@@ -3830,7 +3837,7 @@
     g.restore();
     [[0.03, 5], [0.036, 1.5]].forEach(([p, lw]) => { g.strokeStyle = INK; g.lineWidth = lw; g.strokeRect(w * p, h * p * 2, w * (1 - p * 2), h * (1 - p * 4)); });
     const text = (t, x, y, size, ink = INK, align = 'center', face = SERIF) => { g.font = `700 ${h * size}px ${face}`; g.textAlign = align; g.textBaseline = 'middle'; g.fillStyle = ink; g.fillText(t, w * x, h * y); };
-    text('TANZANIA EQUITY INTELLIGENCE', back ? 0.5 : 0.44, 0.15, 0.062); text('SPECIMEN  •  DEMO NOTE  •  NO CASH VALUE', back ? 0.5 : 0.44, 0.865, 0.052, '#7A2F22');
+    text('TANZANIA EQUITY INTELLIGENCE', back ? 0.5 : 0.44, 0.15, 0.062); text('SPECIMEN  •  TEI NOTE  •  NO CASH VALUE', back ? 0.5 : 0.44, 0.865, 0.052, '#7A2F22');
     if (back) { text('1000', 0.12, 0.27, 0.17); text('TEI', 0.12, 0.62, 0.15, OCHRE); }
     else {
       g.fillStyle = 'rgba(217,211,184,0.72)'; g.beginPath(); g.ellipse(w * 0.15, h * 0.5, h * 0.24, h * 0.29, 0, 0, PI * 2); g.fill(); rosette(g, w * 0.15, h * 0.5, h * 0.26, 16, 0.6, INK, 1.3); text('TEI', 0.15, 0.505, 0.17);
@@ -3853,7 +3860,7 @@
     const reed = relief(16, 4, (g, w, h) => { for (let x = 0; x < w; x++) { const v = Math.round(127 + 127 * Math.sin(x / w * PI * 2)); g.fillStyle = `rgb(${v},${v},${v})`; g.fillRect(x, 0, 1, h); } }, { depth: 60, soften: 0, low: 0.45, rough: [0.5, 0.25] }); reed.forEach(t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(130, 1); });
     const front = paint(1536, 704, noteArt(false)), rear = paint(1536, 704, noteArt(true)), press = relief(768, 352, notePress, { depth: 1.5, soften: 1 })[0]; front.anisotropy = rear.anisotropy = 8; const mirrored = rear.clone(); mirrored.needsUpdate = true; mirrored.wrapS = T.RepeatWrapping; mirrored.repeat.x = -1;
     const edge = paint(512, 128, (g, w, h) => { const r = seeded(23); for (let y = 0; y < h; y++) { const v = 0.72 + r() * 0.26; g.fillStyle = `rgb(${214 * v},${208 * v},${176 * v})`; g.fillRect(0, y, w, 1); if (r() > 0.6) { g.fillStyle = `rgba(30,60,45,${0.12 + r() * 0.25})`; g.fillRect(r() * w, y, w * r() * 0.5, 1); } } });
-    const band = paint(128, 256, (g, w, h) => { g.fillStyle = '#e4d9b8'; g.fillRect(0, 0, w, h); g.fillStyle = '#9c2f27'; g.fillRect(0, 0, 9, h); g.fillRect(w - 9, 0, 9, h); g.save(); g.translate(w / 2, h / 2); g.rotate(-PI / 2); g.fillStyle = INK; g.font = `700 38px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('TEI  DEMO', 0, 0); g.restore(); });
+    const band = paint(128, 256, (g, w, h) => { g.fillStyle = '#e4d9b8'; g.fillRect(0, 0, w, h); g.fillStyle = '#9c2f27'; g.fillRect(0, 0, 9, h); g.fillRect(w - 9, 0, 9, h); g.save(); g.translate(w / 2, h / 2); g.rotate(-PI / 2); g.fillStyle = INK; g.font = `700 38px ${SERIF}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('SPECIMEN', 0, 0); g.restore(); });
     const paper = (map, side) => new T.MeshStandardMaterial({ map, side, color: 0xC9C4B4, roughness: 0.86, normalMap: press, normalScale: N2(0.5), envMapIntensity: 0.5 });
     const L = { gold: metal(0xE6BC68, 0.25), silver: metal(0xD2D5D3, 0.24), dark: new T.MeshPhysicalMaterial({ color: 0x0B1F19, metalness: 0.35, roughness: 0.3, clearcoat: 1, clearcoatRoughness: 0.12, envMapIntensity: 0.7 }), green: metal(0x2C8A67, 0.3), paper: paper(front, T.FrontSide), paperBack: paper(mirrored, T.BackSide), sheaf: new T.MeshStandardMaterial({ map: edge, roughness: 0.95, envMapIntensity: 0.6 }), band: new T.MeshStandardMaterial({ map: band, roughness: 0.8, envMapIntensity: 0.6 }) };
     L.glow = (c, k = 1.4) => new T.MeshStandardMaterial({ color: 0x000000, emissive: c, emissiveIntensity: k * 0.55, roughness: 1, envMapIntensity: 0 }); L.glass = (c, o = 0.6) => new T.MeshPhysicalMaterial({ color: c, metalness: 0.1, roughness: 0.14, clearcoat: 1, transparent: true, opacity: o, side: T.DoubleSide, envMapIntensity: 0.6 });

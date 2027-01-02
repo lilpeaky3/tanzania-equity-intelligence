@@ -45,7 +45,7 @@ function formatPercent(value: string | null): string {
   return Number.isFinite(amount) ? `${(amount * 100).toFixed(3)}%` : value;
 }
 
-const SAMPLE_OBSERVATIONS: ObservationInput[] = [
+const EXAMPLE_OBSERVATIONS: ObservationInput[] = [
   { session_date: "2026-01-02", simple_return: "0.01", traded_value: "2500000", traded_volume: "1500" },
   { session_date: "2026-01-05", simple_return: "-0.005", traded_value: "0", traded_volume: "0" },
   { session_date: "2026-01-06", simple_return: "0.015", traded_value: "3200000", traded_volume: "1900" },
@@ -79,8 +79,8 @@ export function EquityLiquidityWorkspace() {
     });
   }
 
-  function loadSampleData() {
-    setObservations(SAMPLE_OBSERVATIONS.map((item) => ({ ...item })));
+  function loadExample() {
+    setObservations(EXAMPLE_OBSERVATIONS.map((item) => ({ ...item })));
     setSharesOutstanding("1000000");
     setResult(null);
     setError(null);
@@ -145,12 +145,12 @@ export function EquityLiquidityWorkspace() {
     }
   }
 
-  // Exactly the built-in sample rows means no real measurement was entered; editing any cell clears this.
-  const usesSampleData =
-    observations.length === SAMPLE_OBSERVATIONS.length &&
-    observations.every((item, index) => (Object.keys(item) as Array<keyof ObservationInput>).every((key) => item[key] === SAMPLE_OBSERVATIONS[index][key]));
+  // Exactly the built-in example rows means no real measurement was entered; editing any cell clears this.
+  const usesExample =
+    observations.length === EXAMPLE_OBSERVATIONS.length &&
+    observations.every((item, index) => (Object.keys(item) as Array<keyof ObservationInput>).every((key) => item[key] === EXAMPLE_OBSERVATIONS[index][key]));
   const recommendationHref = result
-    ? liquidityRecommendationHandoff(result, observations, calculatedAt, instrumentCode, usesSampleData)
+    ? liquidityRecommendationHandoff(result, observations, calculatedAt, instrumentCode, usesExample)
     : null;
 
   function handoffToRecommendation(event: ReactMouseEvent<HTMLAnchorElement>) {
@@ -229,7 +229,7 @@ export function EquityLiquidityWorkspace() {
                 <label className="liquidity-shares-field"><span>Shares outstanding (optional)</span><input type="number" step="any" min="0" value={sharesOutstanding} onChange={(event) => setSharesOutstanding(event.target.value)} placeholder="Enter shares to calculate turnover" /><small>Must be on the same share basis as traded volume. Leave blank to omit turnover.</small></label>
 
                 <div className="liquidity-form-actions">
-                  <button className="liquidity-add" type="button" onClick={loadSampleData}>Load sample data</button>
+                  <button className="liquidity-add" type="button" onClick={loadExample}>Fill in an example</button>
                   <button className="liquidity-submit" type="submit" disabled={loading}>{loading ? "Calculating…" : "Calculate diagnostics"}</button>
                 </div>
               </form>

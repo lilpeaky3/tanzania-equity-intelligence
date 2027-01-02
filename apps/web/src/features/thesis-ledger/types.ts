@@ -25,7 +25,6 @@ export interface ThesisEvidence {
   commentary: string;
   addedBy: string;
   addedAt: string;
-  synthetic: true;
 }
 
 export interface ThesisPrediction {
@@ -45,7 +44,6 @@ export interface ThesisPrediction {
   outcomeValue: string;
   outcomeEvaluatedAt: string;
   outcomeCommentary: string;
-  synthetic: true;
   revisions: Array<{
     id: string;
     revisionNumber: number;
@@ -62,7 +60,6 @@ export interface ThesisDecision {
   explanation: string;
   evidenceIds: string[];
   actor: string;
-  synthetic: true;
 }
 
 export interface InvestmentThesis {
@@ -81,7 +78,6 @@ export interface InvestmentThesis {
   author: string;
   createdAt: string;
   updatedAt: string;
-  synthetic: true;
   evidence: ThesisEvidence[];
   predictions: ThesisPrediction[];
   decisions: ThesisDecision[];

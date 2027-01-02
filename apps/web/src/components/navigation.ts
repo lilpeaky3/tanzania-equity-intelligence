@@ -11,11 +11,11 @@ import {
   Landmark,
   Search,
   ShieldCheck,
+  Table2,
   Wallet,
 } from "lucide-react";
-import { pageIsOn } from "@/config/sample-data";
 
-const everyGroup = [
+export const navigationGroups = [
   {
     label: "Overview", sw: "Muhtasari",
     items: [
@@ -27,7 +27,7 @@ const everyGroup = [
     items: [
       { label: "Market Intelligence Centre", sw: "Kituo cha taarifa za soko", href: "/market-intelligence", icon: ChartNoAxesCombined },
       { label: "Data sources", sw: "Vyanzo vya data", href: "/data-sources", icon: Database },
-      { label: "DSE Data Sandbox", sw: "Data za majaribio za DSE", href: "/market-data-sandbox", icon: FlaskConical },
+      { label: "Market data", sw: "Data za soko", href: "/market-data", icon: Table2 },
       { label: "Investor Tools", sw: "Zana za mwekezaji", href: "/investor-tools", icon: BarChart3 },
       { label: "Stock Screener", sw: "Kichujio cha hisa", href: "/equity-screener", icon: Search },
       { label: "Bond calculation", sw: "Hesabu za hatifungani", href: "/fixed-income", icon: Landmark },
@@ -77,10 +77,5 @@ const everyGroup = [
     ],
   },
 ];
-
-/** The menu without pages that sample data being off has removed. */
-export const navigationGroups = everyGroup
-  .map((group) => ({ ...group, items: group.items.filter((item) => pageIsOn(item.href)) }))
-  .filter((group) => group.items.length);
 
 export const navigation = navigationGroups.flatMap((group) => group.items);

@@ -6,7 +6,7 @@ from datetime import date
 import pytest
 from fastapi.testclient import TestClient
 
-from app.api import market_data
+from app.api import market_data, service
 from app.application import db
 from app.main import app
 
@@ -124,11 +124,42 @@ def test_scheduled_defaults_to_previous_day_window(client, monkeypatch):
     assert (end - start).days == 1
 
 
-def test_scheduled_rejects_reversed_dates_and_missing_codes(client):
+def test_scheduled_rejects_reversed_dates_and_missing_codes(client, monkeypatch):
+    monkeypatch.setenv("TEI_DSE_API_BASE_URL", "https://feed.example")
+    monkeypatch.setenv("TEI_DSE_API_KEY", "test")
     h = {"authorization": "Bearer test-secret"}
     assert _post(client, h, instrument_code="CRDB",
                  start_date="2026-12-05", end_date="2026-12-01").status_code == 422
     assert _post(client, h).status_code == 422
+
+
+def test_evening_run_stores_the_engine_day_until_the_dse_feed_is_connected(client, monkeypatch):
+    h = {"authorization": "Bearer test-secret"}
+    monkeypatch.setattr(market_data, "deliver", lambda store: {"days_added": 1})
+    assert _post(client).status_code == 401
+    assert _post(client, h).json() == {"days_added": 1}
+
+    def broken(store):
+        raise RuntimeError("password=secret")
+
+    monkeypatch.setattr(market_data, "deliver", broken)
+    response = _post(client, h)
+    assert response.status_code == 503 and "secret" not in response.text
+    monkeypatch.setenv("TEI_DSE_API_BASE_URL", "https://feed.example")
+    monkeypatch.setenv("TEI_DSE_API_KEY", "test")
+    assert _post(client, h).status_code == 422  # now it wants the instruments to fetch
+
+
+def test_service_delivery_needs_the_shared_secret_and_stops_for_the_dse_feed(client, monkeypatch):
+    path, key = "/api/v1/service/market-engine/deliver", {"x-tei-api-key": "test-service-secret"}
+    calls = []
+    monkeypatch.setattr(service, "deliver", lambda store: calls.append(1) or {"days_added": 1, "latest": "2026-12-31", "rows": {}})
+    assert client.post(path).status_code in {401, 403}
+    assert client.post(path, headers=key).json() == {"days_added": 1, "latest": "2026-12-31"}
+    monkeypatch.setenv("TEI_DSE_API_BASE_URL", "https://feed.example")
+    monkeypatch.setenv("TEI_DSE_API_KEY", "test")
+    assert client.post(path, headers=key).json()["days_added"] == 0
+    assert len(calls) == 1
 
 
 def test_connect_database_applies_default_timeout(monkeypatch):

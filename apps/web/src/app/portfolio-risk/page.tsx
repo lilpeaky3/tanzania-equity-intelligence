@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MarketGate } from "@/components/market-gate";
 import { PortfolioRiskWorkspace } from "@/features/portfolio-risk/portfolio-risk-workspace";
 
 export const metadata: Metadata = {
@@ -8,5 +9,5 @@ export const metadata: Metadata = {
 };
 
 export default function PortfolioRiskPage() {
-  return <PortfolioRiskWorkspace />;
+  return <MarketGate><PortfolioRiskWorkspace /></MarketGate>;
 }

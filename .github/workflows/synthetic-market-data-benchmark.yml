@@ -6,6 +6,8 @@ on:
       - "apps/api/app/application/market_data/**"
       - "apps/api/tests/test_synthetic_market_data*"
       - "apps/api/tests/test_dse_go_live_rehearsal_postgres.py"
+      - "apps/api/app/domains/market_engine/**"
+      - "apps/api/tests/test_market_engine*"
       - "apps/api/app/application/rate_limit.py"
       - "apps/api/tests/test_rate_limit.py"
       - "supabase/migrations/**"
@@ -58,6 +60,11 @@ jobs:
         env:
           TEI_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
         run: python -m pytest tests/test_dse_go_live_rehearsal_postgres.py -q
+      - name: Deliver the market engine's evenings, then let DSE take over
+        working-directory: apps/api
+        env:
+          TEI_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/postgres
+        run: python -m pytest tests/test_market_engine_delivery_postgres.py -q
       - name: Check that separate instances share one request limit
         working-directory: apps/api
         env:

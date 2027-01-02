@@ -10,7 +10,7 @@ import {
   issuerReportApi,
   type IssuerReportRecord,
 } from "@/features/issuer-reports/issuer-report-api";
-import { SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE, SANDBOX_TICKERS } from "@/features/market-data-sandbox/synthetic-market-constants";
+import { LAST_TRADE_DATE, TICKERS, canonicalTickerFor, companyFigures, isListedShare } from "@/features/market-data/market-data";
 import { consumeRecommendationHandoff } from "./recommendation-handoff";
 import {
   clearEvidence,
@@ -22,14 +22,12 @@ import {
 } from "./recommendation-draft";
 import { assessRecommendationIntegrity, type LineageRow } from "./recommendation-integrity";
 import { prepareSubmission } from "./recommendation-submission";
-import { SAMPLE_DATA } from "@/config/sample-data";
-import { isSyntheticInstrumentCode, syntheticSubjectReport } from "./synthetic-subject";
+import { listedShareSubject, usesMarketFigures } from "./listed-share-subject";
 
 type User = { id: string; email: string | null };
 type SavedRecommendation = {
   report: IssuerReportRecord;
   result: BuyHoldSellRecommendationResult;
-  simulated: boolean;
   lineage: LineageRow[];
   warnings: string[];
 };
@@ -49,7 +47,9 @@ function storedDraft(): Partial<Draft> {
   for (const key of Object.keys(emptyDraft) as Array<keyof Draft>) {
     const value = (parsed as Record<string, unknown>)[key];
     if (key === "valuationMethod") {
-      if (value === "DCF" || value === "DDM" || value === "SIMULATED") restored.valuationMethod = value;
+      if (value === "DCF" || value === "DDM" || value === "MODEL") restored.valuationMethod = value;
+      // Saved in this tab by an earlier version of TEI.
+      if (value === "SIMULATED") restored.valuationMethod = "MODEL";
     } else if (typeof value === "string") {
       restored[key] = value;
     }
@@ -74,7 +74,6 @@ function utc(value: string) {
 
 export function RecommendationCenter() {
   const [user, setUser] = useState<User | null>(null);
-  const [syntheticDemo, setSyntheticDemo] = useState(false);
   const [authLoading, setAuthLoading] = useState(true);
   const [reports, setReports] = useState<IssuerReportRecord[]>([]);
   const [selectedReportId, setSelectedReportId] = useState("");
@@ -95,10 +94,8 @@ export function RecommendationCenter() {
       let handoffIssuerCode = "";
       const query = new URLSearchParams(window.location.search);
       const requestedInstrument = query.get("instrument") ?? "";
-      const demoInstrument = SAMPLE_DATA && query.get("demo") === "synthetic"
-        ? (isSyntheticInstrumentCode(requestedInstrument) ? requestedInstrument : "NMB-SIM")
-        : "";
-      if (demoInstrument) setSyntheticDemo(true);
+      // Older links carry ?demo=synthetic without naming a share.
+      const requested = isListedShare(requestedInstrument) ? canonicalTickerFor(requestedInstrument) : query.has("demo") ? "NMB" : "";
       try {
         const sessionResponse = await fetch("/api/research-auth/session", { cache: "no-store" });
         if (!sessionResponse.ok) return;
@@ -109,14 +106,12 @@ export function RecommendationCenter() {
         try {
           const restored = storedDraft();
           let handoff = consumeRecommendationHandoff();
-          if (demoInstrument) {
-            // The same consistent package the Sandbox sends, loaded on demand so the
-            // 10,000-row generator is not part of this page's normal bundle.
+          if (requested) {
             try {
-              const { buildSyntheticRecommendationHandoff } = await import("@/features/market-data-sandbox/synthetic-recommendation");
-              handoff = await buildSyntheticRecommendationHandoff(demoInstrument);
-            } catch {
-              if (active) setError("Could not build the simulation package. Check that the calculation service is available and try again.");
+              const { buildShareEvidence } = await import("@/features/market-data/share-evidence");
+              handoff = await buildShareEvidence(requested);
+            } catch (cause) {
+              if (active) setError(cause instanceof Error ? cause.message : `The figures for ${requested} could not be loaded.`);
             }
           }
           handoffIssuerCode = handoff.valuationIssuerCode ?? "";
@@ -141,13 +136,12 @@ export function RecommendationCenter() {
         } catch {
           if (active) setError("Could not restore recommendation data from this browser session.");
         }
-        const simulationCode = SAMPLE_DATA && isSyntheticInstrumentCode(handoffIssuerCode) ? handoffIssuerCode : "";
         let availableReports: IssuerReportRecord[] = [];
         try {
           availableReports = await issuerReportApi.listReports();
         } catch (cause) {
-          // A simulation does not need a filed issuer report, so it can still proceed.
-          if (!simulationCode) throw cause;
+          // Listed shares can be scored without an issuer report when the feed has company figures.
+          if (!TICKERS.some(ticker => companyFigures(ticker))) throw cause;
         }
         const latestByIssuer = new Map<string, IssuerReportRecord>();
         for (const report of availableReports) {
@@ -156,22 +150,27 @@ export function RecommendationCenter() {
             latestByIssuer.set(report.issuer_code, report);
           }
         }
+        if (active && !latestByIssuer.size && !handoffIssuerCode) {
+          // Nothing was brought here, so start with the first listed share, ready to score.
+          try {
+            const { buildShareEvidence } = await import("@/features/market-data/share-evidence");
+            const handoff = await buildShareEvidence(TICKERS[0]);
+            handoffIssuerCode = TICKERS[0];
+            if (active) setDraft(draftFromHandoff({ ...emptyDraft, asOf: currentLocalDateTime() }, handoff));
+          } catch (cause) {
+            if (active) setError(cause instanceof Error ? cause.message : `The figures for ${TICKERS[0]} could not be loaded.`);
+          }
+        }
         if (active) {
           const choices = [...latestByIssuer.values()].sort((a, b) => a.issuer_code.localeCompare(b.issuer_code));
-          if (demoInstrument) {
-            // In demo mode expose the complete synthetic DSE-style watchlist, not only
-            // the instrument that opened this page. Each selection gets its own evidence package.
-            for (const ticker of SANDBOX_TICKERS) {
-              if (!choices.some(report => report.issuer_code === ticker)) {
-                choices.push(syntheticSubjectReport(ticker, SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE));
-              }
-            }
-          } else if (simulationCode && !choices.some(report => report.issuer_code === simulationCode)) {
-            choices.push(syntheticSubjectReport(simulationCode, SANDBOX_FIRST_DATE, SANDBOX_LAST_DATE));
+          // Every listed share can be scored from the market feed. It stays a separate choice
+          // from the issuer's own report, because the two kinds of evidence are never mixed.
+          for (const ticker of TICKERS) {
+            if (companyFigures(ticker)) choices.push(listedShareSubject(ticker));
           }
           setReports(choices);
           setSelectedReportId(
-            choices.find(report => report.issuer_code === handoffIssuerCode)?.id ??
+            choices.find(report => report.issuer_code === handoffIssuerCode && (!requested || usesMarketFigures(report)))?.id ??
               choices[0]?.id ??
               "",
           );
@@ -208,20 +207,20 @@ export function RecommendationCenter() {
     if (!target) return;
     const boundTo = draftIssuerCode(draft);
     const changingSubject = Boolean(boundTo && boundTo !== target.issuer_code && hasEvidence(draft));
-    if (isSyntheticInstrumentCode(target.issuer_code) && syntheticDemo) {
+    if (usesMarketFigures(target)) {
       setBusy(true);
       setError("");
       setSubmitProblems([]);
       try {
-        const { buildSyntheticRecommendationHandoff } = await import("@/features/market-data-sandbox/synthetic-recommendation");
-        const handoff = await buildSyntheticRecommendationHandoff(target.issuer_code);
+        const { buildShareEvidence } = await import("@/features/market-data/share-evidence");
+        const handoff = await buildShareEvidence(target.issuer_code);
         const cleared = clearEvidence(draft);
         const next = draftFromHandoff(cleared, handoff);
         setDraft(next);
-        setNotice(`Loaded a fresh synthetic DSE-style evidence package for ${target.issuer_code}. Previous issuer inputs were not reused.`);
+        setNotice(`Loaded the latest figures for ${target.issuer_code}. Earlier inputs were cleared.`);
         window.sessionStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(next));
       } catch (cause) {
-        setError(cause instanceof Error ? cause.message : `Could not load the simulation package for ${target.issuer_code}.`);
+        setError(cause instanceof Error ? cause.message : `The figures for ${target.issuer_code} could not be loaded.`);
       } finally {
         setBusy(false);
       }
@@ -243,8 +242,6 @@ export function RecommendationCenter() {
     () => (selectedReport ? assessRecommendationIntegrity(draft, selectedReport.issuer_code) : null),
     [draft, selectedReport],
   );
-
-  const simulationMode = syntheticDemo || integrity?.synthetic === "all";
 
   const readiness = useMemo(() => {
     const valuationComplete = Boolean(
@@ -288,12 +285,13 @@ export function RecommendationCenter() {
 
   function showSubmitProblems(problems: string[]) {
     setSubmitProblems(problems);
-    // Move the user to the explanation; the button is far from the top of the page.
-    window.requestAnimationFrame(() => {
-      feedbackRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
-      feedbackRef.current?.focus({ preventScroll: true });
-    });
   }
+  // Once the explanation is on the page, move the user to it; the button is far from the top.
+  useEffect(() => {
+    if (!submitProblems.length) return;
+    feedbackRef.current?.scrollIntoView({ block: "center", behavior: "auto" });
+    feedbackRef.current?.focus({ preventScroll: true });
+  }, [submitProblems]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -312,7 +310,6 @@ export function RecommendationCenter() {
         {
           report: selectedReport,
           result,
-          simulated: submission.assessment.synthetic === "all",
           lineage: submission.assessment.lineage.filter(row => row.present),
           warnings: submission.assessment.warnings.map(issue => issue.message),
         },
@@ -355,8 +352,8 @@ export function RecommendationCenter() {
       </header>
 
       <section className="recommendation-integrity">
-        <strong>{simulationMode ? "SYNTHETIC DEMONSTRATION MODE — generated inputs, not real issuer evidence." : "Evidence first; no market data is inferred."}</strong>
-        <span>{simulationMode ? `${selectedReport?.issuer_code ?? "The simulation instrument"} is scored by the same Recommendation Engine using Sandbox price history, the TEI liquidity calculation and generated financial assumptions. This demonstrates the workflow; it is not a DSE recommendation.` : "Use source-backed outputs from TEI valuation, financial quality, dividend, market-trend and equity-liquidity calculations. DCF/DDM and liquidity handoffs can prefill completed outputs in this tab. The engine is stateless: recommendations are not saved or published."}</span>
+        <strong>Every input needs a source and a date.</strong>
+        <span>Choose a listed share to load its price trend, liquidity and company figures, or bring results from TEI valuation and issuer reports. Results are not saved or published.</span>
       </section>
 
       {error ? <p className="recommendation-error" role="alert">{error}</p> : null}
@@ -365,7 +362,7 @@ export function RecommendationCenter() {
           <div className="recommendation-kicker">SECURE ACCESS</div>
           <h2>Sign in to issuer research</h2>
           <p>Company selection is limited to issuer reports available to your TEI account.</p>
-          <Link href={syntheticDemo ? "/login?next=%2Frecommendations%3Fdemo%3Dsynthetic" : "/login?next=%2Frecommendations"}>Continue to TEI sign in</Link>
+          <Link href="/login?next=%2Frecommendations">Continue to TEI sign in</Link>
         </section>
       ) : (
         <>
@@ -400,15 +397,15 @@ export function RecommendationCenter() {
               </div>
               <div className="recommendation-form-grid">
                 <label className="recommendation-field recommendation-field-wide">
-                  <span>Authorized issuer report</span>
+                  <span>Company</span>
                   <select value={selectedReportId} onChange={event => changeIssuer(event.target.value)} required>
                     {reports.map(report => (
                       <option key={report.id} value={report.id}>
-                        {report.issuer_code} · {report.title} · period ending {report.period_end}
+                        {usesMarketFigures(report) ? `${report.title} (${report.issuer_code}), market figures to ${LAST_TRADE_DATE}` : `${report.issuer_code} report: ${report.title}, period ending ${report.period_end}`}
                       </option>
                     ))}
                   </select>
-                  {selectedReport ? <small>Latest available period in this workspace: {selectedReport.period_start} to {selectedReport.period_end} · {selectedReport.reporting_currency}. The period is shown as context, not as the timestamp for every input.</small> : null}
+                  {selectedReport && !usesMarketFigures(selectedReport) ? <small>Latest available period in this workspace: {selectedReport.period_start} to {selectedReport.period_end} · {selectedReport.reporting_currency}. The period is shown as context, not as the timestamp for every input.</small> : null}
                 </label>
                 <label className="recommendation-field">
                   <span>Recommendation as-of (local time)</span>
@@ -428,9 +425,6 @@ export function RecommendationCenter() {
               </section>
               <p className="recommendation-local-time-note">Timestamp inputs use your browser&apos;s local time and are returned in UTC.</p>
               {notice ? <p className="recommendation-notice" role="status">{notice}</p> : null}
-              {integrity?.synthetic === "all" ? (
-                <p className="recommendation-simulation-banner" role="status"><strong>SIMULATION</strong> Every input here is synthetic TEI_SYNTHETIC_DEMO data. The result is a demonstration of the method, not a view on a real company.</p>
-              ) : null}
               {integrity ? (
                 <section className="recommendation-lineage" aria-label="Data lineage and consistency">
                   <div className="recommendation-lineage-heading"><strong>Data lineage</strong><span>Where each input comes from, and whether it belongs to {selectedReport?.issuer_code}</span></div>
@@ -440,7 +434,7 @@ export function RecommendationCenter() {
                       <tbody>
                         {integrity.lineage.map(row => (
                           <tr key={row.category} className={row.present ? "" : "recommendation-lineage-absent"}>
-                            <td>{row.label}{row.synthetic ? <em> · synthetic</em> : null}</td>
+                            <td>{row.label}</td>
                             <td>{row.present ? (row.subject || "not recorded") : "—"}</td>
                             <td>{row.present ? (
                               <span className={`recommendation-lineage-status recommendation-lineage-${row.status}`}>
@@ -566,7 +560,7 @@ export function RecommendationCenter() {
             </div>
             {!recommendations.length ? (
               <p className="recommendation-empty">No recommendations calculated in this session. Results are not saved to a database or shared with other users.</p>
-            ) : recommendations.map(({ report, result, simulated, lineage, warnings }) => (
+            ) : recommendations.map(({ report, result, lineage, warnings }) => (
               <article className="recommendation-result-card" key={report.issuer_code}>
                 <header>
                   <div><div className="recommendation-kicker">{result.issuer_code} · PERIOD {report.period_start} — {report.period_end}</div><h3>{result.company_name || result.issuer_code}</h3></div>
@@ -579,7 +573,6 @@ export function RecommendationCenter() {
                     <strong>{result.score ?? "—"}<small>{result.score === null ? "" : " / 100"}</small></strong>
                   </div>
                 </header>
-                {simulated ? <p className="recommendation-simulation-banner" role="status"><strong>SIMULATION</strong> Built entirely from synthetic TEI_SYNTHETIC_DEMO data; not exchange-reported and not a view on a real company.</p> : null}
                 <div className="recommendation-result-meta">
                   <span>As of <strong>{utc(result.as_of)}</strong></span>
                   <span>Evidence coverage <strong>{result.data_coverage_pct}%</strong></span>

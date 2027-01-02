@@ -77,7 +77,7 @@ describe("prepareSubmission", () => {
     expect(result.problems.length).toBeGreaterThanOrEqual(3);
     expect(result.problems.join(" ")).toMatch(/SYNTH01/);
     expect(result.problems.join(" ")).toMatch(/currency|USD/i);
-    expect(result.problems.join(" ")).toMatch(/Synthetic/i);
+    expect(result.problems.join(" ")).toMatch(/market engine figures/i);
   });
 
   it("requires the as-of time", () => {

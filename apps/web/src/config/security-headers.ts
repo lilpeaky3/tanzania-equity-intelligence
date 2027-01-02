@@ -24,7 +24,7 @@ export const PAGE_POLICY = join({
   ...LOCKED,
 });
 
-/** The sample dashboard is a page of its own. It loads two pinned chart libraries and one font. */
+/** The dashboard is a page of its own. It loads two pinned chart libraries and one font. */
 export const DASHBOARD_POLICY = join({
   "default-src": "'none'",
   "script-src": "'self' 'unsafe-inline' https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js",

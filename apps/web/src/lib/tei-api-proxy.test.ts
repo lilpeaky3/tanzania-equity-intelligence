@@ -29,6 +29,18 @@ describe("scheduled ingestion route", () => {
     expect(upstream).not.toHaveBeenCalled();
   });
 
+  it("only delivers the market engine's days while there is no scheduler secret", async () => {
+    const upstream = vi.fn(async () => Response.json({ days_added: 0, latest: "2026-12-31" }));
+    vi.stubGlobal("fetch", upstream);
+    vi.stubEnv("CRON_SECRET", "");
+    expect((await call()).status).toBe(503);
+    vi.stubEnv("TEI_API_BASE_URL", "https://api.tei.test");
+    vi.stubEnv("TEI_API_SHARED_SECRET", "shared");
+    expect((await call("Bearer anything")).status).toBe(200);
+    expect(upstream).toHaveBeenCalledTimes(1);
+    expect(String((upstream.mock.calls as unknown[][])[0][0])).toBe("https://api.tei.test/api/v1/service/market-engine/deliver");
+  });
+
   it("forwards an authorised cron call", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => Response.json({ count: 1 }, { status: 202 })));
     vi.stubEnv("CRON_SECRET", "expected");

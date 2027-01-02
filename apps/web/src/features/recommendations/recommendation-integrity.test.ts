@@ -48,7 +48,7 @@ describe("a consistent real-data draft", () => {
     const result = assessRecommendationIntegrity(real, "CRDB");
     expect(result.issues).toEqual([]);
     expect(result.canScore).toBe(true);
-    expect(result.synthetic).toBe("none");
+    expect(result.engine).toBe("none");
     expect(result.lineage.filter(row => row.present)).toHaveLength(6);
     expect(result.lineage.find(row => row.category === "trend")?.status).toBe("match");
   });
@@ -63,7 +63,7 @@ describe("subject consistency", () => {
     const mixed = { ...real, priceInstrumentCode: "SYNTH01", priceSourceReference: "TEI rights-filtered close; SYNTH01; 2026-12-18; TEI_SYNTHETIC_DEMO" };
     const result = assessRecommendationIntegrity(mixed, "CRDB");
     expect(result.canScore).toBe(false);
-    expect(result.issues.map(item => item.code)).toEqual(expect.arrayContaining(["subject_mismatch", "synthetic_mixed"]));
+    expect(result.issues.map(item => item.code)).toEqual(expect.arrayContaining(["subject_mismatch", "sources_mixed"]));
   });
 
   it("blocks trend or liquidity measured for another instrument", () => {
@@ -124,11 +124,11 @@ describe("currency, timing and freshness", () => {
   });
 });
 
-describe("synthetic simulation data", () => {
+describe("market engine figures", () => {
   const sim: Draft = {
     ...real,
     evidenceIssuerCode: "SYNTH01",
-    valuationMethod: "SIMULATED",
+    valuationMethod: "MODEL",
     valuationIssuerCode: "SYNTH01",
     valuationSecurityCode: "SYNTH01",
     valuationSource: "TEI_SYNTHETIC_DEMO simulated fair value; SYNTH01",
@@ -144,16 +144,16 @@ describe("synthetic simulation data", () => {
     liquiditySource: "TEI equity-liquidity 1.0.0; SYNTH01; TEI_SYNTHETIC_DEMO",
   };
 
-  it("is allowed on its own and identified as a simulation", () => {
+  it("is allowed on its own and identified", () => {
     const result = assessRecommendationIntegrity(sim, "SYNTH01");
     expect(result.canScore).toBe(true);
-    expect(result.synthetic).toBe("all");
+    expect(result.engine).toBe("all");
   });
 
   it("is never combined with real evidence in either direction", () => {
     const realQualityInSim = { ...sim, qualityIssuerCode: "SYNTH01", qualitySource: "FY2026 interim report p.12" };
     const result = assessRecommendationIntegrity(realQualityInSim, "SYNTH01");
-    expect(result.synthetic).toBe("mixed");
+    expect(result.engine).toBe("mixed");
     expect(result.canScore).toBe(false);
   });
 });
@@ -168,8 +168,8 @@ describe("sample (fictional) values", () => {
     };
     const result = assessRecommendationIntegrity(sample, "SAMPLE_CO");
     expect(result.canScore).toBe(false);
-    expect(result.blocking.map(item => item.code)).toContain("sample_data");
-    expect(result.blocking.find(item => item.code === "sample_data")?.category).toBe("valuation");
+    expect(result.blocking.map(item => item.code)).toContain("example_values");
+    expect(result.blocking.find(item => item.code === "example_values")?.category).toBe("valuation");
   });
 
   it("blocks liquidity measured on the liquidity workspace's sample sessions", () => {
@@ -178,10 +178,10 @@ describe("sample (fictional) values", () => {
       "CRDB",
     );
     expect(result.canScore).toBe(false);
-    expect(result.blocking.find(item => item.code === "sample_data")?.category).toBe("liquidity");
+    expect(result.blocking.find(item => item.code === "example_values")?.category).toBe("liquidity");
   });
 
   it("does not trigger on ordinary evidence", () => {
-    expect(codes(real)).not.toContain("sample_data");
+    expect(codes(real)).not.toContain("example_values");
   });
 });

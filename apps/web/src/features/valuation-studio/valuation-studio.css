@@ -15,10 +15,10 @@
 .valuation-studio-form-heading { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:14px; }
 .valuation-studio-form-heading h2 { margin:0 0 5px; color:#2C4137; font:700 17px var(--display); }
 .valuation-studio-form-heading p { margin:0; color:#55685E; font-size:12px; line-height:1.55; }
-.valuation-studio-form .valuation-sample-button { height:auto; flex:0 0 auto; align-self:center; border:1px solid #D1D6CE; background:#F7F7F5; padding:9px 12px; color:#1B4638; font-size:12px; }
-.valuation-studio-form .valuation-sample-button:hover { background:#EBF1EC; }
-.valuation-sample-note,.valuation-sample-notice { grid-column:1/-1; margin:0; border:1px solid #efe1c5; border-radius:7px; background:#fffbf2; padding:9px 11px; color:#826b3f; font-size:12px; line-height:1.5; }
-.valuation-sample-notice { margin-top:10px; }
+.valuation-studio-form .valuation-example-button { height:auto; flex:0 0 auto; align-self:center; border:1px solid #D1D6CE; background:#F7F7F5; padding:9px 12px; color:#1B4638; font-size:12px; }
+.valuation-studio-form .valuation-example-button:hover { background:#EBF1EC; }
+.valuation-example-note,.valuation-example-notice { grid-column:1/-1; margin:0; border:1px solid #efe1c5; border-radius:7px; background:#fffbf2; padding:9px 11px; color:#826b3f; font-size:12px; line-height:1.5; }
+.valuation-example-notice { margin-top:10px; }
 .valuation-input-table-scroll { grid-column:1/-1; max-width:100%; overflow-x:auto; border:1px solid #E9EBE4; border-radius:8px; }
 .valuation-input-table { width:100%; min-width:720px; border-collapse:collapse; text-align:left; }
 .valuation-input-table caption { padding:9px 11px; background:#f8fbf9; color:#55685E; text-align:left; font-size:12px; }
@@ -87,6 +87,6 @@
   .valuation-method-grid,.valuation-studio-form,.valuation-studio-result dl { grid-template-columns:1fr; }
   .valuation-studio-form h2,.valuation-history h2,.valuation-studio-result h2 { grid-column:1; }
   .valuation-studio-form-heading { align-items:stretch; flex-direction:column; }
-  .valuation-studio-form .valuation-sample-button { align-self:stretch; }
+  .valuation-studio-form .valuation-example-button { align-self:stretch; }
   .valuation-studio-result-heading { align-items:flex-start; flex-direction:column; }
 }

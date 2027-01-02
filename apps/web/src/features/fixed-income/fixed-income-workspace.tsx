@@ -68,7 +68,7 @@ export function FixedIncomeWorkspace() {
     });
   }
 
-  function loadSampleData() {
+  function loadExample() {
     setSettlementDate("2026-01-02");
     setDirtyPrice("1000");
     setCashFlows([
@@ -255,7 +255,7 @@ export function FixedIncomeWorkspace() {
                   onRemoveRow={removeCashFlow}
                 />
                 <div className="fi-actions">
-                  <button className="fi-add" type="button" onClick={loadSampleData}>Load sample data</button>
+                  <button className="fi-add" type="button" onClick={loadExample}>Fill in an example</button>
                   <button className="fi-submit" type="submit" disabled={loading}>{loading ? "Calculating…" : "Run calculation"}</button>
                 </div>
               </form>

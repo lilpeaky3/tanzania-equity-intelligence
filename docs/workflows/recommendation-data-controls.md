@@ -24,8 +24,8 @@ currency of an earlier one.
 | Unlabelled inputs | Market inputs with no recorded instrument need an explicit confirmation, which is reset whenever new evidence arrives. |
 | Currency | Valuation and price must be in the same currency. |
 | Timing | Nothing may be dated after the as-of time. |
-| Synthetic vs real | All-synthetic is a labelled **simulation**; synthetic mixed with real evidence is blocked, in either direction. Provenance comes from the source text (`TEI_SYNTHETIC_DEMO`), never from an instrument's name. |
-| Sample values | Anything derived from the calculators' illustrative sample inputs (issuer `SAMPLE_CO`, or a source note saying "Illustrative sample inputs only") is blocked. |
+| One kind of source | Market engine figures are used alone. Mixing them with issuer or exchange evidence is blocked, in either direction. This is read from the source text (`TEI_MARKET_ENGINE`), never from an instrument's name. |
+| Worked examples | Anything calculated from a calculator's built-in example (issuer `EXAMPLE_CO`, or a source note starting "Worked example") is blocked. |
 | Other issuer | Evidence prepared for a different issuer is blocked. |
 
 Stale evidence (price/trend/liquidity > 30 days, valuation > 180 days, quality/dividends
@@ -40,21 +40,17 @@ company with another's inputs.
 ## Data lineage
 
 The form shows a lineage table (subject, check, observed time, source for each category).
-Each result keeps a snapshot of it, and results built entirely from synthetic data carry a
-**SIMULATION** banner.
+Each result keeps a snapshot of it, including the source of every figure.
 
-## Using synthetic data
+## Listed shares without an issuer report
 
-In the DSE Data Sandbox, **Open in Recommendation center** sends one package for the chosen
-instrument: price and 90-day trend from its history, liquidity from the real
-`equity/liquidity` calculation on its sessions, and simulated fair value, ROE, debt-to-equity
-and dividend yield (`syntheticFundamentals`). It is offered without a filed report, shown as
-"Synthetic simulation instrument", and run through the same engine as real data.
+Every listed share is offered beside the registered reports when the market feed has company
+figures. Choosing one loads its price, 90-day trend, liquidity (from the real
+`equity/liquidity` calculation), fair value, ROE, debt-to-equity and dividend yield as one package.
 
-Contracts: `apps/api/tests/fixtures/synthetic_demo_recommendation_requests.json` holds the
-requests the web app builds; `test_synthetic_demo_recommendation_contract.py` posts them to
-the real endpoint. Regenerate after an intentional change with
-`TEI_UPDATE_FIXTURES=1 npx vitest run synthetic-recommendation` (from `apps/web`).
+Contracts: `apps/api/tests/fixtures/web_recommendation_requests.json` holds requests the web app
+builds, and `test_web_recommendation_contract.py` posts them to the real endpoint. Refresh it
+after a planned change with `npx vitest run -u share-evidence` in `apps/web`.
 
 ## The Calculate button always responds
 

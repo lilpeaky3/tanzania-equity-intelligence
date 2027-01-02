@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SAMPLE_DATA } from "@/config/sample-data";
 import auctions from "../treasury/bot-auctions.json";
 import validation from "./model-validation.json";
 import styles from "./evidence.module.css";
@@ -13,17 +12,19 @@ const date = (value: string) => new Date(value).toLocaleDateString("en-GB", { da
 /** How many decimal places agree. Computers hold about 15, so more is not claimed. */
 const places = (difference: number) => (difference > 0 ? Math.min(15, Math.floor(-Math.log10(difference) + 1e-9)) : 15);
 
-const READINESS: { area: string; state: State; evidence: string; needed: string }[] = [
+const readiness = (engine: boolean): { area: string; state: State; evidence: string; needed: string }[] => [
   { area: "Financial models", state: "partly", evidence: `${validation.models.length} measures agree with outside libraries in ${checks.toLocaleString("en-GB")} comparisons.`, needed: "A review signed by a qualified person, such as a finance lecturer." },
   { area: "Treasury bonds and bills", state: "proven", evidence: `Yields match ${auctions.bonds.length + auctions.bills.length} published Bank of Tanzania auction results.`, needed: "Add new auctions as they are published." },
-  { area: "Share prices", state: "missing", evidence: SAMPLE_DATA ? "Prices are generated samples, labelled on every page that uses them. One setting removes them all." : "Generated samples are switched off.", needed: "A written data agreement with the Dar es Salaam Stock Exchange." },
-  { area: "Data rights", state: "partly", evidence: "Exchange data stays blocked without a named agreement, an approver and an end date. It stops when the agreement ends. The whole go-live is rehearsed on a test database with invented prices. Every change is kept in a history that cannot be edited.", needed: "Use it with a real agreement." },
+  engine
+    ? { area: "Share prices", state: "missing", evidence: "Prices come from the TEI market engine, which models DSE’s rules and published levels. They are not DSE quotes.", needed: "A written data agreement with the Dar es Salaam Stock Exchange." }
+    : { area: "Share prices", state: "proven", evidence: "Prices come from DSE under a written agreement.", needed: "Renew the agreement before it ends." },
+  { area: "Data rights", state: "partly", evidence: "Exchange data stays blocked without a named agreement, an approver and an end date. It stops when the agreement ends. The whole go-live is rehearsed on a test database. Every change is kept in a history that cannot be edited.", needed: "Use it with a real agreement." },
   { area: "Security", state: "partly", evidence: "Every change is scanned for code weaknesses and unsafe dependencies. Database rules and permissions are tested automatically.", needed: "An outside security test and a practised backup recovery." },
   { area: "User testing", state: "missing", evidence: "A five-task test with a standard usability score is ready to use.", needed: "Results from real people. Five or more is a useful start." },
   { area: "Commercial use", state: "missing", evidence: "TEI is a student research prototype.", needed: "A pilot customer, terms of use, a privacy notice and a support contact." },
 ];
 
-export function Evidence() {
+export function Evidence({ engine }: { engine: boolean }) {
   return (
     <main className={styles.page}>
       <header>
@@ -36,7 +37,7 @@ export function Evidence() {
         <div className={styles.scroll} tabIndex={0} role="region" aria-label="Readiness table">
           <table className={styles.status}>
             <thead><tr><th scope="col">Area</th><th scope="col">Status</th><th scope="col">Evidence</th><th scope="col">Still needed</th></tr></thead>
-            <tbody>{READINESS.map((row) => <tr key={row.area}><th scope="row">{row.area}</th><td><span className={styles.state} data-state={row.state}>{STATES[row.state]}</span></td><td>{row.evidence}</td><td>{row.needed}</td></tr>)}</tbody>
+            <tbody>{readiness(engine).map((row) => <tr key={row.area}><th scope="row">{row.area}</th><td><span className={styles.state} data-state={row.state}>{STATES[row.state]}</span></td><td>{row.evidence}</td><td>{row.needed}</td></tr>)}</tbody>
           </table>
         </div>
       </section>
@@ -68,11 +69,11 @@ export function Evidence() {
         <p className={styles.small}>Run on {date(validation.generated_at)}, and repeated on every change. This proves the arithmetic. It does not prove that an assumption, such as a growth rate, is right.</p>
       </section>
 
-      {SAMPLE_DATA ? <section aria-labelledby="try">
+      <section aria-labelledby="try">
         <h2 id="try">Help test TEI</h2>
         <p>The test takes about ten minutes, in English or Kiswahili. It asks for no name or contact details.</p>
         <Link className={`${styles.button} ${styles.primary}`} href="/user-test">Start the user test</Link>
-      </section> : null}
+      </section>
     </main>
   );
 }

@@ -115,7 +115,7 @@ export function CostOfCapitalCalculator(){
  }
  function run(){setError("");try{setResult(compute(v));}catch(e){setResult(null);setError(e instanceof Error?e.message:"Unable to calculate.");}}
  function reset(){setV(initial);setResult(null);setError("");setCompany("Issuer / project");}
- function example(){setV({...initial});setCompany("Illustrative Tanzania issuer");setResult(null);setError("");}
+ function example(){setV({...initial});setCompany("Example company");setResult(null);setError("");}
  function exportCsv(){
   if(!result)return;
   const rows=[["Company",company],["Currency","TZS"],["Risk-free rate",v.riskFree+"%"],["Levered beta",v.beta],["Equity risk premium",v.erp+"%"],["Country risk premium",v.countryPremium+"%"],["Pre-tax cost of debt",v.preTaxDebt+"%"],["Tax rate",v.taxRate+"%"],["Debt weight",v.debtWeight+"%"],["Equity weight",v.equityWeight+"%"],["CAPM cost of equity",pct(result.capm)],["Country-adjusted cost of equity",pct(result.costEquity)],["After-tax cost of debt",pct(result.costDebtAfterTax)],["WACC",pct(result.wacc)],["Unlevered beta",fmt(result.unleveredBeta)],["Target relevered beta",fmt(result.releveredBeta)]];
@@ -128,7 +128,7 @@ export function CostOfCapitalCalculator(){
   <section className="cc-notice"><Info size={17}/><div><strong>Analyst-controlled assumptions</strong><p>Enter rates and weights from verified sources. TEI does not invent a risk-free rate, beta, ERP, debt cost, tax rate or market capitalisation. All rates are percentages, not decimals.</p></div></section>
   <div className="cc-layout">
    <section className="cc-card">
-    <div className="cc-card-head"><div><span>01 / MODEL INPUTS</span><h2>Build your capital cost</h2><p>All percentage fields accept values such as 11.75 for 11.75%.</p></div><button className="cc-quiet" onClick={example} type="button">Load illustrative assumptions</button></div>
+    <div className="cc-card-head"><div><span>01 / MODEL INPUTS</span><h2>Build your capital cost</h2><p>All percentage fields accept values such as 11.75 for 11.75%.</p></div><button className="cc-quiet" onClick={example} type="button">Fill in an example</button></div>
     <SpreadsheetImport
      title="Import model assumptions"
      instructions="CSV or XLSX in parameter,value rows, or one row with named assumption columns. Rates and weights use the calculator's percentage units."

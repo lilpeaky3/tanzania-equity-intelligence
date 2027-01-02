@@ -259,21 +259,21 @@ test("portfolio risk observations accept pasted variable-width Excel ranges", as
   await expect(table.getByLabel("Return 5 row 2")).toHaveValue("0.02");
 });
 
-test("multi-row calculators expose sample data for testing", async ({ page }) => {
+test("multi-row calculators can be filled with an example", async ({ page }) => {
   await page.goto("/portfolio-returns");
-  await page.getByRole("button", { name: "Load sample data" }).click();
+  await page.getByRole("button", { name: "Fill in an example" }).click();
   await expect(page.getByLabel("Amount row 2")).toHaveValue("1200000");
 
   await page.goto("/fixed-income");
-  await page.getByRole("button", { name: "Load sample data" }).click();
+  await page.getByRole("button", { name: "Fill in an example" }).click();
   await expect(page.getByLabel("Amount row 2")).toHaveValue("1050");
 
   await page.goto("/equity-valuation");
-  await page.getByRole("button", { name: "Load sample data" }).click();
+  await page.getByRole("button", { name: "Fill in an example" }).click();
   await expect(page.getByLabel("FCFF row 3")).toHaveValue("15000000000");
 
   await page.goto("/academic-research");
-  await page.getByRole("button", { name: "Load sample observations" }).click();
+  await page.getByRole("button", { name: "Fill in an example" }).click();
   await expect(page.getByLabel("Descriptive observation inputs").getByLabel("Dependent variable (Y) row 5"))
     .toHaveValue("0.09");
 });

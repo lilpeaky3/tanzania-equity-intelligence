@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { MarketGate } from "@/components/market-gate";
 import { CompanyResearchWorkspace } from "@/features/company-research/company-research-workspace";
 
 export const metadata: Metadata = {
@@ -7,5 +8,5 @@ export const metadata: Metadata = {
 };
 
 export default function EquityScreenerPage() {
-  return <CompanyResearchWorkspace mode="screener" />;
+  return <MarketGate><CompanyResearchWorkspace mode="screener" /></MarketGate>;
 }
