@@ -1,7 +1,7 @@
 "use client";
 
 import { Pause, Play } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { LAST_TRADE_DATE, MARKET_SOURCE, TICKERS, market, seriesFor, shareLabel, sourceName } from "@/features/market-data/market-data";
 import { useText } from "@/lib/i18n";
 import { fetchMarket } from "./market-gate";
@@ -9,6 +9,9 @@ import "./price-belt.css";
 
 /** Seconds each price takes to pass, so the belt moves at a reading pace however many there are. */
 const SECONDS_EACH = 7;
+/** Shared with the home dashboard. */
+const STOPPED = "tei-belt-stopped";
+const wasStopped = () => { try { return localStorage.getItem(STOPPED) === "yes"; } catch { return false; } };
 
 const price = new Intl.NumberFormat("en-TZ", { maximumFractionDigits: 2 });
 const percent = new Intl.NumberFormat("en-TZ", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -30,16 +33,20 @@ export function PriceBelt() {
   useEffect(() => {
     let current = true;
     // Without prices there is simply no belt. The page itself says what went wrong.
-    fetchMarket().then(() => current && setReady(true), () => undefined);
+    fetchMarket().then(() => { if (current) { setStill(wasStopped()); setReady(true); } }, () => undefined);
     return () => { current = false; };
   }, []);
   if (!ready) return <div className="price-belt" aria-hidden="true" />;
+  const toggle = () => {
+    setStill(!still);
+    try { localStorage.setItem(STOPPED, still ? "no" : "yes"); } catch { /* this visit only */ }
+  };
   const items = prices();
   return (
     <section className="price-belt" aria-label={t("Latest closing prices", "Bei za mwisho za kufunga")} title={`${t("Source", "Chanzo")}: ${sourceName(MARKET_SOURCE)}`}>
       <span className="price-belt-date">{t("Close", "Bei ya")} {LAST_TRADE_DATE}</span>
       <div className="price-belt-window">
-        <div className="price-belt-track" data-still={still} style={{ animationDuration: `${items.length * SECONDS_EACH}s` }}>
+        <div className="price-belt-track" data-still={still} style={{ "--belt-time": `${items.length * SECONDS_EACH}s` } as CSSProperties}>
           {[false, true].map((copy) => (
             <ul key={String(copy)} aria-hidden={copy}>
               {items.map(({ code, name, now, change }) => (
@@ -49,7 +56,7 @@ export function PriceBelt() {
           ))}
         </div>
       </div>
-      <button type="button" onClick={() => setStill((value) => !value)} aria-label={still ? t("Move the prices", "Endesha bei") : t("Stop the prices", "Simamisha bei")}>{still ? <Play size={15} /> : <Pause size={15} />}</button>
+      <button type="button" onClick={toggle} aria-label={still ? t("Move the prices", "Endesha bei") : t("Stop the prices", "Simamisha bei")}>{still ? <Play size={15} /> : <Pause size={15} />}</button>
     </section>
   );
 }

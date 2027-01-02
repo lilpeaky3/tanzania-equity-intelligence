@@ -20,6 +20,22 @@ test("pages with market data show the price belt, which can be stopped", async (
   await expect(belt.getByRole("button", { name: "Move the prices" })).toBeVisible();
 });
 
+for (const [device, options] of [["with animations off", { reducedMotion: "reduce" }], ["on a phone after a touch", { hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }]] as const) {
+  test(`the price belt moves by itself ${device}`, async ({ browser, baseURL }) => {
+    const context = await browser.newContext({ baseURL, ...options });
+    const page = await context.newPage();
+    for (const [address, track] of [["/market-data", ".price-belt-track"], ["/dashboard-v65-5.html", "#beltTrack"]]) {
+      await page.goto(address);
+      await page.locator(`${track} li`).first().waitFor();
+      if ("hasTouch" in options) await page.locator(`${track} li`).nth(1).tap({ force: true });
+      const left = () => page.locator(track).evaluate((element) => element.getBoundingClientRect().left);
+      const before = await left();
+      await expect.poll(left).toBeLessThan(before - 5);
+    }
+    await context.close();
+  });
+}
+
 test("the dashboard has the same menu, and its sections open from other pages", async ({ page }) => {
   await page.goto("/valuation-studio");
   await expect(menu(page).getByRole("link", { name: "Data and evidence" })).toBeVisible();

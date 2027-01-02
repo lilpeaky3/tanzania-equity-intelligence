@@ -138,8 +138,9 @@
     .belt[hidden] { display: none; }
     .belt-date { flex: none; padding: 0 16px 0 28px; color: #A5B5AA; font-size: 12.5px; white-space: nowrap; }
     .belt-window { flex: 1; min-width: 0; overflow: hidden; }
-    .belt-track { display: flex; width: max-content; animation: belt linear infinite; }
-    .belt-track[data-still="true"], .belt-window:hover .belt-track { animation-play-state: paused; }
+    .belt-track { display: flex; width: max-content; animation: belt var(--belt-time) linear infinite !important; }
+    .belt-track[data-still="true"] { animation-play-state: paused !important; }
+    @media (hover: hover) { .belt-window:hover .belt-track { animation-play-state: paused !important; } }
     .belt ul { display: flex; margin: 0; padding: 0; list-style: none; }
     .belt li { padding: 0 18px; border-left: 1px solid rgba(255, 255, 255, 0.14); white-space: nowrap; }
     .belt li strong { color: #fff; font-weight: 600; }
@@ -147,7 +148,6 @@
     .belt button { flex: none; display: grid; place-items: center; width: 40px; height: 40px; color: #C7D3CB; } .belt button .icon { width: 15px; height: 15px; }
     .belt button:focus-visible { outline: 2px solid #DEC48A; outline-offset: -3px; }
     @keyframes belt { to { transform: translateX(-50%); } }
-    @media (prefers-reduced-motion: reduce) { .belt-track { animation: none; } .belt-window { overflow-x: auto; } .belt ul[aria-hidden="true"], .belt button { display: none; } }
     @media (max-width: 680px) { .belt { height: 38px; } .belt-date { display: none; } .belt li { padding: 0 14px; } }
     .icon-btn.sign-in { width: auto; white-space: nowrap; padding: 0 14px; background: #1B4638; border-color: #1B4638; color: #fff; font-size: 13.5px; font-weight: 500; text-decoration: none; }
     .side-nav > .side-sign { display: none; }
@@ -4013,9 +4013,11 @@
   const index = FEED.index.levels, rows = [['DSEI', 'DSE All Share Index', index[index.length - 1], FEED.index.chg], ...FEED.counters.map(c => [c.ticker, c.name, c.price, c.chg])];
   const list = copy => `<ul${copy ? ' aria-hidden="true"' : ''}>${rows.map(([code, name, now, move]) => `<li title="${name}"><strong>${code}</strong> ${fmt(now, now % 1 ? 2 : 0)} <span data-move="${move > 0 ? 'up' : move < 0 ? 'down' : 'flat'}">${move > 0 ? '▲' : move < 0 ? '▼' : ''} ${Math.abs(move).toFixed(2)}%</span></li>`).join('')}</ul>`;
   const track = $('beltTrack'), stop = $('beltStop'); let still = false;
-  track.innerHTML = list(false) + list(true); track.style.animationDuration = `${rows.length * 7}s`;
+  track.innerHTML = list(false) + list(true); track.style.setProperty('--belt-time', `${rows.length * 7}s`);
   $('beltDate').textContent = `${Menu.say('Close', 'Bei ya')} ${FEED.asOf}`; $('belt').title = `Source: ${SOURCE}`;
-  stop.addEventListener('click', () => { still = !still; track.dataset.still = still; stop.setAttribute('aria-label', still ? 'Move the prices' : 'Stop the prices'); stop.querySelector('use').setAttribute('href', still ? '#i-play' : '#i-pause'); });
+  const KEY = 'tei-belt-stopped', dress = () => { track.dataset.still = still; stop.setAttribute('aria-label', still ? 'Move the prices' : 'Stop the prices'); stop.querySelector('use').setAttribute('href', still ? '#i-play' : '#i-pause'); };
+  try { still = localStorage.getItem(KEY) === 'yes'; } catch (e) { /* moving */ }
+  stop.addEventListener('click', () => { still = !still; dress(); try { localStorage.setItem(KEY, still ? 'yes' : 'no'); } catch (e) { /* this visit only */ } }); dress();
 })();
 </script>
 <script src="tei-sw.js"></script>
